@@ -650,23 +650,15 @@ export default function AboutUs({
         </>
       )}
 
-      {/* Buy & Seal / Same-Day Lock Modal */}
+      {/* Buy Now / Same-Day Lock Modal */}
       {selectedCereal && selectedRate && (
-        <div className="modal-overlay" onClick={() => setSelectedCereal(null)} style={{ zIndex: 9999, padding: '16px', alignItems: 'center', justifyContent: 'center' }}>
+        <div
+          className="cereal-buy-overlay"
+          onClick={() => setSelectedCereal(null)}
+        >
           <div
-            className="modal-content"
+            className="cereal-buy-modal"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '500px',
-              width: '100%',
-              maxHeight: '86vh',
-              overflowY: 'auto',
-              background: 'linear-gradient(145deg, #160d24 0%, #090510 100%)',
-              border: '1px solid rgba(217, 175, 86, 0.35)',
-              borderRadius: '18px',
-              padding: '22px',
-              color: '#ffffff'
-            }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -764,22 +756,22 @@ export default function AboutUs({
                       boxSizing: 'border-box'
                     }}
                   />
-                  <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '6px', marginTop: '8px' }}>
                     {[1000, 5000, 10000, 25000].map((preset) => (
                       <button
                         key={preset}
                         type="button"
                         onClick={() => setInvestAmount(String(preset))}
                         style={{
-                          flex: 1,
-                          padding: '6px',
-                          borderRadius: '6px',
+                          padding: '8px 4px',
+                          borderRadius: '8px',
                           border: '1px solid rgba(255,255,255,0.1)',
                           background: Number(investAmount) === preset ? 'rgba(217, 175, 86, 0.25)' : 'rgba(255,255,255,0.04)',
                           color: '#d9af56',
-                          fontSize: '12px',
+                          fontSize: '11.5px',
                           fontWeight: 700,
-                          cursor: 'pointer'
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap'
                         }}
                       >
                         ₹{preset.toLocaleString('en-IN')}
