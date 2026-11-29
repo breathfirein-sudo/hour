@@ -563,7 +563,7 @@ function App() {
         localStorage.removeItem('vb_exec_token');
         localStorage.removeItem('vb_local_user');
         setUser(null);
-        setView(isSupportSubdomain ? 'auth' : 'home');
+        setView(isSupportSubdomain ? 'auth' : 'about');
       } else {
         const errData = await res.json().catch(() => ({}));
         alert("Failed to delete account: " + (errData.error || errData.message || "Unknown server error"));
@@ -577,10 +577,18 @@ function App() {
 
   const [view, setView] = useState(() => {
     if (isSupportSubdomain && !localStorage.getItem('vb_exec_token')) return 'auth';
-    return localStorage.getItem('vb_view') || 'home';
-  }); // 'home', 'auth', 'dashboard'
+    const saved = localStorage.getItem('vb_view');
+    if (saved && saved !== 'home') return saved;
+    return localStorage.getItem('vb_jwt_token') ? 'dashboard' : 'about';
+  }); // 'dashboard', 'about', 'auth'
 
-  useEffect(() => { localStorage.setItem('vb_view', view); }, [view]);
+  useEffect(() => {
+    if (view === 'home') {
+      setView(user ? 'dashboard' : 'about');
+      return;
+    }
+    localStorage.setItem('vb_view', view);
+  }, [view, user]);
   const [authTab, setAuthTab] = useState('login'); // 'login' or 'register'
   const [authRole, setAuthRole] = useState('client'); // 'client' or 'support'
   const [authForm, setAuthForm] = useState({ name: '', email: '', phone: '', password: '', referralCode: '' });
@@ -692,10 +700,10 @@ function App() {
   }, [otpStep, otpTimer]);
 
   // --- Dashboard Navigation Tab ---
-  const VALID_DASH_TABS = ['portfolio', 'investment', 'trade', 'wallet', 'contest', 'devices', 'referral', 'profile'];
+  const VALID_DASH_TABS = ['investment', 'wallet', 'referral', 'profile'];
   const [dashTab, setDashTab] = useState(() => {
     const saved = localStorage.getItem('vb_dashTab');
-    return VALID_DASH_TABS.includes(saved) ? saved : 'portfolio';
+    return VALID_DASH_TABS.includes(saved) ? saved : 'wallet';
   });
   useEffect(() => {
     if (VALID_DASH_TABS.includes(dashTab)) {
@@ -1031,10 +1039,12 @@ function App() {
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '5px 0' }}>
                   <div style={{
                     background: '#fff',
+                    padding: '0',
                     padding: '8px',
                     borderRadius: '16px',
                     boxShadow: '0 8px 30px rgba(16, 185, 129, 0.15)',
                     border: '2px solid rgba(16, 185, 129, 0.3)',
+                    display: 'inline-block',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1042,6 +1052,7 @@ function App() {
                     width: '160px',
                     height: '160px'
                   }}>
+                    <img src="/deposit-qr.jpg" alt="Deposit QR Code" style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover', transform: 'scale(1.25) translateY(-4%)' }} />
                     <img src="/deposit-qr.jpg" alt="Deposit QR Code" style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain' }} />
                   </div>
                   <span style={{ fontSize: '11px', color: '#9c93a8', fontWeight: 500, textAlign: 'center', maxWidth: '300px', lineHeight: '1.4' }}>
@@ -2958,7 +2969,7 @@ function App() {
           } else {
             localStorage.removeItem('vb_local_user');
             setUser(null);
-            setView(isSupportSubdomain ? 'auth' : 'home');
+            setView(isSupportSubdomain ? 'auth' : 'about');
           }
         })
         .catch(err => console.error("Error syncing user profile from DB:", err));
@@ -3165,7 +3176,7 @@ function App() {
             } else {
               localStorage.removeItem('vb_local_user');
               setUser(null);
-              setView(isSupportSubdomain ? 'auth' : 'home');
+              setView(isSupportSubdomain ? 'auth' : 'about');
             }
             finishLoading();
           })
@@ -3178,10 +3189,10 @@ function App() {
         return;
       } catch (e) {
         console.error("Error loading local user session:", e);
-        setView(prev => prev === 'dashboard' ? 'home' : prev);
+        setView(prev => prev === 'dashboard' ? 'about' : prev);
       }
     } else {
-      setView(prev => prev === 'dashboard' ? 'home' : prev);
+      setView(prev => prev === 'dashboard' ? 'about' : prev);
     }
     finishLoading();
   }, []);
@@ -3705,7 +3716,7 @@ function App() {
     localStorage.removeItem('vb_jwt_token');
     localStorage.removeItem('vb_exec_token');
     setUser(null);
-    setView(isSupportSubdomain ? 'auth' : 'home');
+    setView(isSupportSubdomain ? 'auth' : 'about');
   };
 
 
@@ -4213,7 +4224,7 @@ function App() {
         {/* Admin Header */}
         <header className="header" style={{ borderBottom: '1px solid rgba(217, 175, 86, 0.15)', background: '#120524' }}>
           <div className="container admin-header-nav">
-            <div className="logo-section" onClick={() => setView('home')} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+            <div className="logo-section" onClick={() => setView('about')} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
               <div>
                 <InvesthourLogoText customStyle={{ fontSize: '20px', fontWeight: '800', color: '#ffffff', display: 'block' }} />
                 <span style={{ fontSize: '10px', color: '#f43f5e', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 700 }}>Super Admin Console</span>
@@ -9769,7 +9780,7 @@ function App() {
         <div id="root" className="dashboard-page-view admin-dashboard animate-fade-in" style={{ background: '#0e041b', color: '#ffffff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
           <header className="header" style={{ borderBottom: '1px solid rgba(217, 175, 86, 0.15)', background: '#120524' }}>
             <div className="container nav-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 20px' }}>
-              <div className="logo-section" onClick={() => setView('home')} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+              <div className="logo-section" onClick={() => setView('about')} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
                 <InvesthourLogoText customStyle={{ fontSize: '20px', fontWeight: '800', color: '#ffffff', display: 'block' }} />
               </div>
               <button className="btn-sec-signout" onClick={handleSignOut} style={{ background: 'transparent', color: '#d9af56', border: '1px solid #d9af56', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }}>Sign Out</button>
@@ -10014,16 +10025,10 @@ function App() {
 
             <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
               <button
-                className="dash-nav-item"
-                onClick={() => { setView('home'); setIsMobileMenuOpen(false); }}
+                className={`dash-nav-item ${dashTab === 'wallet' ? 'active' : ''}`}
+                onClick={() => { setDashTab('wallet'); setIsMobileMenuOpen(false); }}
               >
-                <Home size={16} /> Home
-              </button>
-              <button
-                className={`dash-nav-item ${dashTab === 'portfolio' ? 'active' : ''}`}
-                onClick={() => { setDashTab('portfolio'); setIsMobileMenuOpen(false); }}
-              >
-                <Briefcase size={16} /> Portfolio
+                <Wallet size={16} /> Wallet
               </button>
               <button
                 className={`dash-nav-item ${dashTab === 'investment' ? 'active' : ''}`}
@@ -10032,34 +10037,10 @@ function App() {
                 <TrendingUp size={16} /> Investment
               </button>
               <button
-                className={`dash-nav-item ${dashTab === 'devices' ? 'active' : ''}`}
-                onClick={() => { setDashTab('devices'); setIsMobileMenuOpen(false); }}
-              >
-                <Smartphone size={16} /> Device Exchange
-              </button>
-              <button
-                className={`dash-nav-item ${dashTab === 'trade' ? 'active' : ''}`}
-                onClick={() => { setDashTab('trade'); setIsMobileMenuOpen(false); }}
-              >
-                <ArrowRightLeft size={16} /> Trade
-              </button>
-              <button
-                className={`dash-nav-item ${dashTab === 'wallet' ? 'active' : ''}`}
-                onClick={() => { setDashTab('wallet'); setIsMobileMenuOpen(false); }}
-              >
-                <Wallet size={16} /> Wallet
-              </button>
-              <button
-                className={`dash-nav-item ${dashTab === 'contest' ? 'active' : ''}`}
-                onClick={() => { setDashTab('contest'); setIsMobileMenuOpen(false); }}
-              >
-                <Star size={16} /> Contest Awards
-              </button>
-              <button
                 className="dash-nav-item"
                 onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
               >
-                <Gem size={16} /> Explore Elements
+                <Gem size={16} /> Explore Cereals
               </button>
               <button
                 className={`dash-nav-item ${dashTab === 'referral' ? 'active' : ''}`}
@@ -10115,7 +10096,8 @@ function App() {
           </div>
         </header>
 
-        {/* Live Rates Ticker */}
+        {/* Live Rates Ticker (Temporarily Hidden) */}
+        {false && (
         <div className="ticker-bar">
           <div className="ticker-track">
             {Object.entries(rates).map(([key, data]) => {
@@ -10151,10 +10133,11 @@ function App() {
             })}
           </div>
         </div>
+        )}
 
         {/* Dashboard Views Container */}
-        <main className={`dashboard-content ${dashTab === 'trade' ? 'fluid-container' : 'container'}`}>
-          {dashTab === 'portfolio' && (
+        <main className="dashboard-content container">
+          {false && dashTab === 'portfolio' && (
             <div className="tab-pane-view portfolio-view animate-fade-in">
               <div className="portfolio-hero-grid">
                 {/* Total Value Card */}
@@ -10330,7 +10313,7 @@ function App() {
                 })}
                 {Object.values(holdings).every(w => (w || 0) <= 0.00009) && (
                   <div style={{ gridColumn: 'span 4', textAlign: 'center', padding: '40px', color: '#9c93a8', background: 'rgba(255,255,255,0.01)', borderRadius: '16px', border: '1px dashed rgba(255,255,255,0.08)', width: '100%' }}>
-                    <p style={{ margin: 0, fontSize: '14px' }}>No strategic metal vaults unlocked yet. Go to the <strong>Explore Elements</strong> tab to authorize your first purchase!</p>
+                    <p style={{ margin: 0, fontSize: '14px' }}>No strategic metal vaults unlocked yet. Go to the <strong>Explore Cereals</strong> tab to authorize your first purchase!</p>
                   </div>
                 )}
               </div>
@@ -10495,7 +10478,7 @@ function App() {
           )}
 
 
-          {dashTab === 'trade' && (
+          {false && dashTab === 'trade' && (
             <div className="tab-pane-view trade-view animate-fade-in trade-view-layout">
               {/* Disclaimer on the left side */}
               <div className="trade-disclaimer-card">
@@ -10677,7 +10660,7 @@ function App() {
             </div>
           )}
 
-          {dashTab === 'contest' && (
+          {false && dashTab === 'contest' && (
             <div className="tab-pane-view contest-view animate-fade-in">
               <ContestAwards
                 user={user}
@@ -11683,7 +11666,7 @@ function App() {
             </div>
           )}
 
-          {dashTab === 'devices' && (
+          {false && dashTab === 'devices' && (
             <div className="tab-pane-view devices-view animate-fade-in">
               <DeviceExchange
                 user={user}
@@ -12267,10 +12250,10 @@ function App() {
       <div id="root" className="auth-page-view">
         <header className="header">
           <div className="container nav-container">
-            <div className="logo-section" onClick={() => setView('home')} style={{ cursor: 'pointer' }}>
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
               <InvesthourLogoText />
             </div>
-            <button type="button" className="btn-signin" onClick={() => setView('home')}>Back to Home</button>
+            <button type="button" className="btn-signin" onClick={() => setView('about')}>Back to Cereals</button>
           </div>
         </header>
         <div className="auth-container">
@@ -12468,12 +12451,12 @@ function App() {
     );
   }
 
-  if (view === 'contest-awards') {
+  if (false && view === 'contest-awards') {
     return (
       <div id="root">
         <header className="header">
           <div className="container nav-container">
-            <div className="logo-section" onClick={() => setView('home')} style={{ cursor: 'pointer' }}>
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
               <InvesthourLogoText />
             </div>
 
@@ -12490,7 +12473,7 @@ function App() {
               <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
                 <button
                   className="dash-nav-item"
-                  onClick={() => { setView('home'); setIsMobileMenuOpen(false); }}
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
                 >
                   <Home size={16} /> Home
                 </button>
@@ -12534,7 +12517,7 @@ function App() {
                   className="dash-nav-item"
                   onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
                 >
-                  <Gem size={16} /> Explore Elements
+                  <Gem size={16} /> Explore Cereals
                 </button>
                 <button
                   className="dash-nav-item"
@@ -12564,9 +12547,9 @@ function App() {
 
             {!user && (
               <nav className={`nav-menu ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
-                <a href="#home" className="nav-item" onClick={(e) => { e.preventDefault(); setView('home'); setIsMobileMenuOpen(false); }}>Home</a>
+                <a href="#home" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Home</a>
                 <a href="#contest" className="nav-item active" onClick={(e) => { e.preventDefault(); setView('contest-awards'); setIsMobileMenuOpen(false); }}>Contest Awards</a>
-                <a href="#about" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Elements</a>
+                <a href="#about" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Cereals</a>
                 <a href="#devices" className="nav-item" onClick={(e) => { e.preventDefault(); setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}>Device Exchange</a>
                 <a href="#referral" className="nav-item" onClick={(e) => { e.preventDefault(); setView('referral-program'); setIsMobileMenuOpen(false); }}>Referral Program</a>
                 <a href="#support-login" className="nav-item" onClick={(e) => { e.preventDefault(); setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}>Support Login</a>
@@ -12614,7 +12597,7 @@ function App() {
       <div id="root">
         <header className="header">
           <div className="container nav-container">
-            <div className="logo-section" onClick={() => setView('home')} style={{ cursor: 'pointer' }}>
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
               <InvesthourLogoText />
             </div>
 
@@ -12631,15 +12614,9 @@ function App() {
               <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
                 <button
                   className="dash-nav-item"
-                  onClick={() => { setView('home'); setIsMobileMenuOpen(false); }}
+                  onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
                 >
-                  <Home size={16} /> Home
-                </button>
-                <button
-                  className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('portfolio'); setIsMobileMenuOpen(false); }}
-                >
-                  <Briefcase size={16} /> Portfolio
+                  <Wallet size={16} /> Wallet
                 </button>
                 <button
                   className="dash-nav-item"
@@ -12648,34 +12625,10 @@ function App() {
                   <TrendingUp size={16} /> Investment
                 </button>
                 <button
-                  className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
-                >
-                  <Smartphone size={16} /> Device Exchange
-                </button>
-                <button
-                  className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('trade'); setIsMobileMenuOpen(false); }}
-                >
-                  <ArrowRightLeft size={16} /> Trade
-                </button>
-                <button
-                  className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
-                >
-                  <Wallet size={16} /> Wallet
-                </button>
-                <button
-                  className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('contest'); setIsMobileMenuOpen(false); }}
-                >
-                  <Star size={16} /> Contest Awards
-                </button>
-                <button
                   className="dash-nav-item active"
                   onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
                 >
-                  <Gem size={16} /> Explore Elements
+                  <Gem size={16} /> Explore Cereals
                 </button>
                 <button
                   className="dash-nav-item"
@@ -12705,10 +12658,7 @@ function App() {
 
             {!user && (
               <nav className={`nav-menu ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
-                <a href="#home" className="nav-item" onClick={(e) => { e.preventDefault(); setView('home'); setIsMobileMenuOpen(false); }}>Home</a>
-                <a href="#contest" className="nav-item" onClick={(e) => { e.preventDefault(); setView('contest-awards'); setIsMobileMenuOpen(false); }}>Contest Awards</a>
-                <a href="#about" className="nav-item active" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Elements</a>
-                <a href="#devices" className="nav-item" onClick={(e) => { e.preventDefault(); setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}>Device Exchange</a>
+                <a href="#about" className="nav-item active" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Cereals</a>
                 <a href="#referral" className="nav-item" onClick={(e) => { e.preventDefault(); setView('referral-program'); setIsMobileMenuOpen(false); }}>Referral Program</a>
                 <a href="#support-login" className="nav-item" onClick={(e) => { e.preventDefault(); setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}>Support Login</a>
               </nav>
@@ -12736,6 +12686,11 @@ function App() {
           withdrawableBalance={withdrawableBalance}
           isLoggedIn={!!user}
           onRequireAuth={() => { setView('auth'); setAuthRole('client'); }}
+          onWalletSync={(newBal) => {
+            if (typeof newBal === 'number') {
+              setWalletBalance(newBal);
+            }
+          }}
           onTradeRequest={handleAboutTradeRequest}
           onExplore={() => { setDashTab('trade'); setView('dashboard'); }}
           initialSelectedMetalId={aboutInitialMetalId}
@@ -12946,7 +12901,7 @@ function App() {
       <div id="root">
         <header className="header">
           <div className="container nav-container">
-            <div className="logo-section" onClick={() => setView('home')} style={{ cursor: 'pointer' }}>
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
               <InvesthourLogoText />
             </div>
 
@@ -12963,15 +12918,9 @@ function App() {
               <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
                 <button
                   className="dash-nav-item"
-                  onClick={() => { setView('home'); setIsMobileMenuOpen(false); }}
+                  onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
                 >
-                  <Home size={16} /> Home
-                </button>
-                <button
-                  className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('portfolio'); setIsMobileMenuOpen(false); }}
-                >
-                  <Briefcase size={16} /> Portfolio
+                  <Wallet size={16} /> Wallet
                 </button>
                 <button
                   className="dash-nav-item"
@@ -12981,33 +12930,9 @@ function App() {
                 </button>
                 <button
                   className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
-                >
-                  <Smartphone size={16} /> Device Exchange
-                </button>
-                <button
-                  className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('trade'); setIsMobileMenuOpen(false); }}
-                >
-                  <ArrowRightLeft size={16} /> Trade
-                </button>
-                <button
-                  className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
-                >
-                  <Wallet size={16} /> Wallet
-                </button>
-                <button
-                  className="dash-nav-item"
-                  onClick={() => { setView('dashboard'); setDashTab('contest'); setIsMobileMenuOpen(false); }}
-                >
-                  <Star size={16} /> Contest Awards
-                </button>
-                <button
-                  className="dash-nav-item"
                   onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
                 >
-                  <Gem size={16} /> Explore Elements
+                  <Gem size={16} /> Explore Cereals
                 </button>
                 <button
                   className="dash-nav-item active"
@@ -13037,10 +12962,7 @@ function App() {
 
             {!user && (
               <nav className={`nav-menu ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
-                <a href="#home" className="nav-item" onClick={(e) => { e.preventDefault(); setView('home'); setIsMobileMenuOpen(false); }}>Home</a>
-                <a href="#contest" className="nav-item" onClick={(e) => { e.preventDefault(); setView('contest-awards'); setIsMobileMenuOpen(false); }}>Contest Awards</a>
-                <a href="#about" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Elements</a>
-                <a href="#devices" className="nav-item" onClick={(e) => { e.preventDefault(); setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}>Device Exchange</a>
+                <a href="#about" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Cereals</a>
                 <a href="#referral" className="nav-item active" onClick={(e) => { e.preventDefault(); setView('referral-program'); setIsMobileMenuOpen(false); }}>Referral Program</a>
                 <a href="#support-login" className="nav-item" onClick={(e) => { e.preventDefault(); setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}>Support Login</a>
               </nav>
@@ -13135,33 +13057,9 @@ function App() {
             <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
               <button
                 className="dash-nav-item active"
-                onClick={() => { setView('home'); setIsMobileMenuOpen(false); }}
+                onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
               >
                 <Home size={16} /> Home
-              </button>
-              <button
-                className="dash-nav-item"
-                onClick={() => { setView('dashboard'); setDashTab('portfolio'); setIsMobileMenuOpen(false); }}
-              >
-                <Briefcase size={16} /> Portfolio
-              </button>
-              <button
-                className="dash-nav-item"
-                onClick={() => { setView('dashboard'); setDashTab('investment'); setIsMobileMenuOpen(false); }}
-              >
-                <TrendingUp size={16} /> Investment
-              </button>
-              <button
-                className="dash-nav-item"
-                onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
-              >
-                <Smartphone size={16} /> Device Exchange
-              </button>
-              <button
-                className="dash-nav-item"
-                onClick={() => { setView('dashboard'); setDashTab('trade'); setIsMobileMenuOpen(false); }}
-              >
-                <ArrowRightLeft size={16} /> Trade
               </button>
               <button
                 className="dash-nav-item"
@@ -13171,15 +13069,15 @@ function App() {
               </button>
               <button
                 className="dash-nav-item"
-                onClick={() => { setView('dashboard'); setDashTab('contest'); setIsMobileMenuOpen(false); }}
+                onClick={() => { setView('dashboard'); setDashTab('investment'); setIsMobileMenuOpen(false); }}
               >
-                <Star size={16} /> Contest
+                <TrendingUp size={16} /> Investment
               </button>
               <button
                 className="dash-nav-item"
                 onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
               >
-                <Gem size={16} /> Explore Elements
+                <Gem size={16} /> Explore Cereals
               </button>
               <button
                 className="dash-nav-item"
@@ -13208,9 +13106,7 @@ function App() {
           ) : (
             <nav className={`nav-menu ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
               <a href="#home" className="nav-item active" onClick={(e) => { e.preventDefault(); setIsMobileMenuOpen(false); }}>Home</a>
-              <a href="#contest" className="nav-item" onClick={(e) => { e.preventDefault(); setView('contest-awards'); setIsMobileMenuOpen(false); }}>Contest Awards</a>
-              <a href="#about" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Elements</a>
-              <a href="#devices" className="nav-item" onClick={(e) => { e.preventDefault(); setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}>Device Exchange</a>
+              <a href="#about" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Cereals</a>
               <a href="#referral" className="nav-item" onClick={(e) => { e.preventDefault(); setView('referral-program'); setIsMobileMenuOpen(false); }}>Referral Program</a>
               <a href="#support-login" className="nav-item" onClick={(e) => { e.preventDefault(); setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}>Support Login</a>
             </nav>
@@ -13231,9 +13127,11 @@ function App() {
         </div>
       </header>
 
-      <div className="ticker-bar">
-        <div className="ticker-track">{renderTickerItems('home')}</div>
-      </div>
+      {false && (
+        <div className="ticker-bar">
+          <div className="ticker-track">{renderTickerItems('home')}</div>
+        </div>
+      )}
 
       <main className="hero-layout" style={{ backgroundImage: `url(${heroGoldOre})` }}>
         <div className="container">
@@ -13246,7 +13144,7 @@ function App() {
                 {!user ? (
                   <button type="button" className="btn-hero-primary" onClick={() => { setView('auth'); setAuthRole('client'); setAuthTab('register'); }}>Proceed to Sign Up</button>
                 ) : (
-                  <button type="button" className="btn-hero-primary" onClick={() => { setView('dashboard'); setDashTab('portfolio'); }}>Go to Portfolio</button>
+                  <button type="button" className="btn-hero-primary" onClick={() => setView('about')}>Explore Cereals</button>
                 )}
               </div>
             </div>

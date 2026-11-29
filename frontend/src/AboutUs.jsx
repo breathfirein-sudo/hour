@@ -1,745 +1,890 @@
-import React, { useState } from 'react';
-import { 
-  X, 
-  ArrowRightLeft, 
-  Search, 
-  ShieldCheck, 
-  Compass, 
-  Sparkles, 
-  TrendingUp, 
-  TrendingDown, 
-  Clock, 
-  Info, 
-  Shield, 
-  HelpCircle, 
-  Coins 
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  X,
+  Search,
+  ShieldCheck,
+  TrendingUp,
+  TrendingDown,
+  Clock,
+  Lock,
+  Sparkles,
+  Wheat,
+  CheckCircle2,
+  AlertCircle,
+  Wallet,
+  ArrowUpRight
 } from 'lucide-react';
+import { io } from 'socket.io-client';
 import './AboutUs.css';
-import { metals } from './metals';
+import { cereals, CEREAL_HIKE_MULTIPLIER, CEREAL_PLATFORM_FEE_PCT, createAllCerealRates } from './cereals';
 
-import goldImg from './assets/metals/gold.png';
-import silverImg from './assets/metals/silver.png';
-import bronzeImg from './assets/metals/bronze.png';
-import darkImg from './assets/metals/dark.png';
-import blueImg from './assets/metals/blue.png';
-import cyanImg from './assets/metals/cyan.png';
-import greenImg from './assets/metals/green.png';
-import liquidImg from './assets/metals/liquid.png';
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
-const metalImages = {
-  gold: goldImg,
-  silver: silverImg,
-  bronze: bronzeImg,
-  dark: darkImg,
-  blue: blueImg,
-  cyan: cyanImg,
-  green: greenImg,
-  liquid: liquidImg
-};
+const CATEGORIES = [
+  'All Cereals',
+  'Staple & Ancient Wheats',
+  'Rice Varieties',
+  'Millets & Sorghums',
+  'Maize, Oats & Pseudocereals'
+];
 
-const METAL_METADATA = {
-  gold: {
-    importance: "The ultimate store of value and hedge against inflation. Gold has been coveted for millennia as currency and jewelry, and is a vital reserve asset for central banks globally.",
-    rarity: "Ultra Rare",
-    drivers: "Inflation, geopolitical tension, central bank reserves",
-    weight: "196.97 u"
-  },
-  titanium: {
-    importance: "Extremely strong, lightweight, and corrosion-resistant. Crucial for aerospace, medical implants, high-end engineering, and military applications, representing high-growth industrial demand.",
-    rarity: "Strategic Metal",
-    drivers: "Aerospace production, military build-ups, industrial manufacturing",
-    weight: "47.87 u"
-  },
-  silver: {
-    importance: "Dual-purpose asset valued both as a precious metal and an essential industrial component. It has the highest electrical and thermal conductivity of any metal, vital for solar panels and electronics.",
-    rarity: "Rare Precious",
-    drivers: "Green energy adoption, industrial demand, silver-to-gold ratio",
-    weight: "107.87 u"
-  },
-  chromium: {
-    importance: "The key ingredient in stainless steel, providing hardness and corrosion resistance. It is widely used in metal plating and automotive manufacturing.",
-    rarity: "Industrial Critical",
-    drivers: "Steel manufacturing, automotive production",
-    weight: "51.99 u"
-  },
-  manganese: {
-    importance: "Essential for steelmaking, where it acts as a deoxidizer and alloying element to improve strength and wear resistance. Unreplaceable in modern infrastructure.",
-    rarity: "Strategic Industrial",
-    drivers: "Global infrastructure, iron smelting demand",
-    weight: "54.94 u"
-  },
-  iron: {
-    importance: "The backbone of modern civilization. Iron and steel form the foundation of global infrastructure, building construction, transportation, and industrial machinery.",
-    rarity: "Abundant Essential",
-    drivers: "Global steel demand, construction starts, mining output",
-    weight: "55.85 u"
-  },
-  cobalt: {
-    importance: "A critical component in lithium-ion batteries for electric vehicles and electronics. Cobalt is also used in superalloys for jet engines, making it a highly strategic green-energy metal.",
-    rarity: "Critical Resource",
-    drivers: "EV batteries, rechargeable electronics, jet engines",
-    weight: "58.93 u"
-  },
-  nickel: {
-    importance: "Essential for stainless steel production and increasingly crucial for electric vehicle batteries. Its demand is heavily tied to the transition to clean energy.",
-    rarity: "Strategic Resource",
-    drivers: "Electric vehicles, stainless steel, global warehousing stocks",
-    weight: "58.69 u"
-  },
-  copper: {
-    importance: "The metal of electrification. Copper is an outstanding conductor of electricity and heat, indispensable for power grids, electric vehicles, renewable energy, and telecommunications.",
-    rarity: "Industrial Backbone",
-    drivers: "Power grid expansion, EV adoption, infrastructure spending",
-    weight: "63.55 u"
-  },
-  zinc: {
-    importance: "Primarily used for galvanizing steel to prevent rust. Zinc is also essential in die-casting for the automotive industry and is a key nutrient in agriculture and health.",
-    rarity: "Common Industrial",
-    drivers: "Steel galvanizing, automotive parts production",
-    weight: "65.38 u"
-  },
-  yttrium: {
-    importance: "A rare earth metal used as an additive in metal alloys to increase strength. It is critical for superconducting materials, lasers, and ceramic coatings.",
-    rarity: "Rare Earth",
-    drivers: "Superconductors, lasers, thermal barrier coatings",
-    weight: "88.91 u"
-  },
-  zirconium: {
-    importance: "Highly resistant to heat and corrosion. It is widely used as a cladding for nuclear reactor fuel rods, in chemical processing equipment, and in premium ceramics.",
-    rarity: "Nuclear Grade",
-    drivers: "Nuclear power plants, chemical refinery building",
-    weight: "91.22 u"
-  },
-  niobium: {
-    importance: "Used to produce superconducting alloys and high-strength, low-alloy steels. Crucial for jet engines, particle accelerators, and MRI machines.",
-    rarity: "Superconducting Tech",
-    drivers: "MRI equipment, advanced aerospace alloys",
-    weight: "92.91 u"
-  },
-  molybdenum: {
-    importance: "Known for its extremely high melting point. It is used as an alloying agent in steel to enhance strength, temperature resistance, and corrosion resistance in extreme environments.",
-    rarity: "Industrial Special",
-    drivers: "Military manufacturing, structural steel upgrades",
-    weight: "95.95 u"
-  },
-  technetium: {
-    importance: "A highly radioactive, synthetic transition metal. Its isotope Technetium-99m is widely used in medical imaging (nuclear medicine) for diagnostic scans.",
-    rarity: "Synthetic / Medical",
-    drivers: "Medical scanner usage, nuclear technology regulations",
-    weight: "[98] u"
-  },
-  ruthenium: {
-    importance: "One of the rarest platinum-group metals. It is highly resistant to wear and chemical attack, used in electronics, electrical contacts, and chemical catalysts.",
-    rarity: "Platinum Group Rare",
-    drivers: "Microelectronics, microchip manufacturing, green hydrogen",
-    weight: "101.07 u"
-  },
-  rhodium: {
-    importance: "The rarest and most valuable precious metal in the world. Its primary use is in catalytic converters to reduce toxic exhaust emissions, making it highly valuable.",
-    rarity: "Ultra-Rare Precious",
-    drivers: "Automotive emission laws, platinum group supply issues",
-    weight: "102.91 u"
-  },
-  palladium: {
-    importance: "A precious metal critical for catalytic converters in gasoline vehicles, electronics, and hydrogen purification systems, showcasing extreme chemical utility.",
-    rarity: "Rare Precious",
-    drivers: "Auto emissions, gasoline car sales, mining capacity",
-    weight: "106.42 u"
-  },
-  vanadium: {
-    importance: "Mainly used as a steel alloy to produce ultra-high-strength materials for aerospace and hand tools. It is also emerging as a key element in next-generation redox flow batteries.",
-    rarity: "Energy Critical",
-    drivers: "Grid storage batteries, high-strength tools",
-    weight: "50.94 u"
-  },
-  cadmium: {
-    importance: "Used in nickel-cadmium batteries, pigments, coatings, and plastic stabilizers. Its use is carefully regulated but remains important in industrial niches.",
-    rarity: "Heavy Industrial",
-    drivers: "Battery recycling, manufacturing regulations",
-    weight: "112.41 u"
-  },
-  hafnium: {
-    importance: "An excellent absorber of neutrons, making it vital for control rods in nuclear reactors. Also used in microprocessors and high-temperature alloys.",
-    rarity: "Nuclear & Silicon Tech",
-    drivers: "Semiconductor nodes, nuclear energy expansion",
-    weight: "178.49 u"
-  },
-  tantalum: {
-    importance: "Highly corrosion-resistant and capable of storing high levels of electrical charge. Indispensable for capacitors in smartphones, laptops, and automotive electronics.",
-    rarity: "Tech Critical",
-    drivers: "Smartphone manufacturing, electronic supply chains",
-    weight: "180.95 u"
-  },
-  tungsten: {
-    importance: "Has the highest melting point of all metals. Critical for cutting tools, filaments, military applications, and aerospace alloys that must withstand extreme heat.",
-    rarity: "Strategic Defense",
-    drivers: "Defense systems, industrial drilling, rocket nozzles",
-    weight: "183.84 u"
-  },
-  rhenium: {
-    importance: "One of the rarest elements in the Earth's crust. It has a very high melting point and is used in nickel-based superalloys for combustion chambers and turbine blades of jet engines.",
-    rarity: "Ultra-Rare Aerospace",
-    drivers: "Jet engine turbines, high-octane gasoline refining",
-    weight: "186.21 u"
-  },
-  osmium: {
-    importance: "The densest naturally occurring element. Osmium is extremely hard and wear-resistant, used in platinum alloys, electrical contacts, and medical implants.",
-    rarity: "Densest Precious",
-    drivers: "Precision wear alloys, chemical processing catalysts",
-    weight: "190.23 u"
-  },
-  iridium: {
-    importance: "The most corrosion-resistant metal known. It can withstand temperatures up to 2000°C, making it vital for spark plugs, crucibles, and green hydrogen electrolysis.",
-    rarity: "Ultra-Rare Critical",
-    drivers: "Green hydrogen electrolyzers, spark plugs, high-heat crucibles",
-    weight: "192.22 u"
-  },
-  platinum: {
-    importance: "A premier precious metal and catalyst. Used in jewelry, catalytic converters, chemotherapy drugs, and fuel cells, representing a prestige investment class.",
-    rarity: "Precious Standard",
-    drivers: "Fuel cell technology, jewelry, diesel exhaust catalytic converters",
-    weight: "195.08 u"
-  },
-  scandium: {
-    importance: "A rare earth element that, when alloyed with aluminum, creates exceptionally strong and lightweight materials used in aerospace, defense, and high-end sports equipment.",
-    rarity: "Aerospace Rare Earth",
-    drivers: "Lightweight aircraft alloys, defense parts",
-    weight: "44.96 u"
-  },
-  mercury: {
-    importance: "The only metallic element that is liquid at standard conditions. Primarily used in electronics, chemical processing, and scientific instruments due to its unique liquid state.",
-    rarity: "Liquid Metallic",
-    drivers: "Chloralkali production, scientific testing apparatus",
-    weight: "200.59 u"
-  }
-};
+function formatCountdown(settlesAt) {
+  const diff = new Date(settlesAt).getTime() - Date.now();
+  if (diff <= 0) return 'Settling now...';
+  const hrs = Math.floor(diff / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  return `${String(hrs).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+}
 
-const AboutUs = ({ 
-  rates = {}, 
-  holdings = {}, 
-  walletBalance = 0, 
-  withdrawableBalance = 0,
-  isLoggedIn, 
-  onRequireAuth, 
-  onTradeRequest, 
-  onExplore,
-  initialSelectedMetalId,
-  initialActionType,
-  onClearInitialTrading
-}) => {
-  const [selectedMetal, setSelectedMetal] = useState(null);
-  const [activeAction, setActiveAction] = useState('buy');
-  const [rupees, setRupees] = useState('');
-  const [grams, setGrams] = useState('');
+export default function AboutUs({
+  walletBalance = 0,
+  isLoggedIn = false,
+  onRequireAuth,
+  onWalletSync
+}) {
+  const [cerealRates, setCerealRates] = useState(() => createAllCerealRates());
+  const [liveApiEnabled, setLiveApiEnabled] = useState(true);
+  const [apiStatus, setApiStatus] = useState('CONNECTING');
+  const [activeCategory, setActiveCategory] = useState('All Cereals');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilter, setActiveFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('atomic');
+  const [sortBy, setSortBy] = useState('no');
+  const [activeTab, setActiveTab] = useState('market'); // 'market' | 'lots'
+  const [selectedCereal, setSelectedCereal] = useState(null);
+  const [investAmount, setInvestAmount] = useState('10000');
+  const [tradeMode, setTradeMode] = useState('buy'); // 'buy' | 'sell'
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const [userLots, setUserLots] = useState([]);
+  const [localWallet, setLocalWallet] = useState(walletBalance);
+  const [, setTick] = useState(0);
 
-  React.useEffect(() => {
-    if (initialSelectedMetalId) {
-      const metal = metals.find(m => m.assetId === initialSelectedMetalId);
-      if (metal) {
-        setSelectedMetal(metal);
-        setActiveAction(initialActionType || 'buy');
-        setRupees('');
-        setGrams('');
+  useEffect(() => {
+    setLocalWallet(walletBalance);
+  }, [walletBalance]);
+
+  useEffect(() => {
+    const id = setInterval(() => setTick(t => t + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const fetchRates = async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/cereals/live-rates`);
+      const data = await res.json();
+      if (data.success && data.rates) {
+        setCerealRates(prev => ({ ...prev, ...data.rates }));
+        setLiveApiEnabled(Boolean(data.liveApiEnabled));
+        setApiStatus(data.apiStatus || 'LIVE_MARKET_FEED');
       }
-      onClearInitialTrading?.();
-    }
-  }, [initialSelectedMetalId, initialActionType]);
-
-  const handleCardClick = (metal) => {
-    setSelectedMetal(metal);
-    setActiveAction('buy');
-    setRupees('');
-    setGrams('');
-  };
-
-  const getPricePerGram = (metal) => {
-    return rates[metal?.assetId]?.price || 0;
-  };
-
-  const handleRupeesChange = (val) => {
-    setRupees(val);
-    const pricePerGram = getPricePerGram(selectedMetal);
-    if (val && !isNaN(val) && pricePerGram > 0) {
-      setGrams((parseFloat(val) / pricePerGram).toFixed(4));
-    } else {
-      setGrams('');
+    } catch {
+      setApiStatus('CALIBRATED_SPOT');
     }
   };
 
-  const handleGramsChange = (val) => {
-    setGrams(val);
-    const pricePerGram = getPricePerGram(selectedMetal);
-    if (val && !isNaN(val) && pricePerGram > 0) {
-      setRupees((parseFloat(val) * pricePerGram).toFixed(2));
-    } else {
-      setRupees('');
+  const fetchUserLots = async () => {
+    const token = localStorage.getItem('vb_jwt_token') || localStorage.getItem('token');
+    if (!token || !isLoggedIn) return;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/cereals/lots`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (data.success) {
+        setUserLots(data.lots || []);
+      }
+    } catch {
+      // Ignore
     }
   };
 
-  const handleSwapFields = () => {
-    setRupees('');
-    setGrams('');
+  useEffect(() => {
+    fetchRates();
+    fetchUserLots();
+
+    const socket = io(BACKEND_URL, { transports: ['websocket', 'polling'] });
+    socket.on('cereal_rates_update', (payload) => {
+      if (payload?.rates) {
+        setCerealRates(prev => ({ ...prev, ...payload.rates }));
+        setLiveApiEnabled(Boolean(payload.liveApiEnabled));
+        setApiStatus(payload.apiStatus || 'LIVE_MARKET_FEED');
+      }
+    });
+    socket.on('cereal_lot_settled', () => {
+      fetchUserLots();
+      fetchRates();
+      if (onWalletSync) onWalletSync();
+    });
+
+    return () => socket.disconnect();
+  }, [isLoggedIn]);
+
+  const handleToggleLiveApi = async () => {
+    const next = !liveApiEnabled;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/cereals/toggle-live-api`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: next })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setLiveApiEnabled(Boolean(data.liveApiEnabled));
+        setApiStatus(data.apiStatus || (next ? 'LIVE_MARKET_FEED' : 'MANUAL_FALLBACK_ACTIVE'));
+      }
+    } catch {
+      // Ignore
+    }
   };
 
-  const handleTradeSubmit = (actionType) => {
+  const filteredCereals = useMemo(() => {
+    return cereals
+      .filter((c) => {
+        if (activeCategory !== 'All Cereals' && c.type !== activeCategory) return false;
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          return c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q) || c.type.toLowerCase().includes(q);
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const ra = cerealRates[a.assetId] || { price: a.basePriceINR, unsealedKg: 100000 };
+        const rb = cerealRates[b.assetId] || { price: b.basePriceINR, unsealedKg: 100000 };
+        if (sortBy === 'price-desc') return rb.price - ra.price;
+        if (sortBy === 'price-asc') return ra.price - rb.price;
+        if (sortBy === 'stock-desc') return (rb.unsealedKg ?? 100000) - (ra.unsealedKg ?? 100000);
+        return a.no - b.no;
+      });
+  }, [activeCategory, searchQuery, sortBy, cerealRates]);
+
+  const handleBuyAndSeal = async (e) => {
+    e.preventDefault();
     if (!isLoggedIn) {
-      onRequireAuth?.();
+      if (onRequireAuth) onRequireAuth();
+      return;
+    }
+    const token = localStorage.getItem('vb_jwt_token') || localStorage.getItem('token');
+    const amount = Number(investAmount);
+    if (!amount || amount <= 0) {
+      setFeedback({ type: 'error', text: 'Please enter a valid INR amount.' });
       return;
     }
 
-    const finalRupees = parseFloat(rupees) || 0;
-    const finalGrams = parseFloat(grams) || 0;
-    
-    if (finalRupees <= 0) return;
-
-    const rate = getPricePerGram(selectedMetal);
-    const subtotal = finalRupees;
-    const isBuy = actionType === 'buy' || actionType === 'sip';
-    const gst = isBuy ? subtotal * 0.18 : 0;
-    const total = isBuy ? subtotal + gst : subtotal;
-
-    onTradeRequest?.({
-      asset: selectedMetal.assetId,
-      action: actionType === 'sip' ? 'buy' : actionType, // backend confirmation resolves 'sip' initializations
-      weight: finalGrams.toFixed(4),
-      rate: rate,
-      subtotal: subtotal.toFixed(2),
-      gst: gst.toFixed(2),
-      total: total.toFixed(2)
-    });
-
-    // Close local modal to allow global App.jsx checkout overlay to render clearly
-    setSelectedMetal(null);
-  };
-
-  // Dynamic daily change logic based on atomic number
-  const getMetalChangePct = (metal) => {
-    if (rates[metal.assetId]?.pct) return rates[metal.assetId].pct;
-    // Semi-random deterministic calculation for aesthetic variety
-    const hash = Math.sin(metal.no * 9.8) * 1.8;
-    return parseFloat(hash.toFixed(2));
-  };
-
-  // Filter & Sort Logic
-  const filteredMetals = metals
-    .filter((metal) => {
-      // Category filter
-      if (activeFilter === 'precious' && metal.type !== 'Precious Metal') return false;
-      if (activeFilter === 'transition' && metal.type !== 'Transition Metal') return false;
-
-      // Search query filter
-      if (searchQuery) {
-        const query = searchQuery.toLowerCase();
-        return (
-          metal.name.toLowerCase().includes(query) || 
-          metal.symbol.toLowerCase().includes(query)
-        );
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/cereals/buy`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          cerealId: selectedCereal.assetId,
+          amountInr: amount
+        })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        setFeedback({ type: 'error', text: data.error || 'Purchase failed.' });
+      } else {
+        setFeedback({ type: 'success', text: data.message });
+        if (typeof data.newWalletBalance === 'number') {
+          setLocalWallet(data.newWalletBalance);
+        }
+        fetchUserLots();
+        fetchRates();
+        if (onWalletSync) onWalletSync(data.newWalletBalance);
       }
-      return true;
-    })
-    .sort((a, b) => {
-      const priceA = rates[a.assetId]?.price || 0;
-      const priceB = rates[b.assetId]?.price || 0;
-      const changeA = getMetalChangePct(a);
-      const changeB = getMetalChangePct(b);
-
-      switch (sortBy) {
-        case 'price-high':
-          return priceB - priceA;
-        case 'price-low':
-          return priceA - priceB;
-        case 'change-high':
-          return changeB - changeA;
-        case 'atomic':
-        default:
-          return a.no - b.no;
-      }
-    });
-
-  const getMetadata = (assetId) => {
-    return METAL_METADATA[assetId] || {
-      importance: "A highly strategic metallic element representing physical rarity and emerging industrial applications.",
-      rarity: "Strategic Metal",
-      drivers: "Industrial growth, global tech logistics",
-      weight: "N/A"
-    };
+    } catch {
+      setFeedback({ type: 'error', text: 'Network error while placing cereal order.' });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const selectedHolding = holdings[selectedMetal?.assetId] || 0;
-  const selectedHoldingValue = selectedHolding * getPricePerGram(selectedMetal);
-  const selectedMetalPrice = getPricePerGram(selectedMetal);
-  const selectedMetalChangePct = selectedMetal ? getMetalChangePct(selectedMetal) : 0;
-  const selectedPrevPrice = selectedMetalPrice > 0 ? selectedMetalPrice / (1 + (selectedMetalChangePct / 100)) : 0;
-  const selectedCostBasis = selectedHolding * selectedPrevPrice;
-  const selectedPnlAmount = selectedHoldingValue - selectedCostBasis;
-  const selectedPnlPct = selectedCostBasis > 0 ? (selectedPnlAmount / selectedCostBasis) * 100 : selectedMetalChangePct;
-  const isSelectedProfit = selectedPnlAmount >= 0;
+  const handleAttemptSameDaySell = async () => {
+    const token = localStorage.getItem('vb_jwt_token') || localStorage.getItem('token');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/cereals/sell`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token || ''}`
+        },
+        body: JSON.stringify({ cerealId: selectedCereal?.assetId })
+      });
+      const data = await res.json();
+      setFeedback({
+        type: 'error',
+        text: data.error || 'Same-day selling is locked. Purchased lots auto-sell after 24 hours at 1.1x.'
+      });
+    } catch {
+      setFeedback({
+        type: 'error',
+        text: 'Same-day selling is locked. Purchased lots auto-sell after 24 hours at 1.1x.'
+      });
+    }
+  };
+
+  const selectedRate = selectedCereal ? (cerealRates[selectedCereal.assetId] || { price: selectedCereal.basePriceINR, unsealedKg: 100000, sealedKg: 0 }) : null;
+  const numAmount = Math.max(0, Number(investAmount) || 0);
+  const estKg = selectedRate && selectedRate.price > 0 ? numAmount / selectedRate.price : 0;
+  const estGrossTomorrow = numAmount * CEREAL_HIKE_MULTIPLIER;
+  const estFee = (numAmount * CEREAL_PLATFORM_FEE_PCT) / 100;
+  const estNetTomorrow = estGrossTomorrow - estFee;
+
+  const sealedLotsCount = userLots.filter(l => l.status === 'SEALED').length;
 
   return (
-    <div className="about-us-exact-container">
-      {/* Intro Banner */}
-      <div className="elements-hero">
-        <span className="hero-tagline">Invest in Precious Possibilities</span>
-        <h1 className="hero-title">The World's Most Valuable Metals</h1>
-        <p className="hero-subtitle">
-          Explore and invest in 29 physical elements, backing your digital portfolio with raw, tangible materials. Track live market rates and instantly transact globally strategic metals.
+    <div className="about-us-exact-container" style={{ paddingTop: '36px', paddingBottom: '72px' }}>
+      {/* Hero Section */}
+      <section className="elements-hero" style={{ maxWidth: '1100px', marginBottom: '28px' }}>
+        <span className="hero-tagline" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '5px 14px', borderRadius: '999px', background: 'rgba(217, 175, 86, 0.08)', border: '1px solid rgba(217, 175, 86, 0.25)' }}>
+          <Wheat size={14} /> INSTITUTIONAL AGRICULTURAL EXCHANGE
+        </span>
+        <h1 className="hero-title" style={{ fontSize: 'clamp(28px, 4vw, 42px)', marginTop: '12px', marginBottom: '12px' }}>
+          The World&apos;s Most Valuable Cereals
+        </h1>
+        <p className="hero-subtitle" style={{ maxWidth: '660px', fontSize: '14.5px', lineHeight: '1.6', color: '#b4acc2', textWrap: 'balance' }}>
+          Access 40 verified physical grain varieties, each backed by a dedicated <strong>1,00,000 kg</strong> reserve pool at live market rates with automated 24-hour settlement.
         </p>
-      </div>
 
-      {/* Highlights Strip */}
-      <div className="highlights-grid">
-        <div className="highlight-card">
-          <div className="highlight-icon-wrapper">
-            <ShieldCheck size={20} />
-          </div>
-          <h3 className="highlight-title">Secure Your Wealth</h3>
-          <p className="highlight-desc">Invest in globally trusted, physical metals safely ledgered on-chain.</p>
-        </div>
-        <div className="highlight-card">
-          <div className="highlight-icon-wrapper">
-            <Compass size={20} />
-          </div>
-          <h3 className="highlight-title">Diversify Smartly</h3>
-          <p className="highlight-desc">Spread capital across strategic technology elements and industrial reserves.</p>
-        </div>
-        <div className="highlight-card">
-          <div className="highlight-icon-wrapper">
-            <Sparkles size={20} />
-          </div>
-          <h3 className="highlight-title">Built to Last</h3>
-          <p className="highlight-desc">Tangible metallic assets containing absolute, permanent material value.</p>
-        </div>
-        <div className="highlight-card">
-          <div className="highlight-icon-wrapper">
-            <Coins size={20} />
-          </div>
-          <h3 className="highlight-title">Liquid & Accessible</h3>
-          <p className="highlight-desc">Convert holdings instantly back to cash or trigger systematic SIPs.</p>
-        </div>
-      </div>
+        {/* Unified Action & Wallet Bar */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '12px', marginTop: '24px' }}>
+          {isLoggedIn && (
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '10px 20px',
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, rgba(217, 175, 86, 0.14) 0%, rgba(217, 175, 86, 0.04) 100%)',
+              border: '1px solid rgba(217, 175, 86, 0.38)',
+              color: '#e6c273',
+              fontWeight: 700,
+              fontSize: '13.5px',
+              minHeight: '44px',
+              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
+              fontVariantNumeric: 'tabular-nums'
+            }}>
+              <Wallet size={16} />
+              <span>Available Wallet: ₹{Number(localWallet || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
+          )}
 
-      {/* Search & Sort Panel */}
-      <div className="controls-container">
-        <div className="filter-tabs">
-          <button 
-            type="button" 
-            className={`filter-tab-btn ${activeFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setActiveFilter('all')}
+          <button
+            type="button"
+            onClick={() => setActiveTab('market')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '10px 22px',
+              borderRadius: '12px',
+              background: activeTab === 'market' ? 'linear-gradient(135deg, #d9af56, #b88a2e)' : 'rgba(255, 255, 255, 0.06)',
+              color: activeTab === 'market' ? '#060309' : '#ffffff',
+              border: '1px solid rgba(217, 175, 86, 0.35)',
+              fontWeight: 700,
+              fontSize: '13.5px',
+              cursor: 'pointer',
+              minHeight: '44px',
+              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
+              transition: 'all 0.2s ease'
+            }}
           >
-            All Elements
+            <Wheat size={16} />
+            <span>40 Cereals</span>
           </button>
-          <button 
-            type="button" 
-            className={`filter-tab-btn ${activeFilter === 'precious' ? 'active' : ''}`}
-            onClick={() => setActiveFilter('precious')}
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('lots')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '10px 22px',
+              borderRadius: '12px',
+              background: activeTab === 'lots' ? 'linear-gradient(135deg, #d9af56, #b88a2e)' : 'rgba(255, 255, 255, 0.06)',
+              color: activeTab === 'lots' ? '#060309' : '#ffffff',
+              border: '1px solid rgba(217, 175, 86, 0.35)',
+              fontWeight: 700,
+              fontSize: '13.5px',
+              cursor: 'pointer',
+              minHeight: '44px',
+              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
+              transition: 'all 0.2s ease'
+            }}
           >
-            Precious Metals
-          </button>
-          <button 
-            type="button" 
-            className={`filter-tab-btn ${activeFilter === 'transition' ? 'active' : ''}`}
-            onClick={() => setActiveFilter('transition')}
-          >
-            Transition Metals
+            <Clock size={16} />
+            <span>My Active Orders ({sealedLotsCount})</span>
           </button>
         </div>
+      </section>
 
-        <div className="search-sort-box">
-          <div className="search-input-wrapper">
-            <Search className="search-icon" size={18} />
-            <input 
-              type="text" 
-              className="search-bar-input" 
-              placeholder="Search by symbol or name..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+      {/* 4-Column Institutional Metrics Strip */}
+      <section className="highlights-grid" style={{ maxWidth: '1400px', gap: '18px', marginBottom: '34px' }}>
+        <div className="highlight-card" style={{ padding: '18px 20px', borderRadius: '14px', background: 'linear-gradient(180deg, rgba(22, 14, 34, 0.78) 0%, rgba(10, 6, 18, 0.92) 100%)', borderTop: '2px solid rgba(217, 175, 86, 0.55)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>Reserve Pool</span>
+            <div className="highlight-icon-wrapper">
+              <ShieldCheck size={16} />
+            </div>
           </div>
-
-          <div className="sort-select-wrapper">
-            <label htmlFor="sort-select" className="sort-label">Sort</label>
-            <select 
-              id="sort-select"
-              className="sort-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-            >
-              <option value="atomic">Atomic Number</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="change-high">Daily Gain</option>
-            </select>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.3px', fontVariantNumeric: 'tabular-nums' }}>
+            1,00,000 kg <span style={{ fontSize: '12px', fontWeight: 600, color: '#d9af56' }}>/ Variety</span>
           </div>
+          <p className="highlight-desc" style={{ fontSize: '12px', lineHeight: '1.5' }}>
+            Dedicated commodity allocation per grain. Pools lock automatically once 100% subscribed.
+          </p>
         </div>
-      </div>
 
-      {/* Elements Table Grid */}
-      <div className="metals-periodic-grid">
-        {filteredMetals.length > 0 ? (
-          filteredMetals.map((metal) => {
-            const price = rates[metal.assetId]?.price || 0;
-            const change = getMetalChangePct(metal);
-            const isPositive = change >= 0;
-
-            return (
-              <button
-                key={metal.no}
-                type="button"
-                className={`metal-grid-card group-${metal.group}`}
-                onClick={() => handleCardClick(metal)}
-                aria-label={`View details of ${metal.name}`}
-                title={`View ${metal.name}`}
-              >
-                <span className="card-atomic-no">{metal.no}</span>
-                <span className="card-symbol">{metal.symbol}</span>
-                <span className="card-name">{metal.name}</span>
-                
-                <div className="card-ore-container">
-                  <img
-                    src={metalImages[metal.group] || metalImages.dark}
-                    alt={`${metal.name} ore`}
-                    className="card-ore-image"
-                  />
-                </div>
-
-                <div className="card-pricing-block">
-                  <span className="card-price">
-                    {price > 0 ? `₹${price.toLocaleString('en-IN', { minimumFractionDigits: price < 1 ? 4 : 2, maximumFractionDigits: price < 1 ? 4 : 2 })}/g` : 'Loading...'}
-                  </span>
-                  <span className={`card-change-badge ${isPositive ? 'positive' : 'negative'}`}>
-                    {isPositive ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
-                    {isPositive ? '+' : ''}{change}%
-                  </span>
-                </div>
-
-                <span className="card-type-label">{metal.type}</span>
-              </button>
-            );
-          })
-        ) : (
-          <div className="no-results-view">
-            <HelpCircle size={40} style={{ marginBottom: '12px', color: '#726c7e' }} />
-            <h3>No Elements Found</h3>
-            <p>Try refining your search terms or selecting another category.</p>
+        <div className="highlight-card" style={{ padding: '18px 20px', borderRadius: '14px', background: 'linear-gradient(180deg, rgba(22, 14, 34, 0.78) 0%, rgba(10, 6, 18, 0.92) 100%)', borderTop: '2px solid rgba(16, 185, 129, 0.6)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>24H Auto-Settlement</span>
+            <div className="highlight-icon-wrapper" style={{ color: '#10b981', background: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.25)' }}>
+              <TrendingUp size={16} />
+            </div>
           </div>
-        )}
-      </div>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#10b981', letterSpacing: '-0.3px', fontVariantNumeric: 'tabular-nums' }}>
+            1.1× Return <span style={{ fontSize: '12px', fontWeight: 600, color: '#6ee7b7' }}>(+10%)</span>
+          </div>
+          <p className="highlight-desc" style={{ fontSize: '12px', lineHeight: '1.5' }}>
+            Orders settle automatically 24 hours after purchase directly into your wallet balance.
+          </p>
+        </div>
 
-      {/* Dual Pane Details Modal Drawer */}
-      {selectedMetal && (
-        <div className="metal-modal-overlay" onClick={() => setSelectedMetal(null)}>
-          <div className="metal-details-modal-box" onClick={(e) => e.stopPropagation()}>
-            <button 
-              type="button" 
-              className="modal-close-corner"
-              onClick={() => setSelectedMetal(null)}
-              title="Close Panel"
-              aria-label="Close Panel"
-            >
-              <X size={18} />
-            </button>
+        <div className="highlight-card" style={{ padding: '18px 20px', borderRadius: '14px', background: 'linear-gradient(180deg, rgba(22, 14, 34, 0.78) 0%, rgba(10, 6, 18, 0.92) 100%)', borderTop: '2px solid rgba(245, 158, 11, 0.55)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>Settlement Window</span>
+            <div className="highlight-icon-wrapper" style={{ color: '#f59e0b', background: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.25)' }}>
+              <Lock size={16} />
+            </div>
+          </div>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.3px' }}>
+            24-Hour Lock
+          </div>
+          <p className="highlight-desc" style={{ fontSize: '12px', lineHeight: '1.5' }}>
+            Same-day exits are locked during the 24h cycle. Open pool stock trades at live spot price.
+          </p>
+        </div>
 
-            {/* Left Column: Element Intelligence */}
-            <div className="modal-left-pane">
-              <div>
-                <div className="metal-badge-row">
-                  <span className={`metal-type-pill ${selectedMetal.type === 'Transition Metal' ? 'transition-metal' : ''}`}>
-                    {selectedMetal.type}
-                  </span>
-                  <span style={{ fontSize: '12px', color: '#726c7e', fontWeight: 600 }}>Physical Asset Vault</span>
-                </div>
+        <div className="highlight-card" style={{ padding: '18px 20px', borderRadius: '14px', background: 'linear-gradient(180deg, rgba(22, 14, 34, 0.78) 0%, rgba(10, 6, 18, 0.92) 100%)', borderTop: '2px solid rgba(217, 175, 86, 0.55)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>Platform Fee</span>
+            <div className="highlight-icon-wrapper">
+              <Sparkles size={16} />
+            </div>
+          </div>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#d9af56', letterSpacing: '-0.3px', fontVariantNumeric: 'tabular-nums' }}>
+            0.01% Flat
+          </div>
+          <p className="highlight-desc" style={{ fontSize: '12px', lineHeight: '1.5' }}>
+            Institutional-grade fee on settlement — just ₹1.00 per ₹10,000 order value.
+          </p>
+        </div>
+      </section>
 
-                <div className="metal-hero-display">
-                  <div className={`glowing-symbol-avatar ${selectedMetal.type === 'Transition Metal' ? 'trans-glow' : ''}`}>
-                    <span className="at-no">{selectedMetal.no}</span>
-                    <span className="sym">{selectedMetal.symbol}</span>
+      {activeTab === 'lots' ? (
+        <section style={{ maxWidth: '1400px', margin: '0 auto' }}>
+          <h2 style={{ color: '#ffffff', fontSize: '20px', fontWeight: 800, marginBottom: '18px' }}>
+            My Active &amp; Auto-Settled Cereal Orders
+          </h2>
+          {!isLoggedIn ? (
+            <div style={{ background: 'rgba(16, 12, 24, 0.85)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '40px', textAlign: 'center', color: '#9c93a8' }}>
+              Please sign in to view your active cereal orders and 24-hour auto-settlement countdowns.
+            </div>
+          ) : userLots.length === 0 ? (
+            <div style={{ background: 'rgba(16, 12, 24, 0.85)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '40px', textAlign: 'center', color: '#9c93a8' }}>
+              No cereal orders yet. Click any cereal card in the market to place your first order!
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))', gap: '18px' }}>
+              {userLots.map((lot) => {
+                const isSealed = lot.status === 'SEALED';
+                return (
+                  <div
+                    key={lot.id}
+                    style={{
+                      background: 'linear-gradient(180deg, rgba(16, 12, 24, 0.92) 0%, rgba(7, 4, 12, 0.98) 100%)',
+                      border: `1px solid ${isSealed ? 'rgba(245, 158, 11, 0.35)' : 'rgba(16, 185, 129, 0.35)'}`,
+                      borderRadius: '14px',
+                      padding: '18px'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <img
+                          src={`/cereals/${lot.cereal_id}.png`}
+                          alt={lot.cereal_name}
+                          style={{ width: '42px', height: '42px', borderRadius: '50%', objectFit: 'cover' }}
+                        />
+                        <div>
+                          <div style={{ fontWeight: 800, color: '#ffffff', fontSize: '15px' }}>{lot.cereal_name}</div>
+                          <div style={{ fontSize: '12px', color: '#9c93a8' }}>
+                            {Number(lot.quantity_kg).toFixed(2)} kg @ ₹{Number(lot.buy_price_inr).toFixed(2)}/kg
+                          </div>
+                        </div>
+                      </div>
+                      <span style={{
+                        fontSize: '11px',
+                        fontWeight: 800,
+                        padding: '4px 10px',
+                        borderRadius: '999px',
+                        background: isSealed ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                        color: isSealed ? '#f59e0b' : '#10b981'
+                      }}>
+                        {isSealed ? 'LOCKED (24H)' : 'AUTO-SETTLED'}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '12.5px', background: 'rgba(0,0,0,0.35)', padding: '12px', borderRadius: '10px', marginBottom: '12px' }}>
+                      <div>
+                        <div style={{ color: '#9c93a8', fontSize: '11px' }}>Invested</div>
+                        <div style={{ color: '#ffffff', fontWeight: 700 }}>₹{Number(lot.invested_amount_inr).toLocaleString('en-IN')}</div>
+                      </div>
+                      <div>
+                        <div style={{ color: '#9c93a8', fontSize: '11px' }}>1.1× Gross Sale</div>
+                        <div style={{ color: '#10b981', fontWeight: 700 }}>₹{Number(lot.gross_sale_inr).toLocaleString('en-IN')}</div>
+                      </div>
+                      <div>
+                        <div style={{ color: '#9c93a8', fontSize: '11px' }}>Platform Fee (0.01%)</div>
+                        <div style={{ color: '#f59e0b', fontWeight: 700 }}>-₹{Number(lot.fee_inr).toFixed(2)}</div>
+                      </div>
+                      <div>
+                        <div style={{ color: '#9c93a8', fontSize: '11px' }}>Net Wallet Credit</div>
+                        <div style={{ color: '#d9af56', fontWeight: 800 }}>₹{Number(lot.net_credit_inr).toLocaleString('en-IN')}</div>
+                      </div>
+                    </div>
+
+                    {isSealed ? (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#f59e0b', fontWeight: 700 }}>
+                        <span><Lock size={13} style={{ verticalAlign: 'middle', marginRight: '4px' }} />Same-day sell locked</span>
+                        <span>Auto-sells in: {formatCountdown(lot.settles_at)}</span>
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: '12px', color: '#10b981', fontWeight: 700 }}>
+                        <CheckCircle2 size={13} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
+                        Credited to wallet on {new Date(lot.settled_at).toLocaleString()}
+                      </div>
+                    )}
                   </div>
-                  <div className="metal-title-block">
-                    <h2>{selectedMetal.name}</h2>
-                    <p>Asset ID: <span style={{ fontFamily: 'monospace', color: '#d9af56' }}>{selectedMetal.assetId}</span></p>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          {/* Sleek Glassmorphic Controls Bar */}
+          <section className="controls-container">
+            <div className="filter-tabs">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`filter-tab-btn ${activeCategory === cat ? 'active' : ''}`}
+                  onClick={() => setActiveCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="search-sort-box">
+              <div className="search-input-wrapper">
+                <Search size={16} className="search-icon" />
+                <input
+                  type="text"
+                  className="search-bar-input"
+                  placeholder="Search cereal name or symbol..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+              <div className="sort-select-wrapper">
+                <span className="sort-label">Sort</span>
+                <select
+                  className="sort-select"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                >
+                  <option value="no">Catalog (1–40)</option>
+                  <option value="price-desc">Price: High → Low</option>
+                  <option value="price-asc">Price: Low → High</option>
+                  <option value="stock-desc">Available Stock</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          {/* 40 Cereals Symmetrical Luxury Grid */}
+          <section className="cereals-pro-grid">
+            {filteredCereals.map((c) => {
+              const rate = cerealRates[c.assetId] || { price: c.basePriceINR, pct: 0, unsealedKg: 100000, sealedKg: 0 };
+              const unsealed = rate.unsealedKg ?? 100000;
+              const capacity = rate.totalCapacityKg || 100000;
+              const pctAvailable = Math.max(0, Math.min(100, (unsealed / capacity) * 100));
+              const isUp = (rate.pct || 0) >= 0;
+              const isSoldOut = unsealed <= 0;
+
+              return (
+                <div
+                  key={c.assetId}
+                  className={`metal-grid-card group-${c.group}`}
+                  onClick={() => {
+                    setSelectedCereal(c);
+                    setTradeMode('buy');
+                    setFeedback(null);
+                  }}
+                  style={{ padding: '16px 14px', minHeight: '268px', justifyContent: 'space-between' }}
+                >
+                  {/* Top Meta Row */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '6px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#7c748a', fontVariantNumeric: 'tabular-nums' }}>
+                      #{String(c.no).padStart(2, '0')}
+                    </span>
+                    <span style={{
+                      fontSize: '10px',
+                      fontWeight: 800,
+                      padding: '3px 8px',
+                      borderRadius: '999px',
+                      background: isSoldOut ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.14)',
+                      color: isSoldOut ? '#ef4444' : '#10b981',
+                      border: `1px solid ${isSoldOut ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.28)'}`
+                    }}>
+                      {isSoldOut ? 'SOLD OUT' : '1.1× T+1'}
+                    </span>
+                  </div>
+
+                  {/* Symbol & Name */}
+                  <div>
+                    <div className="card-symbol" style={{ fontSize: '20px', fontWeight: 800, letterSpacing: '0.8px', lineHeight: 1.1 }}>
+                      {c.symbol}
+                    </div>
+                    <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', marginTop: '2px' }}>
+                      {c.name}
+                    </div>
+                    <div style={{ fontSize: '10.5px', color: '#8f869e', marginTop: '2px' }}>
+                      {c.type}
+                    </div>
+                  </div>
+
+                  {/* Circular Grain Photo with Ambient Pedestal Halo */}
+                  <div className="card-ore-container" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '10px auto' }}>
+                    <img
+                      src={`/cereals/${c.assetId}.png`}
+                      alt={c.name}
+                      style={{
+                        position: 'relative',
+                        zIndex: 2,
+                        width: '82px',
+                        height: '82px',
+                        borderRadius: '50%',
+                        objectFit: 'cover',
+                        boxShadow: '0 8px 22px rgba(0, 0, 0, 0.65)'
+                      }}
+                    />
+                  </div>
+
+                  {/* Live Price & Delta */}
+                  <div style={{ width: '100%' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff' }}>
+                        ₹{Number(rate.price).toFixed(2)}<span style={{ fontSize: '11px', color: '#9c93a8', fontWeight: 500 }}>/kg</span>
+                      </span>
+                      <span style={{
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        color: isUp ? '#10b981' : '#ef4444',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '2px'
+                      }}>
+                        {isUp ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                        {isUp ? '+' : ''}{Number(rate.pct || 0).toFixed(2)}%
+                      </span>
+                    </div>
+
+                    {/* 1,00,000 kg Unsealed Pool Bar */}
+                    <div style={{ textAlign: 'left', marginBottom: '10px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#8f869e', marginBottom: '4px' }}>
+                        <span>Pool</span>
+                        <span style={{ color: isSoldOut ? '#ef4444' : '#d9af56', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                          {Math.round(unsealed).toLocaleString('en-IN')} / 1,00,000 kg
+                        </span>
+                      </div>
+                      <div style={{ width: '100%', height: '5px', background: 'rgba(255,255,255,0.07)', borderRadius: '999px', overflow: 'hidden' }}>
+                        <div style={{
+                          width: `${pctAvailable}%`,
+                          height: '100%',
+                          background: isSoldOut ? '#ef4444' : 'linear-gradient(90deg, #d9af56, #10b981)',
+                          transition: 'width 0.3s ease'
+                        }} />
+                      </div>
+                    </div>
+
+                    <div style={{
+                      width: '100%',
+                      padding: '7px 10px',
+                      borderRadius: '8px',
+                      background: 'rgba(217, 175, 86, 0.1)',
+                      border: '1px solid rgba(217, 175, 86, 0.25)',
+                      color: '#d9af56',
+                      fontSize: '11.5px',
+                      fontWeight: 700,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px'
+                    }}>
+                      <span>{isSoldOut ? 'Pool Locked' : 'Buy Now'}</span>
+                      {!isSoldOut && <ArrowUpRight size={13} />}
+                    </div>
                   </div>
                 </div>
+              );
+            })}
+          </section>
+        </>
+      )}
 
-                <div className="metal-thesis-section">
-                  <h4 className="thesis-heading"><Info size={12} /> Strategic Importance</h4>
-                  <p className="thesis-body">
-                    {getMetadata(selectedMetal.assetId).importance}
-                  </p>
+      {/* Buy & Seal / Same-Day Lock Modal */}
+      {selectedCereal && selectedRate && (
+        <div className="modal-overlay" onClick={() => setSelectedCereal(null)} style={{ zIndex: 9999, padding: '16px', alignItems: 'center', justifyContent: 'center' }}>
+          <div
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: '500px',
+              width: '100%',
+              maxHeight: '86vh',
+              overflowY: 'auto',
+              background: 'linear-gradient(145deg, #160d24 0%, #090510 100%)',
+              border: '1px solid rgba(217, 175, 86, 0.35)',
+              borderRadius: '18px',
+              padding: '22px',
+              color: '#ffffff'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <img
+                  src={`/cereals/${selectedCereal.assetId}.png`}
+                  alt={selectedCereal.name}
+                  style={{ width: '52px', height: '52px', borderRadius: '50%', objectFit: 'cover' }}
+                />
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '19px', fontWeight: 800 }}>
+                    {selectedCereal.name} <span style={{ color: '#d9af56', fontSize: '13px' }}>({selectedCereal.symbol})</span>
+                  </h3>
+                  <div style={{ fontSize: '12px', color: '#9c93a8' }}>{selectedCereal.type}</div>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCereal(null)}
+                style={{ background: 'rgba(255,255,255,0.08)', border: 'none', color: '#fff', borderRadius: '8px', width: '36px', height: '36px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-              <div className="metal-spec-table">
-                <div className="spec-row">
-                  <span className="spec-label">Atomic Mass</span>
-                  <span className="spec-val">{getMetadata(selectedMetal.assetId).weight}</span>
-                </div>
-                <div className="spec-row">
-                  <span className="spec-label">Rarity Tier</span>
-                  <span className="spec-val" style={{ color: '#d9af56' }}>
-                    {getMetadata(selectedMetal.assetId).rarity}
-                  </span>
-                </div>
-                <div className="spec-row">
-                  <span className="spec-label">Key Drivers</span>
-                  <span className="spec-val">{getMetadata(selectedMetal.assetId).drivers}</span>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
+              <div style={{ background: 'rgba(0,0,0,0.35)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <div style={{ fontSize: '11px', color: '#9c93a8' }}>Live Market Price</div>
+                <div style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff' }}>₹{Number(selectedRate.price).toFixed(2)}/kg</div>
+              </div>
+              <div style={{ background: 'rgba(0,0,0,0.35)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <div style={{ fontSize: '11px', color: '#9c93a8' }}>Available Pool</div>
+                <div style={{ fontSize: '16px', fontWeight: 800, color: '#d9af56' }}>
+                  {Math.round(selectedRate.unsealedKg ?? 100000).toLocaleString('en-IN')} kg
                 </div>
               </div>
             </div>
 
-            {/* Right Column: Trading Desk */}
-            <div className="modal-right-pane">
-              <div className="pricing-title-section">
-                <div className="live-price">
-                  ₹{getPricePerGram(selectedMetal).toLocaleString('en-IN', { minimumFractionDigits: 2 })}/g
-                </div>
-                <div className="live-rates-pulse">
-                  <span className="green-pulse-dot"></span>
-                  <span>Live Market Rate</span>
-                </div>
-              </div>
-              <div className="wallet-holdings-bar">
-                <div className="balance-item">
-                  <span className="lbl">Wallet Cash</span>
-                  <span className="val" style={{ color: '#10b981' }}>
-                    ₹{walletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
-                <div className="balance-item" style={{ textAlign: 'right' }}>
-                  <span className="lbl">Your Holding</span>
-                  <span className="val" style={{ color: selectedHolding > 0 ? (isSelectedProfit ? '#10b981' : '#ef4444') : '#d9af56' }}>
-                    {selectedHolding.toFixed(4)} g (₹{selectedHoldingValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })})
-                  </span>
-                  {selectedHolding > 0 && (
-                    <span style={{ fontSize: '11px', color: isSelectedProfit ? '#10b981' : '#ef4444', fontWeight: '700', display: 'block', marginTop: '2px' }}>
-                      Live P&L: {isSelectedProfit ? '+' : ''}₹{Math.abs(selectedPnlAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({isSelectedProfit ? '+' : ''}{selectedPnlPct.toFixed(2)}%)
-                    </span>
-                  )}
-                </div>
-              </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '16px' }}>
+              <button
+                type="button"
+                onClick={() => { setTradeMode('buy'); setFeedback(null); }}
+                style={{
+                  padding: '10px',
+                  borderRadius: '10px',
+                  fontWeight: 700,
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  border: 'none',
+                  background: tradeMode === 'buy' ? '#d9af56' : 'rgba(255,255,255,0.06)',
+                  color: tradeMode === 'buy' ? '#060309' : '#9c93a8'
+                }}
+              >
+                Buy Now (Wallet)
+              </button>
+              <button
+                type="button"
+                onClick={() => { setTradeMode('sell'); setFeedback(null); }}
+                style={{
+                  padding: '10px',
+                  borderRadius: '10px',
+                  fontWeight: 700,
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  border: 'none',
+                  background: tradeMode === 'sell' ? '#f59e0b' : 'rgba(255,255,255,0.06)',
+                  color: tradeMode === 'sell' ? '#060309' : '#9c93a8'
+                }}
+              >
+                Sell Today (Locked)
+              </button>
+            </div>
 
-              <div className="trade-tabs">
-                <button 
-                  type="button" 
-                  className={`trade-tab-btn ${activeAction === 'buy' ? 'active buy' : ''}`}
-                  onClick={() => setActiveAction('buy')}
-                >
-                  BUY {selectedMetal.symbol}
-                </button>
-                <button 
-                  type="button" 
-                  className={`trade-tab-btn ${activeAction === 'sell' ? 'active sell' : ''}`}
-                  onClick={() => setActiveAction('sell')}
-                >
-                  SELL {selectedMetal.symbol}
-                </button>
-              </div>
-
-              <div className="inputs-group-block">
-                <div className="trade-input-container">
-                  <span className="input-lbl-prefix">Rupees</span>
-                  <input 
-                    type="number" 
-                    className="numeric-entry-field"
-                    placeholder="Enter amount"
-                    value={rupees}
-                    onChange={(e) => handleRupeesChange(e.target.value)}
-                  />
-                </div>
-
-                <div className="swap-btn-row">
-                  <button 
-                    type="button" 
-                    className="circular-swap-btn"
-                    onClick={handleSwapFields}
-                    title="Clear Inputs"
-                  >
-                    <ArrowRightLeft size={14} />
-                  </button>
-                </div>
-
-                <div className="trade-input-container">
-                  <span className="input-lbl-prefix">Grams</span>
-                  <input 
-                    type="number" 
-                    className="numeric-entry-field"
-                    placeholder="Enter weight"
-                    value={grams}
-                    onChange={(e) => handleGramsChange(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="shortcut-pills">
-                {[100, 500, 1000, 5000].map((amount) => (
-                  <button 
-                    key={amount} 
-                    type="button" 
-                    className="shortcut-pill-btn"
-                    onClick={() => handleRupeesChange(amount.toString())}
-                  >
-                    +₹{amount.toLocaleString('en-IN')}
-                  </button>
-                ))}
-              </div>
-
-              {/* Order breakdown */}
-              <div className="order-cost-breakdown">
-                <div className="cost-row">
-                  <span className="cost-lbl">Subtotal</span>
-                  <span className="cost-val">
-                    ₹{(parseFloat(rupees) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-                {activeAction === 'buy' ? (
-                  <div className="cost-row">
-                    <span className="cost-lbl">GST (18%)</span>
-                    <span className="cost-val">
-                      ₹{((parseFloat(rupees) || 0) * 0.18).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
+            {tradeMode === 'buy' ? (
+              <form onSubmit={handleBuyAndSeal}>
+                <div style={{ marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#9c93a8', marginBottom: '6px' }}>
+                    <span>Investment Amount (INR)</span>
+                    <span>Wallet: ₹{Number(localWallet || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                   </div>
-                ) : (
-                  <div className="cost-row">
-                    <span className="cost-lbl" style={{ color: '#10b981' }}>GST (0% - Selling)</span>
-                    <span className="cost-val" style={{ color: '#10b981' }}>
-                      ₹0.00
-                    </span>
+                  <input
+                    type="number"
+                    min="1"
+                    step="any"
+                    value={investAmount}
+                    onChange={(e) => setInvestAmount(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '12px 14px',
+                      background: 'rgba(255,255,255,0.05)',
+                      border: '1px solid rgba(217, 175, 86, 0.35)',
+                      borderRadius: '10px',
+                      color: '#ffffff',
+                      fontSize: '16px',
+                      fontWeight: 700,
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                  <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                    {[1000, 5000, 10000, 25000].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setInvestAmount(String(preset))}
+                        style={{
+                          flex: 1,
+                          padding: '6px',
+                          borderRadius: '6px',
+                          border: '1px solid rgba(255,255,255,0.1)',
+                          background: Number(investAmount) === preset ? 'rgba(217, 175, 86, 0.25)' : 'rgba(255,255,255,0.04)',
+                          color: '#d9af56',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        ₹{preset.toLocaleString('en-IN')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: '12px', padding: '14px', marginBottom: '16px', fontSize: '13px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span style={{ color: '#9c93a8' }}>Quantity Purchased Today:</span>
+                    <span style={{ fontWeight: 700 }}>{estKg.toFixed(2)} kg</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span style={{ color: '#9c93a8' }}>Next-Day Auto-Sale (1.1×):</span>
+                    <span style={{ color: '#10b981', fontWeight: 700 }}>₹{estGrossTomorrow.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <span style={{ color: '#9c93a8' }}>Platform Fee (0.01%):</span>
+                    <span style={{ color: '#f59e0b', fontWeight: 700 }}>-₹{estFee.toFixed(2)}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed rgba(255,255,255,0.12)', paddingTop: '8px', fontSize: '14px' }}>
+                    <span style={{ fontWeight: 800 }}>Net Wallet Credit Tomorrow:</span>
+                    <span style={{ color: '#10b981', fontWeight: 900 }}>₹{estNetTomorrow.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
+                </div>
+
+                {feedback && (
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    marginBottom: '14px',
+                    fontSize: '12.5px',
+                    background: feedback.type === 'error' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                    color: feedback.type === 'error' ? '#fca5a5' : '#6ee7b7',
+                    border: `1px solid ${feedback.type === 'error' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)'}`
+                  }}>
+                    {feedback.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
+                    <span>{feedback.text}</span>
                   </div>
                 )}
-                <div className="cost-row total">
-                  <span className="cost-lbl">{activeAction === 'buy' ? 'Total Cost' : 'Estimated Return'}</span>
-                  <span className="cost-val">
-                    ₹{((parseFloat(rupees) || 0) * (activeAction === 'buy' ? 1.18 : 1.0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
+
+                <button
+                  type="submit"
+                  disabled={submitting || (selectedRate.unsealedKg ?? 100000) <= 0}
+                  style={{
+                    width: '100%',
+                    padding: '14px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    background: 'linear-gradient(135deg, #d9af56, #b88a2e)',
+                    color: '#060309',
+                    fontWeight: 900,
+                    fontSize: '14px',
+                    cursor: submitting ? 'not-allowed' : 'pointer',
+                    opacity: submitting ? 0.7 : 1
+                  }}
+                >
+                  {submitting
+                    ? 'Placing Order & Debiting Wallet...'
+                    : (selectedRate.unsealedKg ?? 100000) <= 0
+                      ? 'Pool Sold Out (0 kg Left)'
+                      : `Buy ₹${numAmount.toLocaleString('en-IN')} from Wallet`}
+                </button>
+              </form>
+            ) : (
+              <div>
+                <div style={{ background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '12px', padding: '16px', marginBottom: '16px', fontSize: '13px', color: '#fde68a', lineHeight: '1.5' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800, marginBottom: '6px', color: '#f59e0b' }}>
+                    <Lock size={16} /> Same-Day Sale Not Permitted
+                  </div>
+                  Purchased cereal lots cannot be sold on the same day. Your locked quantity will <strong>automatically sell after 24 hours at 1.1×</strong> (minus 0.01% platform fee) and credit directly to your wallet.
                 </div>
+
+                {feedback && (
+                  <div style={{ padding: '10px 12px', borderRadius: '8px', marginBottom: '14px', fontSize: '12.5px', background: 'rgba(239, 68, 68, 0.15)', color: '#fca5a5' }}>
+                    {feedback.text}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleAttemptSameDaySell}
+                  style={{
+                    width: '100%',
+                    padding: '13px',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(245, 158, 11, 0.4)',
+                    background: 'rgba(245, 158, 11, 0.12)',
+                    color: '#f59e0b',
+                    fontWeight: 800,
+                    fontSize: '13.5px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Verify Same-Day Lock Status
+                </button>
               </div>
-
-              {/* Action Trigger */}
-              <button 
-                type="button" 
-                className={`submit-trade-btn ${activeAction === 'buy' ? 'buy' : 'sell'}`}
-                onClick={() => handleTradeSubmit(activeAction)}
-                disabled={!rupees || parseFloat(rupees) <= 0 || (activeAction === 'sell' && selectedHolding < parseFloat(grams))}
-              >
-                {activeAction === 'buy' ? 'Authorize Buy Order' : 'Authorize Sell Order'}
-              </button>
-
-              <button 
-                type="button"
-                className="sip-shortcut-link"
-                onClick={() => handleTradeSubmit('sip')}
-                disabled={!rupees || parseFloat(rupees) <= 0}
-              >
-                Or Setup Daily SIP Systematic Plan
-              </button>
-            </div>
+            )}
           </div>
         </div>
       )}
     </div>
   );
-};
-
-export default AboutUs;
+}

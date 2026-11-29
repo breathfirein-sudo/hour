@@ -36,6 +36,8 @@ app.use((req, res, next) => {
 });
 
 const { getLiveMetalRates, startMetalPriceEngine } = require('./services/metalPriceService');
+const { startCerealPriceEngine } = require('./services/cerealPriceService');
+const { startCerealSettlementEngine } = require('./services/cerealSettlementService');
 
 // Health check endpoint (keeps Render from cold-starting)
 app.get('/api/health', (req, res) => {
@@ -63,6 +65,7 @@ app.use('/api', require('./routes/supportRoutes'));
 app.use('/api/investments', require('./routes/investmentRoutes'));
 app.use('/api/broker', require('./routes/brokerRoutes'));
 app.use('/api/devices', require('./routes/deviceRoutes'));
+app.use('/api/cereals', require('./routes/cerealRoutes'));
 app.use('/', require('./routes/dbViewerRoutes'));
 
 // Setup Socket.io
@@ -75,6 +78,8 @@ const io = new Server(server, {
 app.set('io', io);
 setupSocket(io);
 startMetalPriceEngine(io);
+startCerealPriceEngine(io);
+startCerealSettlementEngine(io);
 
 // Global error handling middleware (always returns JSON)
 app.use((err, req, res, next) => {

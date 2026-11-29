@@ -1144,6 +1144,13 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                   </div>
                 </div>
 
+                {/* Price Breakdown */}
+                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '16px', borderRadius: '12px', marginBottom: '20px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#9c93a8', marginBottom: '6px' }}>
+                    <span>Device Base Price:</span>
+                    <span>₹{basePrice.toLocaleString()}</span>
+                  </div>
+                </div>
                 {/* Price Details (Exact Match to Price Breakdown) */}
                 <div style={{
                   background: 'rgba(0, 0, 0, 0.35)',
@@ -1155,12 +1162,20 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                   <div style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff', marginBottom: '14px', letterSpacing: '-0.2px' }}>
                     Price Details
                   </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#10b981', marginBottom: '6px' }}>
+                    <span>10-Year Parity Protection:</span>
+                    <span>FREE (₹0 Included)</span>
+                  </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#9c93a8', marginBottom: '9px' }}>
                     <span style={{ borderBottom: '1px dotted rgba(255, 255, 255, 0.25)', cursor: 'default' }}>
                       Selling Price (incl. of all taxes)
                     </span>
                     <span style={{ color: '#ffffff', fontWeight: 600 }}>₹{marketPrice.toLocaleString()}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '16px', fontWeight: 900, color: '#ffffff', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '10px', marginBottom: '9px' }}>
+                    <span>Total Order Amount:</span>
+                    <span style={{ color: '#10b981' }}>₹{totalPrice.toLocaleString()}</span>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#9c93a8', marginBottom: '9px' }}>

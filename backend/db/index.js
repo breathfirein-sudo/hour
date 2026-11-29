@@ -107,6 +107,44 @@ pool.query(`
   ALTER TABLE device_orders ADD COLUMN IF NOT EXISTS depreciation_rate DECIMAL(5, 2);
   ALTER TABLE device_orders ADD COLUMN IF NOT EXISTS invoice_document TEXT;
   ALTER TABLE device_orders ADD COLUMN IF NOT EXISTS premium_started_at TIMESTAMP;
+
+  CREATE TABLE IF NOT EXISTS cereal_inventory (
+    cereal_id VARCHAR(60) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    symbol VARCHAR(20) NOT NULL,
+    category VARCHAR(80) NOT NULL,
+    total_capacity_kg DECIMAL(18, 4) DEFAULT 100000.0000,
+    sealed_kg DECIMAL(18, 4) DEFAULT 0.0000,
+    unsealed_kg DECIMAL(18, 4) DEFAULT 100000.0000,
+    market_price_inr DECIMAL(18, 4) NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS cereal_lots (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
+    user_email VARCHAR(255),
+    cereal_id VARCHAR(60) NOT NULL,
+    cereal_name VARCHAR(100) NOT NULL,
+    invested_amount_inr DECIMAL(18, 2) NOT NULL,
+    quantity_kg DECIMAL(18, 4) NOT NULL,
+    buy_price_inr DECIMAL(18, 4) NOT NULL,
+    hike_multiplier DECIMAL(6, 4) DEFAULT 1.1000,
+    platform_fee_pct DECIMAL(6, 4) DEFAULT 0.0100,
+    gross_sale_inr DECIMAL(18, 2) NOT NULL,
+    fee_inr DECIMAL(18, 2) NOT NULL,
+    net_credit_inr DECIMAL(18, 2) NOT NULL,
+    status VARCHAR(20) DEFAULT 'SEALED',
+    purchased_at TIMESTAMPTZ DEFAULT NOW(),
+    settles_at TIMESTAMPTZ NOT NULL,
+    settled_at TIMESTAMPTZ
+  );
+  ALTER TABLE cereal_lots ALTER COLUMN purchased_at TYPE TIMESTAMPTZ USING purchased_at AT TIME ZONE 'UTC';
+  ALTER TABLE cereal_lots ALTER COLUMN settles_at TYPE TIMESTAMPTZ USING settles_at AT TIME ZONE 'UTC';
+  ALTER TABLE cereal_lots ALTER COLUMN settled_at TYPE TIMESTAMPTZ USING settled_at AT TIME ZONE 'UTC';
+  UPDATE cereal_lots SET settles_at = purchased_at + INTERVAL '24 hours' WHERE status = 'SEALED';
+  CREATE INDEX IF NOT EXISTS idx_cereal_lots_user_id ON cereal_lots(user_id);
+  CREATE INDEX IF NOT EXISTS idx_cereal_lots_status_settles ON cereal_lots(status, settles_at);
 `).catch(err => console.error('Error auto-creating database tables:', err.message));
 
 module.exports = {
