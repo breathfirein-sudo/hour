@@ -833,6 +833,74 @@ router.post('/deposits/:id/action', async (req, res) => {
   }
 });
 
+// GET /api/admin/platform-settings - Fetch GST %, Min Deposit & Min Withdrawal limits
+router.get('/platform-settings', async (req, res) => {
+  try {
+    const db = require('../db');
+    const result = await db.query(`SELECT key, value FROM platform_settings`);
+    const map = {};
+    result.rows.forEach((r) => { map[r.key] = r.value; });
+    return res.json({
+      success: true,
+      settings: {
+        gstPercentage: parseFloat(map.gst_percentage ?? '0') || 0,
+        minDepositInr: parseFloat(map.min_deposit_inr ?? '100') || 100,
+        minWithdrawalInr: parseFloat(map.min_withdrawal_inr ?? '500') || 500
+      }
+    });
+  } catch (err) {
+    console.error('Error fetching platform settings:', err);
+    return res.status(500).json({ success: false, error: 'Failed to fetch platform settings' });
+  }
+});
+
+// POST /api/admin/platform-settings - Update GST %, Min Deposit & Min Withdrawal limits
+router.post('/platform-settings', async (req, res) => {
+  try {
+    const db = require('../db');
+    const gst = Number(req.body.gstPercentage);
+    const minDep = Number(req.body.minDepositInr);
+    const minWd = Number(req.body.minWithdrawalInr);
+
+    if (!Number.isFinite(gst) || gst < 0 || gst > 100) {
+      return res.status(400).json({ success: false, error: 'GST percentage must be between 0 and 100' });
+    }
+    if (!Number.isFinite(minDep) || minDep < 1) {
+      return res.status(400).json({ success: false, error: 'Minimum deposit must be at least ₹1' });
+    }
+    if (!Number.isFinite(minWd) || minWd < 1) {
+      return res.status(400).json({ success: false, error: 'Minimum withdrawal must be at least ₹1' });
+    }
+
+    const entries = [
+      ['gst_percentage', String(gst)],
+      ['min_deposit_inr', String(minDep)],
+      ['min_withdrawal_inr', String(minWd)]
+    ];
+
+    for (const [k, v] of entries) {
+      await db.query(
+        `INSERT INTO platform_settings (key, value, updated_at)
+         VALUES ($1, $2, NOW())
+         ON CONFLICT (key) DO UPDATE SET value = $2, updated_at = NOW()`,
+        [k, v]
+      );
+    }
+
+    return res.json({
+      success: true,
+      settings: {
+        gstPercentage: gst,
+        minDepositInr: minDep,
+        minWithdrawalInr: minWd
+      }
+    });
+  } catch (err) {
+    console.error('Error updating platform settings:', err);
+    return res.status(500).json({ success: false, error: 'Failed to save platform settings' });
+  }
+});
+
 module.exports = router;
 
 

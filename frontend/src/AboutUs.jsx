@@ -57,6 +57,7 @@ export default function AboutUs({
   const [feedback, setFeedback] = useState(null);
   const [userLots, setUserLots] = useState([]);
   const [localWallet, setLocalWallet] = useState(walletBalance);
+  const [gstPercentage, setGstPercentage] = useState(0);
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -101,6 +102,14 @@ export default function AboutUs({
   useEffect(() => {
     fetchRates();
     fetchUserLots();
+    fetch(`${BACKEND_URL}/api/admin/platform-settings`)
+      .then(r => r.json())
+      .then(d => {
+        if (d.success && d.settings) {
+          setGstPercentage(Number(d.settings.gstPercentage) || 0);
+        }
+      })
+      .catch(() => {});
 
     const socket = io(BACKEND_URL, { transports: ['websocket', 'polling'] });
     socket.on('cereal_rates_update', (payload) => {
@@ -233,6 +242,8 @@ export default function AboutUs({
   const estGrossTomorrow = numAmount * CEREAL_HIKE_MULTIPLIER;
   const estFee = (numAmount * CEREAL_PLATFORM_FEE_PCT) / 100;
   const estNetTomorrow = estGrossTomorrow - estFee;
+  const estGst = (numAmount * gstPercentage) / 100;
+  const estTotalDebit = numAmount + estGst;
 
   const sealedLotsCount = userLots.filter(l => l.status === 'SEALED').length;
 
@@ -655,10 +666,36 @@ export default function AboutUs({
         <div
           className="cereal-buy-overlay"
           onClick={() => setSelectedCereal(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100000,
+            background: 'rgba(4, 2, 10, 0.84)',
+            backdropFilter: 'blur(8px)',
+            WebkitBackdropFilter: 'blur(8px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '14px',
+            boxSizing: 'border-box'
+          }}
         >
           <div
             className="cereal-buy-modal"
             onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: '460px',
+              width: '100%',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              boxSizing: 'border-box',
+              background: 'linear-gradient(145deg, #160d24 0%, #090510 100%)',
+              border: '1px solid rgba(217, 175, 86, 0.38)',
+              borderRadius: '18px',
+              padding: '20px',
+              color: '#ffffff',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.75)'
+            }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -793,6 +830,12 @@ export default function AboutUs({
                     <span style={{ color: '#9c93a8' }}>Platform Fee (0.01%):</span>
                     <span style={{ color: '#f59e0b', fontWeight: 700 }}>-₹{estFee.toFixed(2)}</span>
                   </div>
+                  {gstPercentage > 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <span style={{ color: '#9c93a8' }}>GST ({gstPercentage}%):</span>
+                      <span style={{ color: '#f59e0b', fontWeight: 700 }}>+₹{estGst.toFixed(2)}</span>
+                    </div>
+                  )}
                   <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed rgba(255,255,255,0.12)', paddingTop: '8px', fontSize: '14px' }}>
                     <span style={{ fontWeight: 800 }}>Net Wallet Credit Tomorrow:</span>
                     <span style={{ color: '#10b981', fontWeight: 900 }}>₹{estNetTomorrow.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
@@ -837,7 +880,7 @@ export default function AboutUs({
                     ? 'Placing Order & Debiting Wallet...'
                     : (selectedRate.unsealedKg ?? 100000) <= 0
                       ? 'Pool Sold Out (0 kg Left)'
-                      : `Buy ₹${numAmount.toLocaleString('en-IN')} from Wallet`}
+                      : `Buy ₹${estTotalDebit.toLocaleString('en-IN', { maximumFractionDigits: 2 })} from Wallet`}
                 </button>
               </form>
             ) : (

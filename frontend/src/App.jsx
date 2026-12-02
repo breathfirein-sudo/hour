@@ -1209,8 +1209,8 @@ function App() {
       alert("Please enter a valid amount to withdraw.");
       return;
     }
-    if (val < 500) {
-      alert("Minimum withdrawal amount is ₹500");
+    if (val < platformSettings.minWithdrawalInr) {
+      alert(`Minimum withdrawal amount is ₹${platformSettings.minWithdrawalInr}`);
       return;
     }
     if (walletBalance < val) {
@@ -2010,6 +2010,53 @@ function App() {
     }
   }, [selectedChatEmail]);
 
+  const [platformSettings, setPlatformSettings] = useState({
+    gstPercentage: 0,
+    minDepositInr: 100,
+    minWithdrawalInr: 500
+  });
+  const [savingPlatformSettings, setSavingPlatformSettings] = useState(false);
+
+  const fetchPlatformSettings = async () => {
+    try {
+      const res = await fetch(`${VITE_BACKEND_URL}/api/admin/platform-settings`);
+      const data = await res.json();
+      if (data.success && data.settings) {
+        setPlatformSettings(data.settings);
+      }
+    } catch (e) {
+      console.error('Error fetching platform settings:', e);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlatformSettings();
+  }, []);
+
+  const handleSavePlatformSettings = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    setSavingPlatformSettings(true);
+    try {
+      const res = await fetch(`${VITE_BACKEND_URL}/api/admin/platform-settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(platformSettings)
+      });
+      const data = await res.json();
+      if (data.success) {
+        setPlatformSettings(data.settings);
+        alert('Platform controls (GST %, Min Deposit & Min Withdrawal) saved successfully!');
+      } else {
+        alert(data.error || 'Failed to save platform controls.');
+      }
+    } catch (err) {
+      console.error('Error saving platform settings:', err);
+      alert('Network error saving platform controls.');
+    } finally {
+      setSavingPlatformSettings(false);
+    }
+  };
+
   const fetchAdminWithdrawals = async () => {
     setFetchingWithdrawals(true);
     try {
@@ -2022,6 +2069,49 @@ function App() {
       console.error("Error fetching withdrawals:", e);
     } finally {
       setFetchingWithdrawals(false);
+    }
+  };
+
+  const handleApproveWithdrawal = async (wd) => {
+    if (!window.confirm(`Approve withdrawal of ₹${wd.amount?.toLocaleString('en-IN')} for ${wd.user?.email}?`)) return;
+    try {
+      const res = await fetch(`${VITE_BACKEND_URL}/api/admin/withdrawal/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId: wd.id })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Withdrawal approved successfully.');
+        fetchAdminWithdrawals();
+      } else {
+        alert(data.message || 'Failed to approve withdrawal.');
+      }
+    } catch (e) {
+      console.error('Error approving withdrawal:', e);
+      alert('Error approving withdrawal.');
+    }
+  };
+
+  const handleRejectWithdrawal = async (wd) => {
+    const reason = window.prompt(`Reject withdrawal of ₹${wd.amount?.toLocaleString('en-IN')} for ${wd.user?.email} and refund to wallet?\n\nOptional reason:`, '');
+    if (reason === null) return; // cancelled
+    try {
+      const res = await fetch(`${VITE_BACKEND_URL}/api/admin/withdrawal/reject`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId: wd.id, rejectReason: reason.trim() })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`Withdrawal rejected and ₹${wd.amount?.toLocaleString('en-IN')} refunded to client's wallet.`);
+        fetchAdminWithdrawals();
+      } else {
+        alert(data.message || 'Failed to reject withdrawal.');
+      }
+    } catch (e) {
+      console.error('Error rejecting withdrawal:', e);
+      alert('Error rejecting withdrawal.');
     }
   };
 
@@ -4345,8 +4435,10 @@ function App() {
 
           </div>
 
-          {/* Admin Tabs Toggle */}
-          <div className="admin-tabs-toggle">
+          {/* Admin Workspace: Left Sidebar Nav + Right Content */}
+          <div className="admin-workspace-shell">
+            {/* Admin Left Sidebar Navigation */}
+            <aside className="admin-tabs-toggle admin-left-sidebar">
             <button
               type="button"
               onClick={() => setAdminTab('clients')}
@@ -4507,7 +4599,131 @@ function App() {
             >
               📱 Mobile & Device Requests
             </button>
-          </div>
+            <button
+              type="button"
+              onClick={() => { setAdminTab('settings'); fetchPlatformSettings(); }}
+              style={{
+                background: adminTab === 'settings' ? '#f43f5e' : 'transparent',
+                color: '#ffffff',
+                border: '1px solid',
+                borderColor: adminTab === 'settings' ? '#f43f5e' : 'rgba(255,255,255,0.15)',
+                padding: '10px 20px',
+                borderRadius: '8px',
+                fontWeight: 700,
+                fontSize: '14px',
+                cursor: 'pointer',
+                transition: 'all 0.3s'
+              }}
+            >
+              ⚙️ Platform Controls
+            </button>
+            </aside>
+
+            <div className="admin-main-panel">
+
+          {/* Platform Controls Tab (GST %, Min Deposit & Min Withdrawal) */}
+          {adminTab === 'settings' && (
+            <div style={{ background: '#120524', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '16px', padding: '28px', maxWidth: '820px' }}>
+              <h2 style={{ margin: '0 0 6px 0', fontSize: '20px', fontWeight: 800, color: '#ffffff' }}>⚙️ Platform Controls</h2>
+              <p style={{ margin: '0 0 24px 0', fontSize: '13px', color: '#9c93a8' }}>
+                Configure GST percentage on Investhour items and minimum deposit/withdrawal limits without altering existing workflows.
+              </p>
+
+              <form onSubmit={handleSavePlatformSettings} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+                  <div style={{ background: 'rgba(0,0,0,0.28)', border: '1px solid rgba(217, 175, 86, 0.25)', borderRadius: '12px', padding: '16px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#d9af56', marginBottom: '8px', textTransform: 'uppercase' }}>
+                      GST Percentage (%)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      value={platformSettings.gstPercentage}
+                      onChange={(e) => setPlatformSettings({ ...platformSettings, gstPercentage: e.target.value })}
+                      style={{ width: '100%', padding: '10px 12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#ffffff', fontSize: '16px', fontWeight: 700, boxSizing: 'border-box' }}
+                    />
+                    <div style={{ display: 'flex', gap: '6px', marginTop: '10px', flexWrap: 'wrap' }}>
+                      {[0, 3, 5, 12, 18].map((pct) => (
+                        <button
+                          key={pct}
+                          type="button"
+                          onClick={() => setPlatformSettings({ ...platformSettings, gstPercentage: pct })}
+                          style={{
+                            padding: '4px 10px',
+                            borderRadius: '6px',
+                            border: '1px solid rgba(217, 175, 86, 0.3)',
+                            background: Number(platformSettings.gstPercentage) === pct ? 'rgba(217, 175, 86, 0.25)' : 'transparent',
+                            color: '#d9af56',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {pct}%
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div style={{ background: 'rgba(0,0,0,0.28)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: '12px', padding: '16px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#10b981', marginBottom: '8px', textTransform: 'uppercase' }}>
+                      Minimum Deposit (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={platformSettings.minDepositInr}
+                      onChange={(e) => setPlatformSettings({ ...platformSettings, minDepositInr: e.target.value })}
+                      style={{ width: '100%', padding: '10px 12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#ffffff', fontSize: '16px', fontWeight: 700, boxSizing: 'border-box' }}
+                    />
+                    <small style={{ display: 'block', marginTop: '8px', fontSize: '11px', color: '#9c93a8' }}>
+                      Minimum INR required for wallet deposits.
+                    </small>
+                  </div>
+
+                  <div style={{ background: 'rgba(0,0,0,0.28)', border: '1px solid rgba(244, 63, 94, 0.25)', borderRadius: '12px', padding: '16px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#f43f5e', marginBottom: '8px', textTransform: 'uppercase' }}>
+                      Minimum Withdrawal (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={platformSettings.minWithdrawalInr}
+                      onChange={(e) => setPlatformSettings({ ...platformSettings, minWithdrawalInr: e.target.value })}
+                      style={{ width: '100%', padding: '10px 12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', color: '#ffffff', fontSize: '16px', fontWeight: 700, boxSizing: 'border-box' }}
+                    />
+                    <small style={{ display: 'block', marginTop: '8px', fontSize: '11px', color: '#9c93a8' }}>
+                      Minimum INR required for client withdrawal requests.
+                    </small>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button
+                    type="submit"
+                    disabled={savingPlatformSettings}
+                    style={{
+                      background: 'linear-gradient(135deg, #d9af56, #b88a2e)',
+                      color: '#060309',
+                      border: 'none',
+                      padding: '12px 26px',
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      fontSize: '14px',
+                      cursor: savingPlatformSettings ? 'not-allowed' : 'pointer',
+                      opacity: savingPlatformSettings ? 0.7 : 1
+                    }}
+                  >
+                    {savingPlatformSettings ? 'Saving Controls...' : 'Save Platform Controls'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
 
           {/* Customer Service Management Tab */}
           {adminTab === 'support' && (
@@ -6163,6 +6379,7 @@ function App() {
                           <th style={{ padding: '12px 10px' }}>Payout ID</th>
                           <th style={{ padding: '12px 10px' }}>Date</th>
                           <th style={{ padding: '12px 10px' }}>Status</th>
+                          <th style={{ padding: '12px 10px', textAlign: 'right' }}>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -6214,6 +6431,48 @@ function App() {
                                 }}>
                                   {isPending ? 'Processing' : isSuccess ? 'Approved' : 'Rejected'}
                                 </span>
+                              </td>
+                              <td style={{ padding: '14px 10px', textAlign: 'right' }}>
+                                {isPending ? (
+                                  <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleApproveWithdrawal(wd)}
+                                      style={{
+                                        background: 'rgba(16, 185, 129, 0.14)',
+                                        border: '1px solid rgba(16, 185, 129, 0.4)',
+                                        color: '#10b981',
+                                        padding: '6px 12px',
+                                        borderRadius: '6px',
+                                        fontSize: '11.5px',
+                                        fontWeight: 700,
+                                        cursor: 'pointer'
+                                      }}
+                                    >
+                                      Approve
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRejectWithdrawal(wd)}
+                                      style={{
+                                        background: 'rgba(244, 63, 94, 0.14)',
+                                        border: '1px solid rgba(244, 63, 94, 0.4)',
+                                        color: '#f43f5e',
+                                        padding: '6px 12px',
+                                        borderRadius: '6px',
+                                        fontSize: '11.5px',
+                                        fontWeight: 700,
+                                        cursor: 'pointer'
+                                      }}
+                                    >
+                                      Reject
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span style={{ fontSize: '11px', color: isFailed ? '#f43f5e' : '#10b981', fontWeight: 600 }}>
+                                    {isFailed ? 'Refunded to Wallet' : 'Paid'}
+                                  </span>
+                                )}
                               </td>
                             </tr>
                           );
@@ -7147,6 +7406,8 @@ function App() {
           {adminTab === 'devices' && (
             <AdminDeviceRequests />
           )}
+            </div>
+          </div>
 
         </main>
 
@@ -10576,15 +10837,15 @@ function App() {
                         <label>Deposit Amount (INR)</label>
                         <div className="funding-input-field-wrapper">
                           <span className="currency-symbol">{'\u20b9'}</span>
-                          <input type="number" placeholder="Enter amount (min 100)" value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} />
+                          <input type="number" placeholder={`Enter amount (min ${platformSettings.minDepositInr})`} value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} />
                         </div>
                         <button
                           type="button"
                           disabled={hasPendingDeposit}
                           onClick={() => {
                             const val = parseFloat(depositAmount);
-                            if (!val || val < 100) {
-                              alert("Minimum deposit amount is ₹100");
+                            if (!val || val < platformSettings.minDepositInr) {
+                              alert(`Minimum deposit amount is ₹${platformSettings.minDepositInr}`);
                               return;
                             }
                             setShowManualDepositModal(true);

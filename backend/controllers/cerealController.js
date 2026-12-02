@@ -76,6 +76,18 @@ exports.buyCereal = async (req, res) => {
   const feeInr = Number(((investAmount * PLATFORM_FEE_PCT) / 100).toFixed(2)); // 0.01%
   const netCreditInr = Number((grossSaleInr - feeInr).toFixed(2));
 
+  let gstPct = 0;
+  try {
+    const gstRes = await db.query(`SELECT value FROM platform_settings WHERE key = 'gst_percentage'`);
+    if (gstRes.rows.length > 0) {
+      gstPct = Math.max(0, parseFloat(gstRes.rows[0].value) || 0);
+    }
+  } catch {
+    gstPct = 0;
+  }
+  const gstInr = Number(((investAmount * gstPct) / 100).toFixed(2));
+  const totalDebitInr = Number((investAmount + gstInr).toFixed(2));
+
   let client;
   try {
     client = await db.connect();
@@ -100,23 +112,23 @@ exports.buyCereal = async (req, res) => {
       });
     }
 
-    // 2. Check & debit user wallet
+    // 2. Check & debit user wallet (principal + GST if configured)
     const walletRes = await client.query(
       `SELECT balance FROM "Wallet" WHERE "userId" = $1 FOR UPDATE`,
       [userId]
     );
     const currentBalance = walletRes.rows.length > 0 ? parseFloat(walletRes.rows[0].balance) : 0;
-    if (currentBalance < investAmount) {
+    if (currentBalance < totalDebitInr) {
       await client.query('ROLLBACK');
       return res.status(400).json({
         success: false,
-        error: `Insufficient wallet balance. Available: ₹${currentBalance.toFixed(2)}, Required: ₹${investAmount.toFixed(2)}`
+        error: `Insufficient wallet balance. Available: ₹${currentBalance.toFixed(2)}, Required: ₹${totalDebitInr.toFixed(2)}${gstInr > 0 ? ` (incl. ₹${gstInr.toFixed(2)} GST)` : ''}`
       });
     }
 
     const updatedWallet = await client.query(
       `UPDATE "Wallet" SET balance = balance - $1, "updatedAt" = NOW() WHERE "userId" = $2 RETURNING balance`,
-      [investAmount, userId]
+      [totalDebitInr, userId]
     );
 
     // 3. Seal quantity in 1,00,000 kg inventory pool
@@ -155,12 +167,13 @@ exports.buyCereal = async (req, res) => {
     // 5. Log transaction
     await client.query(
       `INSERT INTO "Transaction" ("userId", type, asset, amount, fee, gst, details, "createdAt")
-       VALUES ($1, 'cereal_buy', $2, $3, 0, 0, $4, NOW())`,
+       VALUES ($1, 'cereal_buy', $2, $3, 0, $4, $5, NOW())`,
       [
         userId,
         cerealId,
-        investAmount,
-        `Sealed ${qtyKg.toFixed(2)} kg ${cerealInfo.name} @ ₹${marketPrice.toFixed(2)}/kg (T+1 Auto-Sale: ₹${netCreditInr.toFixed(2)})`
+        totalDebitInr,
+        gstInr,
+        `Purchased ${qtyKg.toFixed(2)} kg ${cerealInfo.name} @ ₹${marketPrice.toFixed(2)}/kg${gstInr > 0 ? ` + ₹${gstInr.toFixed(2)} GST (${gstPct}%)` : ''} (24h Auto-Sale: ₹${netCreditInr.toFixed(2)})`
       ]
     );
 

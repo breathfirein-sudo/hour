@@ -145,6 +145,17 @@ pool.query(`
   UPDATE cereal_lots SET settles_at = purchased_at + INTERVAL '24 hours' WHERE status = 'SEALED';
   CREATE INDEX IF NOT EXISTS idx_cereal_lots_user_id ON cereal_lots(user_id);
   CREATE INDEX IF NOT EXISTS idx_cereal_lots_status_settles ON cereal_lots(status, settles_at);
+
+  CREATE TABLE IF NOT EXISTS platform_settings (
+    key VARCHAR(80) PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+  );
+  INSERT INTO platform_settings (key, value) VALUES
+    ('gst_percentage', '0'),
+    ('min_deposit_inr', '100'),
+    ('min_withdrawal_inr', '500')
+  ON CONFLICT (key) DO NOTHING;
 `).catch(err => console.error('Error auto-creating database tables:', err.message));
 
 module.exports = {

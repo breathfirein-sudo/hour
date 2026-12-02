@@ -4974,3 +4974,60 @@
   }
 }
 
+
+/* Super Admin Console Left-Side Vertical Navigation */
+.admin-workspace-shell {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+}
+
+.admin-left-sidebar {
+  width: 270px;
+  flex-shrink: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  background: #120524;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 14px !important;
+  margin: 0 !important;
+  position: sticky;
+  top: 24px;
+  overflow: visible !important;
+}
+
+.admin-left-sidebar button {
+  width: 100%;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px !important;
+  font-size: 13.5px !important;
+  border-radius: 10px !important;
+}
+
+.admin-main-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .admin-workspace-shell {
+    flex-direction: column;
+  }
+  .admin-left-sidebar {
+    width: 100%;
+    position: static;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+  }
+  .admin-left-sidebar button {
+    width: auto;
+    white-space: nowrap;
+  }
+}
