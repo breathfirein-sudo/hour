@@ -1039,12 +1039,10 @@ function App() {
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '5px 0' }}>
                   <div style={{
                     background: '#fff',
-                    padding: '0',
                     padding: '8px',
                     borderRadius: '16px',
                     boxShadow: '0 8px 30px rgba(16, 185, 129, 0.15)',
                     border: '2px solid rgba(16, 185, 129, 0.3)',
-                    display: 'inline-block',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1052,8 +1050,7 @@ function App() {
                     width: '160px',
                     height: '160px'
                   }}>
-                    <img src="/deposit-qr.jpg" alt="Deposit QR Code" style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover', transform: 'scale(1.25) translateY(-4%)' }} />
-                    <img src="/deposit-qr.jpg" alt="Deposit QR Code" style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain' }} />
+                    <img src="/deposit-qr.jpg?v=2" alt="Deposit QR Code" style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain' }} />
                   </div>
                   <span style={{ fontSize: '11px', color: '#9c93a8', fontWeight: 500, textAlign: 'center', maxWidth: '300px', lineHeight: '1.4' }}>
                     Scan QR code using PhonePe, Paytm, GooglePay or any UPI application.
