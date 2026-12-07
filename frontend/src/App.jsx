@@ -700,7 +700,7 @@ function App() {
   }, [otpStep, otpTimer]);
 
   // --- Dashboard Navigation Tab ---
-  const VALID_DASH_TABS = ['investment', 'wallet', 'referral', 'profile'];
+  const VALID_DASH_TABS = ['investment', 'devices', 'wallet', 'referral', 'profile'];
   const [dashTab, setDashTab] = useState(() => {
     const saved = localStorage.getItem('vb_dashTab');
     return VALID_DASH_TABS.includes(saved) ? saved : 'wallet';
@@ -10282,17 +10282,27 @@ function App() {
             </button>
 
             <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+              {user && (
+                <>
+                  <button
+                    className={`dash-nav-item ${dashTab === 'wallet' ? 'active' : ''}`}
+                    onClick={() => { setDashTab('wallet'); setIsMobileMenuOpen(false); }}
+                  >
+                    <Wallet size={16} /> Wallet
+                  </button>
+                  <button
+                    className={`dash-nav-item ${dashTab === 'investment' ? 'active' : ''}`}
+                    onClick={() => { setDashTab('investment'); setIsMobileMenuOpen(false); }}
+                  >
+                    <TrendingUp size={16} /> Investment
+                  </button>
+                </>
+              )}
               <button
-                className={`dash-nav-item ${dashTab === 'wallet' ? 'active' : ''}`}
-                onClick={() => { setDashTab('wallet'); setIsMobileMenuOpen(false); }}
+                className={`dash-nav-item ${dashTab === 'devices' ? 'active' : ''}`}
+                onClick={() => { setDashTab('devices'); setIsMobileMenuOpen(false); }}
               >
-                <Wallet size={16} /> Wallet
-              </button>
-              <button
-                className={`dash-nav-item ${dashTab === 'investment' ? 'active' : ''}`}
-                onClick={() => { setDashTab('investment'); setIsMobileMenuOpen(false); }}
-              >
-                <TrendingUp size={16} /> Investment
+                <Smartphone size={16} /> Device Exchange
               </button>
               <button
                 className="dash-nav-item"
@@ -10302,16 +10312,33 @@ function App() {
               </button>
               <button
                 className={`dash-nav-item ${dashTab === 'referral' ? 'active' : ''}`}
-                onClick={() => { setDashTab('referral'); setIsMobileMenuOpen(false); }}
+                onClick={() => {
+                  if (user) {
+                    setDashTab('referral');
+                  } else {
+                    setView('referral-program');
+                  }
+                  setIsMobileMenuOpen(false);
+                }}
               >
                 <Gift size={16} /> Referral Program
               </button>
-              <button
-                className={`dash-nav-item ${dashTab === 'profile' ? 'active' : ''}`}
-                onClick={() => { setDashTab('profile'); setIsMobileMenuOpen(false); }}
-              >
-                <User size={16} /> Vault Profile
-              </button>
+              {!user && (
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+                >
+                  <Shield size={16} /> Support Login
+                </button>
+              )}
+              {user && (
+                <button
+                  className={`dash-nav-item ${dashTab === 'profile' ? 'active' : ''}`}
+                  onClick={() => { setDashTab('profile'); setIsMobileMenuOpen(false); }}
+                >
+                  <User size={16} /> Vault Profile
+                </button>
+              )}
               {user ? (
                 <div className="mobile-user-badge">
                   <div className="user-info-text">
@@ -11924,7 +11951,7 @@ function App() {
             </div>
           )}
 
-          {false && dashTab === 'devices' && (
+          {dashTab === 'devices' && (
             <div className="tab-pane-view devices-view animate-fade-in">
               <DeviceExchange
                 user={user}
@@ -12755,6 +12782,12 @@ function App() {
                 </button>
                 <button
                   className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
                   onClick={() => { setView('dashboard'); setDashTab('trade'); setIsMobileMenuOpen(false); }}
                 >
                   <ArrowRightLeft size={16} /> Trade
@@ -12883,6 +12916,12 @@ function App() {
                   <TrendingUp size={16} /> Investment
                 </button>
                 <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
                   className="dash-nav-item active"
                   onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
                 >
@@ -12915,10 +12954,31 @@ function App() {
             )}
 
             {!user && (
-              <nav className={`nav-menu ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
-                <a href="#about" className="nav-item active" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Cereals</a>
-                <a href="#referral" className="nav-item" onClick={(e) => { e.preventDefault(); setView('referral-program'); setIsMobileMenuOpen(false); }}>Referral Program</a>
-                <a href="#support-login" className="nav-item" onClick={(e) => { e.preventDefault(); setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}>Support Login</a>
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+                >
+                  <Shield size={16} /> Support Login
+                </button>
               </nav>
             )}
 
@@ -13188,6 +13248,12 @@ function App() {
                 </button>
                 <button
                   className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
                   onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
                 >
                   <Gem size={16} /> Explore Cereals
@@ -13219,10 +13285,31 @@ function App() {
             )}
 
             {!user && (
-              <nav className={`nav-menu ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
-                <a href="#about" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Cereals</a>
-                <a href="#referral" className="nav-item active" onClick={(e) => { e.preventDefault(); setView('referral-program'); setIsMobileMenuOpen(false); }}>Referral Program</a>
-                <a href="#support-login" className="nav-item" onClick={(e) => { e.preventDefault(); setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}>Support Login</a>
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+                >
+                  <Shield size={16} /> Support Login
+                </button>
               </nav>
             )}
 
@@ -13333,6 +13420,12 @@ function App() {
               </button>
               <button
                 className="dash-nav-item"
+                onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+              >
+                <Smartphone size={16} /> Device Exchange
+              </button>
+              <button
+                className="dash-nav-item"
                 onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
               >
                 <Gem size={16} /> Explore Cereals
@@ -13362,11 +13455,31 @@ function App() {
               )}
             </nav>
           ) : (
-            <nav className={`nav-menu ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
-              <a href="#home" className="nav-item active" onClick={(e) => { e.preventDefault(); setIsMobileMenuOpen(false); }}>Home</a>
-              <a href="#about" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Cereals</a>
-              <a href="#referral" className="nav-item" onClick={(e) => { e.preventDefault(); setView('referral-program'); setIsMobileMenuOpen(false); }}>Referral Program</a>
-              <a href="#support-login" className="nav-item" onClick={(e) => { e.preventDefault(); setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}>Support Login</a>
+            <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+              >
+                <Smartphone size={16} /> Device Exchange
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+              >
+                <Gem size={16} /> Explore Cereals
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
+              >
+                <Gift size={16} /> Referral Program
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+              >
+                <Shield size={16} /> Support Login
+              </button>
             </nav>
           )}
           {user ? (
