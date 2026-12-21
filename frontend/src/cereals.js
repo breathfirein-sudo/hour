@@ -52,6 +52,12 @@ export const cereals = [
 export const CEREAL_HIKE_MULTIPLIER = 1.1;
 export const CEREAL_PLATFORM_FEE_PCT = 0.01; // 0.01%
 
+export const HOLDING_PLANS = [
+  { key: '1m', label: 'Every Month', shortLabel: '1 Month', days: 30, bonusPct: 2, multiplier: 1.02 },
+  { key: '6m', label: '6 Months', shortLabel: '6 Months', days: 180, bonusPct: 5, multiplier: 1.05 },
+  { key: '1y', label: '1 Year', shortLabel: '1 Year', days: 365, bonusPct: 10, multiplier: 1.10 },
+];
+
 export function createAllCerealRates(baseRates = {}) {
   const rates = { ...baseRates };
   cereals.forEach((c) => {

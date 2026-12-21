@@ -1296,17 +1296,139 @@
 
 @media (max-width: 640px) {
   .cereal-buy-overlay {
-    align-items: flex-end;
-    padding: 0;
+    align-items: center;
+    padding: 10px;
   }
   .cereal-buy-modal {
-    max-width: 100%;
-    width: 100%;
-    border-radius: 22px 22px 0 0;
-    border-bottom: none;
-    border-left: none;
-    border-right: none;
-    padding: 20px 16px 28px;
-    max-height: 92vh;
+    max-width: 380px !important;
+    width: 100% !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(217, 175, 86, 0.35) !important;
+    padding: 10px 12px 12px !important;
+    max-height: 88vh !important;
+    overflow-y: auto;
+    font-size: 11.5px !important;
+  }
+  .cereal-buy-modal::before {
+    display: none;
+  }
+  .cereal-buy-modal img {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .cereal-buy-modal h3 {
+    font-size: 14px !important;
+    line-height: 1.15 !important;
+  }
+  .cereal-buy-modal > div {
+    margin-bottom: 6px !important;
+    gap: 6px !important;
+  }
+  .cereal-buy-modal > div:nth-child(2) > div {
+    padding: 5px 8px !important;
+  }
+  .cereal-buy-modal > div:nth-child(2) > div > div:last-child {
+    font-size: 13.5px !important;
+  }
+  .cereal-buy-modal > div:nth-child(3) > button {
+    padding: 5px 6px !important;
+    font-size: 11px !important;
+    border-radius: 8px !important;
+  }
+  .cereal-buy-modal form > div {
+    margin-bottom: 6px !important;
+    padding: 7px 9px !important;
+  }
+  .cereal-buy-modal form > div:first-child {
+    padding: 0 !important;
+  }
+  .cereal-buy-modal form > div:first-child > div {
+    margin-bottom: 4px !important;
+  }
+  .cereal-buy-modal form > div:nth-child(2) > div {
+    margin-bottom: 3px !important;
+    font-size: 11px !important;
+  }
+  .cereal-buy-modal input[type="number"] {
+    padding: 6px 9px !important;
+    font-size: 13.5px !important;
+  }
+  .cereal-buy-modal button[type="button"] {
+    padding: 4px 3px !important;
+    font-size: 10.5px !important;
+    border-radius: 6px !important;
+  }
+  .cereal-buy-modal button[type="submit"] {
+    padding: 8px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+  }
+
+  /* Compact Hero & 2x2 Metrics Strip on Mobile (Groceries & Cereals) */
+  .about-us-exact-container {
+    padding-top: 14px !important;
+    padding-bottom: 40px !important;
+  }
+  .elements-hero {
+    margin-bottom: 14px !important;
+  }
+  .elements-hero .hero-tagline {
+    font-size: 9.5px !important;
+    padding: 3px 10px !important;
+    letter-spacing: 0.6px !important;
+  }
+  .elements-hero .hero-title {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+    margin-top: 8px !important;
+    margin-bottom: 6px !important;
+  }
+  .elements-hero .hero-subtitle {
+    display: none !important;
+  }
+  .elements-hero > div {
+    margin-top: 10px !important;
+    gap: 8px !important;
+  }
+  .elements-hero > div > div,
+  .elements-hero > div > button {
+    padding: 7px 12px !important;
+    font-size: 11.5px !important;
+    min-height: 36px !important;
+    border-radius: 10px !important;
+    gap: 6px !important;
+  }
+  .highlights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-bottom: 16px !important;
+  }
+  .highlights-grid .highlight-card {
+    padding: 10px 11px !important;
+    border-radius: 11px !important;
+    gap: 4px !important;
+  }
+  .highlights-grid .highlight-card > div:first-child span {
+    font-size: 9.5px !important;
+    letter-spacing: 0.5px !important;
+  }
+  .highlights-grid .highlight-icon-wrapper {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 7px !important;
+  }
+  .highlights-grid .highlight-icon-wrapper svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+  .highlights-grid .highlight-card p,
+  .highlights-grid .highlight-card .highlight-desc {
+    display: none !important;
+  }
+  .highlights-grid .highlight-card > div:nth-child(2),
+  .highlights-grid .highlight-card h3 {
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    margin: 2px 0 0 0 !important;
   }
 }

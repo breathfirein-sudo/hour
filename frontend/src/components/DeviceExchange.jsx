@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { io } from 'socket.io-client';
 import { 
   Smartphone, 
   ShieldCheck, 
@@ -113,8 +114,9 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
 
   // User's My Devices / Warranties
   const [myOrders, setMyOrders] = useState([]);
+  const [liveRates, setLiveRates] = useState({});
 
-  // Fetch catalog on mount
+  // Fetch catalog & subscribe to live market rates on mount
   useEffect(() => {
     fetch(`${VITE_BACKEND_URL}/api/devices/catalog`)
       .then(res => res.json())
@@ -122,12 +124,24 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
         if (data.success && data.brands) {
           setBrands(data.brands);
         }
+        if (data.liveRates) {
+          setLiveRates(data.liveRates);
+        }
         setLoading(false);
       })
       .catch(err => {
         console.error('Failed to load device catalog:', err);
         setLoading(false);
       });
+
+    const socket = io(VITE_BACKEND_URL, { transports: ['websocket', 'polling'] });
+    socket.on('device_rates_update', (payload) => {
+      if (payload?.rates) {
+        setLiveRates(prev => ({ ...prev, ...payload.rates }));
+      }
+    });
+
+    return () => socket.disconnect();
   }, []);
 
   // Fetch user's orders
@@ -149,9 +163,20 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
     }
   }, [activeSubTab, user]);
 
-  // Aggregate models from brands
+  // Aggregate models from brands (with live market rates overlaid)
   const allModels = brands.flatMap(brand => 
-    (brand.models || []).map(m => ({ ...m, brandName: brand.name, brandId: brand.id }))
+    (brand.models || []).map(m => {
+      const live = liveRates[m.id];
+      return {
+        ...m,
+        brandName: brand.name,
+        brandId: brand.id,
+        basePriceNew: live?.basePriceNew ?? m.basePriceNew,
+        basePriceRefurb: live?.basePriceRefurb ?? m.basePriceRefurb,
+        marketBenchmark: live?.marketBenchmark ?? m.marketBenchmark,
+        livePct: live?.pct ?? 0
+      };
+    })
   );
 
   // Filter models
@@ -490,10 +515,10 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
   };
 
   return (
-    <div style={{ padding: '24px 0', maxWidth: '1280px', margin: '0 auto', color: '#ffffff' }}>
+    <div className="de-root" style={{ padding: '24px 0', maxWidth: '1280px', margin: '0 auto', color: '#ffffff' }}>
       
       {/* Top Hero Banner */}
-      <div style={{
+      <div className="de-hero-card" style={{
         background: 'linear-gradient(135deg, rgba(32, 15, 51, 0.9) 0%, rgba(18, 10, 28, 0.95) 100%)',
         border: '1px solid rgba(217, 175, 86, 0.25)',
         borderRadius: '20px',
@@ -503,21 +528,21 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
         overflow: 'hidden',
         boxShadow: '0 20px 40px rgba(0,0,0,0.4)'
       }}>
-        <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
+        <div className="de-hero-inner" style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(217, 175, 86, 0.15)', border: '1px solid rgba(217, 175, 86, 0.3)', padding: '6px 14px', borderRadius: '30px', fontSize: '12px', fontWeight: 700, color: '#d9af56', marginBottom: '14px' }}>
+            <div className="de-hero-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(217, 175, 86, 0.15)', border: '1px solid rgba(217, 175, 86, 0.3)', padding: '6px 14px', borderRadius: '30px', fontSize: '12px', fontWeight: 700, color: '#d9af56', marginBottom: '14px' }}>
               <Sparkles size={14} /> Zero-Spread E-Commerce Exchange
             </div>
-            <h1 style={{ fontSize: '28px', fontWeight: 800, margin: '0 0 10px', color: '#ffffff', letterSpacing: '-0.5px' }}>
+            <h1 className="de-hero-title" style={{ fontSize: '28px', fontWeight: 800, margin: '0 0 10px', color: '#ffffff', letterSpacing: '-0.5px' }}>
               Buy & Sell Electronics at <span style={{ color: '#d9af56' }}>100% Price Parity</span>
             </h1>
-            <p style={{ margin: 0, fontSize: '14px', color: '#9c93a8', maxWidth: '640px', lineHeight: 1.6 }}>
+            <p className="de-hero-desc" style={{ margin: 0, fontSize: '14px', color: '#9c93a8', maxWidth: '640px', lineHeight: 1.6 }}>
               Purchase smartphones and gadgets with an included <strong>10-Year Return Guarantee (₹0 Extra Fee)</strong>. Sell back to Investhour anytime at the exact same purchase price (100% same money back!), provided the device is free from external or internal damage.
             </p>
           </div>
 
           {/* Sub Navigation Switcher */}
-          <div style={{ display: 'flex', gap: '10px', background: 'rgba(0,0,0,0.3)', padding: '6px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)', flexWrap: 'wrap' }}>
+          <div className="de-hero-tabs" style={{ display: 'flex', gap: '10px', background: 'rgba(0,0,0,0.3)', padding: '6px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={() => setActiveSubTab('store')}
@@ -586,10 +611,10 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
       {activeSubTab === 'store' ? (
         <>
           {/* Controls Bar: Condition Switcher & Search Bar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
+          <div className="de-controls-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
             
             {/* Condition Mode Pill Switcher */}
-            <div style={{ display: 'inline-flex', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <div className="de-condition-switcher" style={{ display: 'inline-flex', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
               <button
                 type="button"
                 onClick={() => setCondition('New')}
@@ -631,7 +656,7 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
             </div>
 
             {/* Search Input */}
-            <div style={{ position: 'relative', minWidth: '320px', flex: 1, maxWidth: '480px' }}>
+            <div className="de-search-wrap" style={{ position: 'relative', minWidth: '320px', flex: 1, maxWidth: '480px' }}>
               <Search size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9c93a8' }} />
               <input
                 type="text"
@@ -652,11 +677,11 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
           </div>
 
           {/* Brand Logos Showcase Grid */}
-          <div style={{ marginBottom: '28px' }}>
+          <div className="de-brand-section" style={{ marginBottom: '28px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#9c93a8', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '12px' }}>
               Select Brand
             </span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '12px' }}>
+            <div className="de-brand-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '12px' }}>
               <div
                 onClick={() => setSelectedBrand('all')}
                 style={{
@@ -669,10 +694,10 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                   transition: 'all 0.2s'
                 }}
               >
-                <div style={{ height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '14px', color: selectedBrand === 'all' ? '#d9af56' : '#ffffff' }}>
+                <div className="de-brand-name" style={{ height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '14px', color: selectedBrand === 'all' ? '#d9af56' : '#ffffff' }}>
                   ALL BRANDS
                 </div>
-                <div style={{ fontSize: '11px', color: '#9c93a8', marginTop: '6px' }}>
+                <div className="de-brand-count" style={{ fontSize: '11px', color: '#9c93a8', marginTop: '6px' }}>
                   {allModels.length} Models
                 </div>
               </div>
@@ -693,13 +718,14 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                   }}
                 >
                   <div 
+                    className="de-brand-logo"
                     style={{ height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: selectedBrand === brand.id ? '#d9af56' : '#ffffff' }}
                     dangerouslySetInnerHTML={{ __html: brand.logoSvg }}
                   />
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: selectedBrand === brand.id ? '#d9af56' : '#ffffff', marginTop: '8px' }}>
+                  <div className="de-brand-name" style={{ fontSize: '12px', fontWeight: 700, color: selectedBrand === brand.id ? '#d9af56' : '#ffffff', marginTop: '8px' }}>
                     {brand.name}
                   </div>
-                  <div style={{ fontSize: '11px', color: '#9c93a8', marginTop: '2px' }}>
+                  <div className="de-brand-count" style={{ fontSize: '11px', color: '#9c93a8', marginTop: '2px' }}>
                     {(brand.models || []).length} Models
                   </div>
                 </div>
@@ -709,11 +735,11 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
 
           {/* Model Catalog Grid */}
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <div className="de-models-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <span style={{ fontSize: '12px', fontWeight: 700, color: '#9c93a8', textTransform: 'uppercase', letterSpacing: '1px' }}>
                 Available Models ({filteredModels.length})
               </span>
-              <span style={{ fontSize: '12px', color: '#10b981', fontWeight: 600 }}>
+              <span className="de-models-header-sub" style={{ fontSize: '12px', color: '#10b981', fontWeight: 600 }}>
                 ✓ Guaranteed Buyback at 100% Base Cost
               </span>
             </div>
@@ -729,12 +755,13 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                 <p style={{ margin: 0, fontSize: '13px', color: '#9c93a8' }}>Try searching another keyword or select All Brands.</p>
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '20px' }}>
+              <div className="device-models-grid">
                 {filteredModels.map(model => {
                   const currentPrice = condition === 'New' ? model.basePriceNew : model.basePriceRefurb;
                   return (
                     <div
                       key={model.id}
+                      className="device-model-card"
                       style={{
                         background: 'rgba(18, 10, 28, 0.75)',
                         border: '1px solid rgba(255, 255, 255, 0.08)',
@@ -747,28 +774,28 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                       }}
                     >
                       {/* Product Thumbnail */}
-                      <div style={{ position: 'relative', height: '210px', overflow: 'hidden', background: 'radial-gradient(circle at center, rgba(35, 18, 55, 0.7) 0%, #0e0717 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px' }}>
+                      <div className="device-model-thumb" style={{ position: 'relative', height: '210px', overflow: 'hidden', background: 'radial-gradient(circle at center, rgba(35, 18, 55, 0.7) 0%, #0e0717 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px' }}>
                         <img 
                           src={model.image} 
                           alt={model.name}
                           style={{ maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.65))', transition: 'transform 0.3s ease' }} 
                         />
-                        <div style={{ position: 'absolute', top: '12px', left: '12px', background: condition === 'New' ? '#d9af56' : '#10b981', color: '#060309', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase' }}>
+                        <div className="device-model-badge" style={{ position: 'absolute', top: '12px', left: '12px', background: condition === 'New' ? '#d9af56' : '#10b981', color: '#060309', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase' }}>
                           {condition === 'New' ? 'Brand New' : 'Certified Refurb'}
                         </div>
-                        <div style={{ position: 'absolute', top: '12px', right: '12px', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(6px)', color: '#ffffff', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
+                        <div className="device-model-badge-brand" style={{ position: 'absolute', top: '12px', right: '12px', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(6px)', color: '#ffffff', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>
                           {model.brandName}
                         </div>
                       </div>
 
                       {/* Content */}
-                      <div style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                        <h3 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 8px', color: '#ffffff' }}>
+                      <div className="device-model-body" style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                        <h3 className="device-model-title" style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 8px', color: '#ffffff' }}>
                           {model.name}
                         </h3>
 
                         {/* Specs overview */}
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
+                        <div className="device-model-specs" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
                           <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.05)', padding: '3px 8px', borderRadius: '4px', color: '#9c93a8' }}>
                             {model.rams.join('/')} RAM
                           </span>
@@ -781,22 +808,24 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                         </div>
 
                         {/* Benchmark & Price Parity Box */}
-                        <div style={{ background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '10px', padding: '12px', marginBottom: '16px' }}>
+                        <div className="device-model-pricebox" style={{ background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '10px', padding: '12px', marginBottom: '16px' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#9c93a8', marginBottom: '4px' }}>
                             <span>Live Market Retail:</span>
                             <span style={{ textDecoration: 'line-through' }}>₹{model.marketBenchmark.toLocaleString()}</span>
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                             <span style={{ fontSize: '12px', color: '#d9af56', fontWeight: 700 }}>Investhour Parity Price:</span>
-                            <span style={{ fontSize: '20px', fontWeight: 900, color: '#10b981' }}>₹{currentPrice.toLocaleString()}</span>
+                            <span className="device-model-price" style={{ fontSize: '20px', fontWeight: 900, color: '#10b981' }}>₹{currentPrice.toLocaleString()}</span>
                           </div>
-                          <div style={{ fontSize: '10.5px', color: '#9c93a8', marginTop: '4px', textAlign: 'right' }}>
-                            Sell-Back Value: <strong style={{ color: '#10b981' }}>₹{currentPrice.toLocaleString()}</strong> (100% same!)
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: '3px' }}>
+                            <span className="device-model-sellback" style={{ fontSize: '10.5px', color: '#9c93a8' }}>
+                              Sell-Back: <strong style={{ color: '#10b981' }}>₹{currentPrice.toLocaleString()}</strong>
+                            </span>
                           </div>
                         </div>
 
                         {/* Action CTAs */}
-                        <div style={{ marginTop: 'auto', display: 'flex', gap: '6px' }}>
+                        <div className="device-model-actions" style={{ marginTop: 'auto', display: 'flex', gap: '6px' }}>
                           <button
                             type="button"
                             onClick={() => handleOpenConfigurator(model)}
@@ -982,8 +1011,8 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
           justifyContent: 'center',
           zIndex: 99999,
           padding: '20px'
-        }}>
-          <div style={{
+        }} className="device-action-overlay">
+          <div className="device-action-modal" style={{
             background: '#120a1c',
             border: '1px solid rgba(217, 175, 86, 0.3)',
             borderRadius: '20px',
@@ -996,7 +1025,7 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
             boxShadow: '0 25px 60px rgba(0,0,0,0.7)'
           }}>
             {/* Modal Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '16px' }}>
+            <div className="device-action-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '16px' }}>
               <div>
                 <span style={{ fontSize: '11px', fontWeight: 800, color: '#d9af56', textTransform: 'uppercase' }}>
                   {condition === 'New' ? 'Brand New' : 'Refurbished'} • {activeModel.brandName}
@@ -1014,80 +1043,92 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
               </button>
             </div>
 
-            {/* STEP 1: CONFIGURATION */}
+            {/* STEP 1: CONFIGURATION (Short, Simple & Attractive) */}
             {checkoutStep === 'config' && (
               <div>
-                {/* Device Photo Preview */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '170px', background: 'radial-gradient(circle at center, rgba(35, 18, 55, 0.7) 0%, #0e0717 100%)', borderRadius: '14px', marginBottom: '18px', padding: '12px' }}>
-                  <img 
-                    src={activeModel.image} 
+                {/* Compact Product Summary Strip */}
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  borderRadius: '12px',
+                  padding: '10px 12px',
+                  marginBottom: '12px'
+                }}>
+                  <img
+                    src={activeModel.image}
                     alt={activeModel.name}
-                    style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.65))' }} 
+                    style={{ width: '58px', height: '58px', objectFit: 'contain', borderRadius: '8px', background: '#0e0717', padding: '4px', flexShrink: 0 }}
                   />
-                </div>
-
-                {/* RAM Selection */}
-                <div style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#9c93a8', display: 'block', marginBottom: '8px' }}>
-                    Select RAM:
-                  </label>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    {activeModel.rams.map(ram => (
-                      <button
-                        key={ram}
-                        type="button"
-                        onClick={() => setSelectedRam(ram)}
-                        style={{
-                          background: selectedRam === ram ? '#d9af56' : 'rgba(255,255,255,0.04)',
-                          color: selectedRam === ram ? '#060309' : '#ffffff',
-                          border: '1px solid ' + (selectedRam === ram ? '#d9af56' : 'rgba(255,255,255,0.1)'),
-                          padding: '8px 16px',
-                          borderRadius: '8px',
-                          fontWeight: 700,
-                          fontSize: '13px',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        {ram}
-                      </button>
-                    ))}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '19px', fontWeight: 900, color: '#10b981' }}>₹{totalPrice.toLocaleString()}</span>
+                      <span style={{ fontSize: '12px', color: '#9c93a8', textDecoration: 'line-through' }}>₹{marketPrice.toLocaleString()}</span>
+                    </div>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#10b981', fontWeight: 700, marginTop: '2px' }}>
+                      <ShieldCheck size={13} /> 10-Yr Return Included (₹0)
+                    </div>
                   </div>
                 </div>
 
-                {/* Storage / ROM Selection */}
-                <div style={{ marginBottom: '16px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#9c93a8', display: 'block', marginBottom: '8px' }}>
-                    Select Internal Storage (ROM):
-                  </label>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    {activeModel.storages.map(storage => (
-                      <button
-                        key={storage}
-                        type="button"
-                        onClick={() => setSelectedStorage(storage)}
-                        style={{
-                          background: selectedStorage === storage ? '#d9af56' : 'rgba(255,255,255,0.04)',
-                          color: selectedStorage === storage ? '#060309' : '#ffffff',
-                          border: '1px solid ' + (selectedStorage === storage ? '#d9af56' : 'rgba(255,255,255,0.1)'),
-                          padding: '8px 16px',
-                          borderRadius: '8px',
-                          fontWeight: 700,
-                          fontSize: '13px',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        {storage}
-                      </button>
-                    ))}
+                {/* RAM & Storage Side-by-Side */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '12px', marginBottom: '10px', alignItems: 'start' }}>
+                  <div>
+                    <label style={{ fontSize: '11px', fontWeight: 700, color: '#9c93a8', display: 'block', marginBottom: '5px' }}>RAM</label>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      {activeModel.rams.map(ram => (
+                        <button
+                          key={ram}
+                          type="button"
+                          onClick={() => setSelectedRam(ram)}
+                          style={{
+                            background: selectedRam === ram ? '#d9af56' : 'rgba(255,255,255,0.04)',
+                            color: selectedRam === ram ? '#060309' : '#ffffff',
+                            border: '1px solid ' + (selectedRam === ram ? '#d9af56' : 'rgba(255,255,255,0.1)'),
+                            padding: '5px 11px',
+                            borderRadius: '7px',
+                            fontWeight: 700,
+                            fontSize: '12px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {ram}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '11px', fontWeight: 700, color: '#9c93a8', display: 'block', marginBottom: '5px' }}>Storage</label>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      {activeModel.storages.map(storage => (
+                        <button
+                          key={storage}
+                          type="button"
+                          onClick={() => setSelectedStorage(storage)}
+                          style={{
+                            background: selectedStorage === storage ? '#d9af56' : 'rgba(255,255,255,0.04)',
+                            color: selectedStorage === storage ? '#060309' : '#ffffff',
+                            border: '1px solid ' + (selectedStorage === storage ? '#d9af56' : 'rgba(255,255,255,0.1)'),
+                            padding: '5px 11px',
+                            borderRadius: '7px',
+                            fontWeight: 700,
+                            fontSize: '12px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {storage}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
                 {/* Color Selection */}
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: 700, color: '#9c93a8', display: 'block', marginBottom: '8px' }}>
-                    Select Color Finish:
-                  </label>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ fontSize: '11px', fontWeight: 700, color: '#9c93a8', display: 'block', marginBottom: '5px' }}>Color</label>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                     {activeModel.colors.map(col => (
                       <button
                         key={col}
@@ -1097,10 +1138,10 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                           background: selectedColor === col ? 'rgba(217, 175, 86, 0.2)' : 'rgba(255,255,255,0.04)',
                           color: selectedColor === col ? '#d9af56' : '#ffffff',
                           border: '1px solid ' + (selectedColor === col ? '#d9af56' : 'rgba(255,255,255,0.1)'),
-                          padding: '8px 16px',
-                          borderRadius: '8px',
-                          fontWeight: 700,
-                          fontSize: '13px',
+                          padding: '5px 10px',
+                          borderRadius: '7px',
+                          fontWeight: 600,
+                          fontSize: '11.5px',
                           cursor: 'pointer'
                         }}
                       >
@@ -1110,127 +1151,33 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                   </div>
                 </div>
 
-                {/* 10-Year Warranty & Parity Return Clause Card */}
+                {/* Single Clean Price Summary */}
                 <div style={{
-                  background: 'rgba(16, 185, 129, 0.08)',
-                  border: '1px solid rgba(16, 185, 129, 0.35)',
-                  borderRadius: '12px',
-                  padding: '16px',
-                  marginBottom: '20px'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <ShieldCheck size={22} style={{ color: '#10b981', flexShrink: 0 }} />
-                      <div>
-                        <strong style={{ fontSize: '14px', color: '#ffffff', display: 'block' }}>
-                          10-Year Parity Return Guarantee Included
-                        </strong>
-                        <span style={{ fontSize: '11.5px', color: '#9c93a8' }}>
-                          Return to Investhour anytime within 10 years at 100% of purchase price (₹{basePrice.toLocaleString()}) — exact same money back!
-                        </span>
-                      </div>
-                    </div>
-                    <span style={{ fontSize: '12px', fontWeight: 800, color: '#10b981', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '4px 10px', borderRadius: '6px' }}>
-                      INCLUDED (₹0)
-                    </span>
-                  </div>
-
-                  {/* Damage Exclusion Notice */}
-                  <div style={{ marginTop: '12px', background: 'rgba(0,0,0,0.3)', padding: '10px', borderRadius: '8px', fontSize: '11px', color: '#f59e0b', display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                    <AlertTriangle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <div>
-                      <strong>Return Condition Clause:</strong> For full 100% purchase parity return, the device must pass inspection. Any external body dents, cracked screen/glass, or internal hardware/water damage voids return eligibility.
-                    </div>
-                  </div>
-                </div>
-
-                {/* Price Breakdown */}
-                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '16px', borderRadius: '12px', marginBottom: '20px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#9c93a8', marginBottom: '6px' }}>
-                    <span>Device Base Price:</span>
-                    <span>₹{basePrice.toLocaleString()}</span>
-                  </div>
-                </div>
-                {/* Price Details (Exact Match to Price Breakdown) */}
-                <div style={{
-                  background: 'rgba(0, 0, 0, 0.35)',
+                  background: 'rgba(0, 0, 0, 0.32)',
                   border: '1px solid rgba(255, 255, 255, 0.08)',
-                  padding: '18px',
-                  borderRadius: '14px',
-                  marginBottom: '20px'
+                  padding: '10px 12px',
+                  borderRadius: '10px',
+                  marginBottom: '12px',
+                  fontSize: '12px'
                 }}>
-                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff', marginBottom: '14px', letterSpacing: '-0.2px' }}>
-                    Price Details
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#9c93a8', marginBottom: '4px' }}>
+                    <span>Market Price</span>
+                    <span>₹{marketPrice.toLocaleString()}</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#10b981', marginBottom: '6px' }}>
-                    <span>10-Year Parity Protection:</span>
-                    <span>FREE (₹0 Included)</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#9c93a8', marginBottom: '4px' }}>
+                    <span>10-Yr Protection</span>
+                    <span style={{ color: '#10b981', fontWeight: 700 }}>FREE</span>
                   </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#9c93a8', marginBottom: '9px' }}>
-                    <span style={{ borderBottom: '1px dotted rgba(255, 255, 255, 0.25)', cursor: 'default' }}>
-                      Selling Price (incl. of all taxes)
-                    </span>
-                    <span style={{ color: '#ffffff', fontWeight: 600 }}>₹{marketPrice.toLocaleString()}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '16px', fontWeight: 900, color: '#ffffff', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '10px', marginBottom: '9px' }}>
-                    <span>Total Order Amount:</span>
-                    <span style={{ color: '#10b981' }}>₹{totalPrice.toLocaleString()}</span>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#9c93a8', marginBottom: '9px' }}>
-                    <span style={{ borderBottom: '1px dotted rgba(255, 255, 255, 0.25)', cursor: 'default' }}>
-                      Protect Promise Fee (1)
-                    </span>
-                    <div>
-                      <span style={{ textDecoration: 'line-through', color: '#888', marginRight: '6px', fontSize: '12px' }}>₹2,000</span>
-                      <span style={{ color: '#10b981', fontWeight: 700 }}>FREE</span>
-                    </div>
-                  </div>
-
-                  <div style={{ borderTop: '1px dashed rgba(255, 255, 255, 0.1)', margin: '8px 0' }} />
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#9c93a8', marginBottom: '9px' }}>
-                    <span>Discount on Selling Price</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#9c93a8', marginBottom: '6px' }}>
+                    <span>Discount</span>
                     <span style={{ color: '#10b981', fontWeight: 700 }}>-₹{discountOnSellingPrice.toLocaleString()}</span>
                   </div>
-
-                  <div style={{ borderTop: '1px dashed rgba(255, 255, 255, 0.1)', margin: '8px 0' }} />
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: '4px' }}>
-                    <span style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff' }}>Total Amount</span>
-                    <span style={{ fontSize: '18px', fontWeight: 900, color: '#ffffff' }}>₹{totalPrice.toLocaleString()}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed rgba(255,255,255,0.12)', paddingTop: '6px', fontSize: '14px', fontWeight: 800, color: '#ffffff' }}>
+                    <span>Total Amount</span>
+                    <span>₹{totalPrice.toLocaleString()}</span>
                   </div>
-
-                  {/* You'll Save Banner (Matching Image 2) */}
-                  <div style={{
-                    marginTop: '14px',
-                    background: 'rgba(16, 185, 129, 0.1)',
-                    border: '1px solid rgba(16, 185, 129, 0.3)',
-                    borderRadius: '8px',
-                    padding: '9px 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                  }}>
-                    <div style={{
-                      width: '18px',
-                      height: '18px',
-                      borderRadius: '50%',
-                      background: '#10b981',
-                      color: '#060309',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '11px',
-                      fontWeight: 900,
-                      flexShrink: 0
-                    }}>
-                      %
-                    </div>
-                    <span style={{ fontSize: '13px', fontWeight: 700, color: '#10b981' }}>
-                      You'll Save ₹{totalSavings.toLocaleString()} on this order
-                    </span>
+                  <div style={{ marginTop: '7px', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '6px', padding: '5px 8px', textAlign: 'center', fontSize: '11.5px', fontWeight: 700, color: '#10b981' }}>
+                    You Save ₹{totalSavings.toLocaleString()} • No physical/water damage for 100% return
                   </div>
                 </div>
 
@@ -1240,13 +1187,13 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
                   onClick={() => setCheckoutStep('address')}
                   style={{
                     width: '100%',
-                    background: '#d9af56',
+                    background: 'linear-gradient(135deg, #d9af56, #b88a2e)',
                     color: '#060309',
                     border: 'none',
-                    padding: '14px',
+                    padding: '11px',
                     borderRadius: '10px',
                     fontWeight: 800,
-                    fontSize: '14px',
+                    fontSize: '13.5px',
                     cursor: 'pointer'
                   }}
                 >
@@ -1531,8 +1478,8 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
           justifyContent: 'center',
           zIndex: 99999,
           padding: '20px'
-        }}>
-          <div style={{
+        }} className="device-action-overlay">
+          <div className="device-action-modal" style={{
             background: '#120a1c',
             border: '1px solid rgba(217, 175, 86, 0.3)',
             borderRadius: '20px',
@@ -1543,7 +1490,7 @@ export default function DeviceExchange({ user, walletBalance, setWalletBalance, 
             padding: '28px',
             position: 'relative'
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '14px' }}>
+            <div className="device-action-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '14px' }}>
               <div>
                 <span style={{ fontSize: '11px', fontWeight: 800, color: '#10b981', textTransform: 'uppercase' }}>
                   100% Price Parity Buyback

@@ -6,8 +6,22 @@ const {
   syncInventoryFromDb
 } = require('../services/cerealPriceService');
 
-const HIKE_MULTIPLIER = 1.1;
 const PLATFORM_FEE_PCT = 0.01; // 0.01%
+
+const HOLDING_TIERS = {
+  'none': { key: 'none', label: 'No Lock (Market Price)', days: 0, bonusPct: 0, multiplier: 1.00 },
+  '1m': { key: '1m', label: 'Every Month', days: 30, bonusPct: 2, multiplier: 1.02 },
+  '6m': { key: '6m', label: '6 Months', days: 180, bonusPct: 5, multiplier: 1.05 },
+  '1y': { key: '1y', label: '1 Year', days: 365, bonusPct: 10, multiplier: 1.10 }
+};
+
+function getElapsedBonus(purchasedAt) {
+  const days = (Date.now() - new Date(purchasedAt).getTime()) / (1000 * 60 * 60 * 24);
+  if (days >= 365) return { days, bonusPct: 10, multiplier: 1.10, tierLabel: '1 Year (+10%)' };
+  if (days >= 180) return { days, bonusPct: 5, multiplier: 1.05, tierLabel: '6 Months (+5%)' };
+  if (days >= 30) return { days, bonusPct: 2, multiplier: 1.02, tierLabel: 'Every Month (+2%)' };
+  return { days, bonusPct: 0, multiplier: 1.00, tierLabel: 'Standard (0% bonus)' };
+}
 
 exports.getLiveRates = async (req, res) => {
   await syncInventoryFromDb();
@@ -49,7 +63,7 @@ exports.getUserLots = async (req, res) => {
 exports.buyCereal = async (req, res) => {
   const userId = req.user?.id;
   const userEmail = req.user?.email;
-  const { cerealId, amountInr } = req.body;
+  const { cerealId, amountInr, holdingPlan = 'none' } = req.body;
 
   if (!userId) {
     return res.status(401).json({ success: false, error: 'Unauthorized' });
@@ -60,6 +74,7 @@ exports.buyCereal = async (req, res) => {
     return res.status(400).json({ success: false, error: 'Valid cerealId and positive amountInr are required' });
   }
 
+  const tier = HOLDING_TIERS[holdingPlan] || HOLDING_TIERS['none'];
   const rates = getLiveCerealRates();
   const cerealInfo = rates[cerealId];
   if (!cerealInfo) {
@@ -72,7 +87,7 @@ exports.buyCereal = async (req, res) => {
   }
 
   const qtyKg = Number((investAmount / marketPrice).toFixed(4));
-  const grossSaleInr = Number((investAmount * HIKE_MULTIPLIER).toFixed(2));
+  const grossSaleInr = Number((investAmount * tier.multiplier).toFixed(2));
   const feeInr = Number(((investAmount * PLATFORM_FEE_PCT) / 100).toFixed(2)); // 0.01%
   const netCreditInr = Number((grossSaleInr - feeInr).toFixed(2));
 
@@ -93,7 +108,7 @@ exports.buyCereal = async (req, res) => {
     client = await db.connect();
     await client.query('BEGIN');
 
-    // 1. Check 1,00,000 kg unsealed inventory pool
+    // 1. Check 1,00,000 kg available inventory pool
     const invRes = await client.query(
       `SELECT * FROM cereal_inventory WHERE cereal_id = $1 FOR UPDATE`,
       [cerealId]
@@ -103,12 +118,12 @@ exports.buyCereal = async (req, res) => {
       return res.status(404).json({ success: false, error: 'Cereal inventory pool not initialized' });
     }
 
-    const unsealedKg = parseFloat(invRes.rows[0].unsealed_kg);
-    if (unsealedKg < qtyKg) {
+    const availableKg = parseFloat(invRes.rows[0].unsealed_kg);
+    if (availableKg < qtyKg) {
       await client.query('ROLLBACK');
       return res.status(400).json({
         success: false,
-        error: `Insufficient unsealed stock in 1,00,000 kg pool. Remaining: ${unsealedKg.toFixed(2)} kg`
+        error: `Insufficient stock in 1,00,000 kg pool. Remaining: ${availableKg.toFixed(2)} kg`
       });
     }
 
@@ -131,7 +146,7 @@ exports.buyCereal = async (req, res) => {
       [totalDebitInr, userId]
     );
 
-    // 3. Seal quantity in 1,00,000 kg inventory pool
+    // 3. Reserve quantity in 1,00,000 kg pool
     await client.query(
       `UPDATE cereal_inventory
        SET sealed_kg = sealed_kg + $1,
@@ -141,25 +156,28 @@ exports.buyCereal = async (req, res) => {
       [qtyKg, cerealId]
     );
 
-    // 4. Create SEALED lot scheduled for exact 24 hours (T+1) auto-sale at 1.1x
+    // 4. Create active holding lot (sellable anytime; full bonus at tier maturity)
     const purchasedAt = new Date();
-    const settlesAt = new Date(purchasedAt.getTime() + 24 * 60 * 60 * 1000);
+    const settlesAt = new Date(purchasedAt.getTime() + tier.days * 24 * 60 * 60 * 1000);
     const lotRes = await client.query(
       `INSERT INTO cereal_lots (
          user_id, user_email, cereal_id, cereal_name,
          invested_amount_inr, quantity_kg, buy_price_inr,
+         holding_plan, holding_days, bonus_pct,
          hike_multiplier, platform_fee_pct, gross_sale_inr, fee_inr, net_credit_inr,
          status, purchased_at, settles_at
        ) VALUES (
          $1, $2, $3, $4,
          $5, $6, $7,
-         $8, $9, $10, $11, $12,
-         'SEALED', $13, $14
+         $8, $9, $10,
+         $11, $12, $13, $14, $15,
+         'SEALED', $16, $17
        ) RETURNING *`,
       [
         userId, userEmail, cerealId, cerealInfo.name,
         investAmount, qtyKg, marketPrice,
-        HIKE_MULTIPLIER, PLATFORM_FEE_PCT, grossSaleInr, feeInr, netCreditInr,
+        tier.key, tier.days, tier.bonusPct,
+        tier.multiplier, PLATFORM_FEE_PCT, grossSaleInr, feeInr, netCreditInr,
         purchasedAt.toISOString(), settlesAt.toISOString()
       ]
     );
@@ -173,7 +191,7 @@ exports.buyCereal = async (req, res) => {
         cerealId,
         totalDebitInr,
         gstInr,
-        `Purchased ${qtyKg.toFixed(2)} kg ${cerealInfo.name} @ ₹${marketPrice.toFixed(2)}/kg${gstInr > 0 ? ` + ₹${gstInr.toFixed(2)} GST (${gstPct}%)` : ''} (24h Auto-Sale: ₹${netCreditInr.toFixed(2)})`
+        `Purchased ${qtyKg.toFixed(2)} kg ${cerealInfo.name} @ ₹${marketPrice.toFixed(2)}/kg (${tier.label} +${tier.bonusPct}% target)${gstInr > 0 ? ` + ₹${gstInr.toFixed(2)} GST (${gstPct}%)` : ''}`
       ]
     );
 
@@ -189,7 +207,7 @@ exports.buyCereal = async (req, res) => {
       success: true,
       lot: lotRes.rows[0],
       newWalletBalance: parseFloat(updatedWallet.rows[0].balance),
-      message: `Purchased ${qtyKg.toFixed(2)} kg of ${cerealInfo.name}. Auto-sells in 24 hours at 1.1x (₹${netCreditInr.toLocaleString()}).`
+      message: `Purchased ${qtyKg.toFixed(2)} kg of ${cerealInfo.name}. Sell anytime, or hold ${tier.label} for +${tier.bonusPct}% (₹${netCreditInr.toLocaleString('en-IN')}).`
     });
   } catch (err) {
     if (client) {
@@ -203,9 +221,124 @@ exports.buyCereal = async (req, res) => {
 };
 
 exports.sellCereal = async (req, res) => {
-  return res.status(400).json({
-    success: false,
-    error: 'Same-day selling is disabled. Purchased cereal lots automatically sell after 24 hours at 1.1x minus 0.01% platform fee.'
-  });
-};
+  const userId = req.user?.id;
+  const { lotId, cerealId } = req.body;
 
+  if (!userId) {
+    return res.status(401).json({ success: false, error: 'Unauthorized' });
+  }
+
+  let client;
+  try {
+    client = await db.connect();
+    await client.query('BEGIN');
+
+    let lotRes;
+    if (lotId) {
+      lotRes = await client.query(
+        `SELECT * FROM cereal_lots WHERE id = $1 AND user_id = $2 AND status = 'SEALED' FOR UPDATE`,
+        [lotId, userId]
+      );
+    } else if (cerealId) {
+      lotRes = await client.query(
+        `SELECT * FROM cereal_lots WHERE cereal_id = $1 AND user_id = $2 AND status = 'SEALED' ORDER BY purchased_at ASC LIMIT 1 FOR UPDATE`,
+        [cerealId, userId]
+      );
+    } else {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ success: false, error: 'lotId or cerealId is required' });
+    }
+
+    if (lotRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ success: false, error: 'No active cereal order found to sell.' });
+    }
+
+    const lot = lotRes.rows[0];
+    const investAmount = parseFloat(lot.invested_amount_inr);
+    const qtyKg = parseFloat(lot.quantity_kg);
+    const elapsed = getElapsedBonus(lot.purchased_at);
+
+    const grossSaleInr = Number((investAmount * elapsed.multiplier).toFixed(2));
+    const feeInr = Number(((investAmount * PLATFORM_FEE_PCT) / 100).toFixed(2));
+    const netCreditInr = Number((grossSaleInr - feeInr).toFixed(2));
+
+    // 1. Credit user wallet
+    const updatedWallet = await client.query(
+      `INSERT INTO "Wallet" ("userId", balance, "updatedAt")
+       VALUES ($1, $2, NOW())
+       ON CONFLICT ("userId") DO UPDATE
+       SET balance = "Wallet".balance + $2, "updatedAt" = NOW()
+       RETURNING balance`,
+      [userId, netCreditInr]
+    );
+
+    // 2. Log sale transaction
+    await client.query(
+      `INSERT INTO "Transaction" ("userId", type, asset, amount, fee, gst, details, "createdAt")
+       VALUES ($1, 'cereal_sell', $2, $3, $4, 0, $5, NOW())`,
+      [
+        userId,
+        lot.cereal_id,
+        netCreditInr,
+        feeInr,
+        `Sold ${qtyKg.toFixed(2)} kg ${lot.cereal_name} (${elapsed.tierLabel}, 0.01% fee ₹${feeInr.toFixed(2)})`
+      ]
+    );
+
+    // 3. Mark lot settled
+    await client.query(
+      `UPDATE cereal_lots
+       SET status = 'SETTLED',
+           bonus_pct = $2,
+           hike_multiplier = $3,
+           gross_sale_inr = $4,
+           fee_inr = $5,
+           net_credit_inr = $6,
+           settled_at = NOW()
+       WHERE id = $1`,
+      [lot.id, elapsed.bonusPct, elapsed.multiplier, grossSaleInr, feeInr, netCreditInr]
+    );
+
+    // 4. Return quantity to 1,00,000 kg available pool
+    await client.query(
+      `UPDATE cereal_inventory
+       SET sealed_kg = GREATEST(0, sealed_kg - $1),
+           unsealed_kg = LEAST(total_capacity_kg, unsealed_kg + $1),
+           updated_at = NOW()
+       WHERE cereal_id = $2`,
+      [qtyKg, lot.cereal_id]
+    );
+
+    await client.query('COMMIT');
+
+    await syncInventoryFromDb();
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('cereal_rates_update', getLiveCerealPayload());
+      io.emit('cereal_lot_settled', {
+        userId,
+        lotId: lot.id,
+        cerealId: lot.cereal_id,
+        cerealName: lot.cereal_name,
+        netCreditInr
+      });
+    }
+
+    return res.json({
+      success: true,
+      netCreditInr,
+      bonusPct: elapsed.bonusPct,
+      newWalletBalance: parseFloat(updatedWallet.rows[0].balance),
+      message: `Sold ${qtyKg.toFixed(2)} kg of ${lot.cereal_name} (${elapsed.tierLabel}). ₹${netCreditInr.toLocaleString('en-IN')} credited to your wallet.`
+    });
+  } catch (err) {
+    if (client) {
+      await client.query('ROLLBACK').catch(() => {});
+    }
+    console.error('[CerealController] sellCereal error:', err.message);
+    return res.status(500).json({ success: false, error: 'Failed to sell cereal order' });
+  } finally {
+    if (client) client.release();
+  }
+};

@@ -38,6 +38,9 @@ app.use((req, res, next) => {
 const { getLiveMetalRates, startMetalPriceEngine } = require('./services/metalPriceService');
 const { startCerealPriceEngine } = require('./services/cerealPriceService');
 const { startCerealSettlementEngine } = require('./services/cerealSettlementService');
+const { startGroceryPriceEngine } = require('./services/groceryPriceService');
+const { startGrocerySettlementEngine } = require('./services/grocerySettlementService');
+const { startDevicePriceEngine } = require('./services/devicePriceService');
 
 // Health check endpoint (keeps Render from cold-starting)
 app.get('/api/health', (req, res) => {
@@ -66,6 +69,7 @@ app.use('/api/investments', require('./routes/investmentRoutes'));
 app.use('/api/broker', require('./routes/brokerRoutes'));
 app.use('/api/devices', require('./routes/deviceRoutes'));
 app.use('/api/cereals', require('./routes/cerealRoutes'));
+app.use('/api/groceries', require('./routes/groceryRoutes'));
 app.use('/', require('./routes/dbViewerRoutes'));
 
 // Setup Socket.io
@@ -80,6 +84,9 @@ setupSocket(io);
 startMetalPriceEngine(io);
 startCerealPriceEngine(io);
 startCerealSettlementEngine(io);
+startGroceryPriceEngine(io);
+startGrocerySettlementEngine(io);
+startDevicePriceEngine(io);
 
 // Global error handling middleware (always returns JSON)
 app.use((err, req, res, next) => {

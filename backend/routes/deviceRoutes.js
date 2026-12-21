@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const db = require('../db');
 const { processBrokerCommission } = require('../services/brokerCommissionService');
+const { initDeviceCatalog, getLiveDevicePayload } = require('../services/devicePriceService');
 
 // Static Brand & Model Catalog with Zero-Spread Price Parity
 const DEVICE_BRANDS = [
@@ -232,11 +233,15 @@ const DEVICE_BRANDS = [
   }
 ];
 
+// Initialize live market price engine with the device catalog
+initDeviceCatalog(DEVICE_BRANDS);
+
 // 1. GET /api/devices/catalog
 router.get('/catalog', (req, res) => {
   res.json({
     success: true,
     brands: DEVICE_BRANDS,
+    liveRates: getLiveDevicePayload().rates,
     warrantyFee: 0,
     warrantyPeriodYears: 10,
     terms: {
@@ -244,6 +249,14 @@ router.get('/catalog', (req, res) => {
       warrantyGuarantee: 'All devices purchased from Investhour automatically include 10-Year Investhour Buyback at 100% purchase price (exact same money back, ₹0 extra fee).',
       damageExclusion: 'Any external physical damage (cracks, heavy dents, screen breaks) or internal physical/water damage voids the return parity guarantee.'
     }
+  });
+});
+
+// 1.05 GET /api/devices/live-rates
+router.get('/live-rates', (req, res) => {
+  res.json({
+    success: true,
+    ...getLiveDevicePayload()
   });
 });
 

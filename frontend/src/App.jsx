@@ -72,12 +72,14 @@ import {
   Moon,
   Monitor,
   Save,
-  Bell
+  Bell,
+  ShoppingBasket
 } from 'lucide-react';
 import heroGoldOre from './assets/hero_gold_ore.png';
 import becomePartnerBanner from './assets/become_partner_banner.png';
 import './App.css';
 import AboutUs from './AboutUs';
+import GroceriesPage from './GroceriesPage';
 import FlipClock from './components/FlipClock';
 import ContestAwards from './ContestAwards';
 import ReferralProgramPage from './ReferralProgramPage';
@@ -9049,6 +9051,7 @@ function App() {
                     </div>
 
                     {/* 3-Column Layout */}
+... [truncated for diff preview]
                     <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr 320px', gap: '20px', alignItems: 'start' }}>
                       {/* Column 1: Thread List */}
                       <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -10311,6 +10314,12 @@ function App() {
                 <Gem size={16} /> Explore Cereals
               </button>
               <button
+                className="dash-nav-item"
+                onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+              >
+                <ShoppingBasket size={16} /> Groceries
+              </button>
+              <button
                 className={`dash-nav-item ${dashTab === 'referral' ? 'active' : ''}`}
                 onClick={() => {
                   if (user) {
@@ -10664,34 +10673,20 @@ function App() {
                 <p className="premium-animated-text investment-title-mobile" style={{ whiteSpace: 'normal', wordWrap: 'break-word', display: 'block', width: '100%', maxWidth: '100%', textAlign: 'center', marginBottom: '4px' }}>
                   Build Your Business While Sleeping
                 </p>
-                <p style={{ color: '#8b8098', fontSize: '13px', textAlign: 'center', marginTop: '0', marginBottom: '10px', fontWeight: '500' }}>
+                <p className="invest-subtitle" style={{ color: '#8b8098', fontSize: '13px', textAlign: 'center', marginTop: '0', marginBottom: '12px', fontWeight: '500', maxWidth: '640px', lineHeight: '1.45' }}>
                   Invest & earn 1% daily interest. Withdrawals are automatically processed to your wallet after the 7-day lock period.
                 </p>
-                <div style={{ color: '#d9af56', fontSize: '12px', textAlign: 'center', marginBottom: isBroker ? '10px' : '20px', background: 'rgba(217, 175, 86, 0.08)', padding: '6px 16px', borderRadius: '20px', border: '1px solid rgba(217, 175, 86, 0.2)', fontWeight: '600' }}>
-                  ⚡ Unlimited Investments &nbsp;|&nbsp; 📈 1% Daily Return &nbsp;|&nbsp; 🔒 7-Day Lock with Auto-Withdrawal
+                <div className="invest-feature-pills" style={{ marginBottom: isBroker ? '12px' : '20px' }}>
+                  <span className="invest-feature-pill">⚡ Unlimited Investments</span>
+                  <span className="invest-feature-pill">📈 1% Daily Return</span>
+                  <span className="invest-feature-pill">🔒 7-Day Lock Auto-Withdrawal</span>
                 </div>
 
                 {isBroker && (
-                  <div style={{
-                    margin: '0 auto 20px auto',
-                    padding: '8px 20px',
-                    background: 'linear-gradient(135deg, rgba(217, 175, 86, 0.16), rgba(168, 85, 247, 0.16))',
-                    border: '1px solid rgba(217, 175, 86, 0.4)',
-                    borderRadius: '30px',
-                    color: '#fef08a',
-                    fontSize: '12.5px',
-                    fontWeight: '600',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '10px',
-                    boxShadow: '0 4px 15px rgba(217, 175, 86, 0.12)',
-                    textAlign: 'center',
-                    maxWidth: '95%'
-                  }}>
-                    <span style={{ fontSize: '16px' }}>👑</span>
-                    <span>
-                      <strong>Broker Partner Privilege:</strong> You earn <strong style={{ color: '#34d399', fontSize: '13.5px' }}>{brokerCommissionRate || 7.5}% Guaranteed Profit Sharing</strong> strictly on all 7-day investment returns (payout calculated only on returns, not principal)!
+                  <div className="broker-privilege-banner">
+                    <span className="broker-privilege-icon">👑</span>
+                    <span className="broker-privilege-text">
+                      <strong>Broker Partner Privilege:</strong> Earn <strong style={{ color: '#34d399' }}>{brokerCommissionRate || 7.5}% Guaranteed Profit Sharing</strong> strictly on all 7-day investment returns (not principal).
                     </span>
                   </div>
                 )}
@@ -10700,7 +10695,7 @@ function App() {
                   {/* Column 1 */}
                   <div className="dashboard-bar-section col-wallet">
                     <div className="wallet-icon-box">
-                      <Wallet size={24} />
+                      <Wallet size={22} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span className="dashboard-bar-label">Your Wallet Balance</span>
@@ -10710,9 +10705,9 @@ function App() {
                   </div>
 
                   {/* Column 2 */}
-                  <div className="dashboard-bar-section">
+                  <div className="dashboard-bar-section col-invest-action">
                     <span className="dashboard-bar-label">Invest Amount</span>
-                    <div className="invest-input-row" style={{ flexWrap: 'wrap', justifyContent: 'center', width: '100%', boxSizing: 'border-box' }}>
+                    <div className="invest-input-row" style={{ width: '100%', boxSizing: 'border-box' }}>
                       <input
                         type="number"
                         min="1"
@@ -10721,7 +10716,6 @@ function App() {
                         placeholder="Enter amount (₹)"
                         value={investInputValue}
                         onChange={(e) => setInvestInputValue(e.target.value)}
-                        style={{ maxWidth: '100%', boxSizing: 'border-box', flex: '1 1 120px' }}
                       />
                       <button className="btn-add-funds" onClick={handleInvestFromWallet} style={{ flexShrink: 0 }}>
                         <Plus size={14} /> Invest
@@ -10729,16 +10723,15 @@ function App() {
                     </div>
                   </div>
 
-                  {/* Column 4 */}
-                  {/* Column 4 */}
+                  {/* Column 3 */}
                   <div className="dashboard-bar-section col-invested">
-                    <span className="dashboard-bar-label">Total Invested Amount</span>
+                    <span className="dashboard-bar-label">Total Invested</span>
                     <span className="dashboard-bar-value">₹{totalInvestedAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     <span className="dashboard-bar-sublabel">Active Investments</span>
                   </div>
                 </div>
 
-                <div style={{ marginTop: '30px', marginBottom: '40px', width: '100%', maxWidth: '1000px', margin: '30px auto', boxSizing: 'border-box' }}>
+                <div className="investment-details-wrapper" style={{ marginTop: '20px', marginBottom: '40px', width: '100%', maxWidth: '1000px', margin: '20px auto 40px auto', boxSizing: 'border-box' }}>
                   <div className="investment-details-header" style={{ padding: '16px 24px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px 12px 0 0', border: '1px solid rgba(255, 255, 255, 0.08)', borderBottom: 'none', boxSizing: 'border-box' }}>
                     <span style={{ color: '#8b8098', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>Investment Details</span>
                     <span className="live-earnings-text" style={{ color: '#8b8098', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', textAlign: 'right' }}>Live Earnings</span>
@@ -12812,6 +12805,12 @@ function App() {
                 </button>
                 <button
                   className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item"
                   onClick={() => { setView('dashboard'); setDashTab('referral'); setIsMobileMenuOpen(false); }}
                 >
                   <Gift size={16} /> Referral Program
@@ -12929,6 +12928,12 @@ function App() {
                 </button>
                 <button
                   className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item"
                   onClick={() => { setView('dashboard'); setDashTab('referral'); setIsMobileMenuOpen(false); }}
                 >
                   <Gift size={16} /> Referral Program
@@ -12966,6 +12971,12 @@ function App() {
                   onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
                 >
                   <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
                 </button>
                 <button
                   className="dash-nav-item"
@@ -13214,6 +13225,140 @@ function App() {
     );
   }
 
+  if (view === 'groceries') {
+    return (
+      <div id="root">
+        <header className="header">
+          <div className="container nav-container">
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
+              <InvesthourLogoText />
+            </div>
+
+            <button
+              type="button"
+              className="hamburger-btn"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Menu"
+            >
+              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            {user ? (
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
+                >
+                  <Wallet size={16} /> Wallet
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('investment'); setIsMobileMenuOpen(false); }}
+                >
+                  <TrendingUp size={16} /> Investment
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('referral'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('profile'); setIsMobileMenuOpen(false); }}
+                >
+                  <User size={16} /> Vault Profile
+                </button>
+                <div className="mobile-user-badge">
+                  <div className="user-info-text">
+                    <span className="user-email-text">{user.email}</span>
+                    <span className="kyc-badge">{user.email === 'sandeepkumar.pikili@vrpigroup.co.in' ? 'ADMIN' : 'KYC SECURED'}</span>
+                  </div>
+                  <button type="button" className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                    <LogOut size={16} /> Sign Out
+                  </button>
+                </div>
+              </nav>
+            ) : (
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+                >
+                  <Shield size={16} /> Support Login
+                </button>
+              </nav>
+            )}
+
+            {user ? (
+              <div className="dash-user-badge">
+                <div className="user-info-text">
+                  <span className="user-email-text">{user?.email || 'vault.holder@example.com'}</span>
+                  <span className="kyc-badge">KYC SECURED</span>
+                </div>
+                <button className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                  <LogOut size={16} />
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn-signin" onClick={() => { setView('auth'); setAuthRole('client'); }}>Sign In / Sign Up</button>
+            )}
+          </div>
+        </header>
+        <GroceriesPage
+          walletBalance={walletBalance}
+          isLoggedIn={!!user}
+          onRequireAuth={() => { setView('auth'); setAuthRole('client'); }}
+          onWalletSync={(newBal) => {
+            if (typeof newBal === 'number') setWalletBalance(newBal);
+          }}
+        />
+      </div>
+    );
+  }
+
   if (view === 'referral-program') {
     return (
       <div id="root">
@@ -13259,6 +13404,12 @@ function App() {
                   <Gem size={16} /> Explore Cereals
                 </button>
                 <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
                   className="dash-nav-item active"
                   onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
                 >
@@ -13297,6 +13448,12 @@ function App() {
                   onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
                 >
                   <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
                 </button>
                 <button
                   className="dash-nav-item active"
@@ -13432,6 +13589,12 @@ function App() {
               </button>
               <button
                 className="dash-nav-item"
+                onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+              >
+                <ShoppingBasket size={16} /> Groceries
+              </button>
+              <button
+                className="dash-nav-item"
                 onClick={() => { setView('dashboard'); setDashTab('referral'); setIsMobileMenuOpen(false); }}
               >
                 <Gift size={16} /> Referral Program
@@ -13467,6 +13630,12 @@ function App() {
                 onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
               >
                 <Gem size={16} /> Explore Cereals
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+              >
+                <ShoppingBasket size={16} /> Groceries
               </button>
               <button
                 className="dash-nav-item"

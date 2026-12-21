@@ -145,6 +145,46 @@ pool.query(`
   UPDATE cereal_lots SET settles_at = purchased_at + INTERVAL '24 hours' WHERE status = 'SEALED';
   CREATE INDEX IF NOT EXISTS idx_cereal_lots_user_id ON cereal_lots(user_id);
   CREATE INDEX IF NOT EXISTS idx_cereal_lots_status_settles ON cereal_lots(status, settles_at);
+  ALTER TABLE cereal_lots ADD COLUMN IF NOT EXISTS holding_plan VARCHAR(20) DEFAULT '1m';
+  ALTER TABLE cereal_lots ADD COLUMN IF NOT EXISTS holding_days INTEGER DEFAULT 30;
+  ALTER TABLE cereal_lots ADD COLUMN IF NOT EXISTS bonus_pct DECIMAL(6, 2) DEFAULT 2.00;
+
+  CREATE TABLE IF NOT EXISTS grocery_inventory (
+    grocery_id VARCHAR(60) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    symbol VARCHAR(20) NOT NULL,
+    category VARCHAR(80) NOT NULL,
+    total_capacity_kg DECIMAL(18, 4) DEFAULT 100000.0000,
+    sealed_kg DECIMAL(18, 4) DEFAULT 0.0000,
+    unsealed_kg DECIMAL(18, 4) DEFAULT 100000.0000,
+    market_price_inr DECIMAL(18, 4) NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+  );
+
+  CREATE TABLE IF NOT EXISTS grocery_lots (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
+    user_email VARCHAR(255),
+    grocery_id VARCHAR(60) NOT NULL,
+    grocery_name VARCHAR(100) NOT NULL,
+    invested_amount_inr DECIMAL(18, 2) NOT NULL,
+    quantity_kg DECIMAL(18, 4) NOT NULL,
+    buy_price_inr DECIMAL(18, 4) NOT NULL,
+    holding_plan VARCHAR(20) DEFAULT '1y',
+    holding_days INTEGER DEFAULT 365,
+    bonus_pct DECIMAL(6, 2) DEFAULT 10.00,
+    hike_multiplier DECIMAL(6, 4) DEFAULT 1.1000,
+    platform_fee_pct DECIMAL(6, 4) DEFAULT 0.0100,
+    gross_sale_inr DECIMAL(18, 2) NOT NULL,
+    fee_inr DECIMAL(18, 2) NOT NULL,
+    net_credit_inr DECIMAL(18, 2) NOT NULL,
+    status VARCHAR(20) DEFAULT 'SEALED',
+    purchased_at TIMESTAMPTZ DEFAULT NOW(),
+    settles_at TIMESTAMPTZ NOT NULL,
+    settled_at TIMESTAMPTZ
+  );
+  CREATE INDEX IF NOT EXISTS idx_grocery_lots_user_id ON grocery_lots(user_id);
+  CREATE INDEX IF NOT EXISTS idx_grocery_lots_status_settles ON grocery_lots(status, settles_at);
 
   CREATE TABLE IF NOT EXISTS platform_settings (
     key VARCHAR(80) PRIMARY KEY,

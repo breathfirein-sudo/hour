@@ -33,14 +33,14 @@ const FlipClock = ({ amount, startTime, isBroker = false, brokerCommissionRate =
   const brokerProfit = isBroker ? (currentValue * (parseFloat(brokerCommissionRate || 7.5) / 100)) : 0;
 
   return (
-    <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-      <div style={{
+    <div className="flip-clock-root" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+      <div className="flip-clock-digits" style={{
         display: 'inline-flex',
         alignItems: 'center',
         fontFamily: 'monospace',
         color: '#ffffff'
       }}>
-        <span style={{ 
+        <span className="flip-clock-symbol" style={{ 
           marginRight: '8px', 
           fontSize: '28px', 
           fontWeight: 'bold',
@@ -53,7 +53,8 @@ const FlipClock = ({ amount, startTime, isBroker = false, brokerCommissionRate =
           if (char === '.') {
             return (
               <span 
-                key={`dot-${index}`} 
+                key={`dot-${index}`}
+                className="flip-clock-dot"
                 style={{ 
                   margin: '0 4px', 
                   fontSize: '28px',
@@ -72,6 +73,7 @@ const FlipClock = ({ amount, startTime, isBroker = false, brokerCommissionRate =
           return (
             <div 
               key={`${index}`}
+              className="flip-clock-digit"
               style={{ 
                 position: 'relative', 
                 width: '24px', 

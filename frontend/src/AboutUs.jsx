@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { io } from 'socket.io-client';
 import './AboutUs.css';
-import { cereals, CEREAL_HIKE_MULTIPLIER, CEREAL_PLATFORM_FEE_PCT, createAllCerealRates } from './cereals';
+import { cereals, HOLDING_PLANS, CEREAL_PLATFORM_FEE_PCT, createAllCerealRates } from './cereals';
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
@@ -52,6 +52,8 @@ export default function AboutUs({
   const [activeTab, setActiveTab] = useState('market'); // 'market' | 'lots'
   const [selectedCereal, setSelectedCereal] = useState(null);
   const [investAmount, setInvestAmount] = useState('10000');
+  const [inputMode, setInputMode] = useState('inr'); // 'inr' | 'kg'
+  const [holdingPlan, setHoldingPlan] = useState(''); // optional: '' | '1m' | '6m' | '1y'
   const [tradeMode, setTradeMode] = useState('buy'); // 'buy' | 'sell'
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -173,9 +175,11 @@ export default function AboutUs({
       return;
     }
     const token = localStorage.getItem('vb_jwt_token') || localStorage.getItem('token');
-    const amount = Number(investAmount);
-    if (!amount || amount <= 0) {
-      setFeedback({ type: 'error', text: 'Please enter a valid INR amount.' });
+    const rawVal = Number(investAmount);
+    const activePrice = selectedCereal ? ((cerealRates[selectedCereal.assetId] || { price: selectedCereal.basePriceINR }).price || 0) : 0;
+    const amount = inputMode === 'kg' ? rawVal * activePrice : rawVal;
+    if (!rawVal || rawVal <= 0 || !amount || amount <= 0) {
+      setFeedback({ type: 'error', text: inputMode === 'kg' ? 'Please enter a valid quantity in kg.' : 'Please enter a valid INR amount.' });
       return;
     }
 
@@ -190,7 +194,8 @@ export default function AboutUs({
         },
         body: JSON.stringify({
           cerealId: selectedCereal.assetId,
-          amountInr: amount
+          amountInr: amount,
+          holdingPlan: holdingPlan || 'none'
         })
       });
       const data = await res.json();
@@ -212,8 +217,14 @@ export default function AboutUs({
     }
   };
 
-  const handleAttemptSameDaySell = async () => {
+  const handleSellNow = async (lotId, cerealId) => {
+    if (!isLoggedIn) {
+      if (onRequireAuth) onRequireAuth();
+      return;
+    }
     const token = localStorage.getItem('vb_jwt_token') || localStorage.getItem('token');
+    setSubmitting(true);
+    setFeedback(null);
     try {
       const res = await fetch(`${BACKEND_URL}/api/cereals/sell`, {
         method: 'POST',
@@ -221,27 +232,34 @@ export default function AboutUs({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token || ''}`
         },
-        body: JSON.stringify({ cerealId: selectedCereal?.assetId })
+        body: JSON.stringify({ lotId, cerealId })
       });
       const data = await res.json();
-      setFeedback({
-        type: 'error',
-        text: data.error || 'Same-day selling is locked. Purchased lots auto-sell after 24 hours at 1.1x.'
-      });
+      if (!data.success) {
+        setFeedback({ type: 'error', text: data.error || 'Could not sell order.' });
+      } else {
+        setFeedback({ type: 'success', text: data.message });
+        if (typeof data.newWalletBalance === 'number') setLocalWallet(data.newWalletBalance);
+        fetchUserLots();
+        fetchRates();
+        if (onWalletSync) onWalletSync(data.newWalletBalance);
+      }
     } catch {
-      setFeedback({
-        type: 'error',
-        text: 'Same-day selling is locked. Purchased lots auto-sell after 24 hours at 1.1x.'
-      });
+      setFeedback({ type: 'error', text: 'Network error while selling order.' });
+    } finally {
+      setSubmitting(false);
     }
   };
 
+  const selectedPlanObj = HOLDING_PLANS.find(p => p.key === holdingPlan) || null;
   const selectedRate = selectedCereal ? (cerealRates[selectedCereal.assetId] || { price: selectedCereal.basePriceINR, unsealedKg: 100000, sealedKg: 0 }) : null;
-  const numAmount = Math.max(0, Number(investAmount) || 0);
-  const estKg = selectedRate && selectedRate.price > 0 ? numAmount / selectedRate.price : 0;
-  const estGrossTomorrow = numAmount * CEREAL_HIKE_MULTIPLIER;
+  const numInput = Math.max(0, Number(investAmount) || 0);
+  const pricePerKg = selectedRate && selectedRate.price > 0 ? selectedRate.price : 0;
+  const numAmount = inputMode === 'kg' ? numInput * pricePerKg : numInput;
+  const estKg = inputMode === 'kg' ? numInput : (pricePerKg > 0 ? numAmount / pricePerKg : 0);
+  const estGrossMaturity = numAmount * (selectedPlanObj ? selectedPlanObj.multiplier : 1);
   const estFee = (numAmount * CEREAL_PLATFORM_FEE_PCT) / 100;
-  const estNetTomorrow = estGrossTomorrow - estFee;
+  const estNetMaturity = estGrossMaturity - estFee;
   const estGst = (numAmount * gstPercentage) / 100;
   const estTotalDebit = numAmount + estGst;
 
@@ -257,8 +275,9 @@ export default function AboutUs({
         <h1 className="hero-title" style={{ fontSize: 'clamp(28px, 4vw, 42px)', marginTop: '12px', marginBottom: '12px' }}>
           The World&apos;s Most Valuable Cereals
         </h1>
-        <p className="hero-subtitle" style={{ maxWidth: '660px', fontSize: '14.5px', lineHeight: '1.6', color: '#b4acc2', textWrap: 'balance' }}>
-          Access 40 verified physical grain varieties, each backed by a dedicated <strong>1,00,000 kg</strong> reserve pool at live market rates with automated 24-hour settlement.
+        <p className="hero-subtitle" style={{ maxWidth: '680px', fontSize: '14.5px', lineHeight: '1.6', color: '#b4acc2', textWrap: 'balance' }}>
+          Buy &amp; sell 40 verified grain varieties anytime — each backed by a <strong>1,00,000 kg</strong> pool.
+          Hold for <strong>Every Month (+2%)</strong>, <strong>6 Months (+5%)</strong>, or <strong>1 Year (+10%)</strong> above purchase price.
         </p>
 
         {/* Unified Action & Wallet Bar */}
@@ -353,46 +372,46 @@ export default function AboutUs({
 
         <div className="highlight-card" style={{ padding: '18px 20px', borderRadius: '14px', background: 'linear-gradient(180deg, rgba(22, 14, 34, 0.78) 0%, rgba(10, 6, 18, 0.92) 100%)', borderTop: '2px solid rgba(16, 185, 129, 0.6)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>24H Auto-Settlement</span>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>1 Year Hold</span>
             <div className="highlight-icon-wrapper" style={{ color: '#10b981', background: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.25)' }}>
               <TrendingUp size={16} />
             </div>
           </div>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#10b981', letterSpacing: '-0.3px', fontVariantNumeric: 'tabular-nums' }}>
-            1.1× Return <span style={{ fontSize: '12px', fontWeight: 600, color: '#6ee7b7' }}>(+10%)</span>
+            +10% Return <span style={{ fontSize: '12px', fontWeight: 600, color: '#6ee7b7' }}>(1.10×)</span>
           </div>
           <p className="highlight-desc" style={{ fontSize: '12px', lineHeight: '1.5' }}>
-            Orders settle automatically 24 hours after purchase directly into your wallet balance.
+            Hold for 1 year (365 days) to earn 10% higher than your purchase price.
           </p>
         </div>
 
         <div className="highlight-card" style={{ padding: '18px 20px', borderRadius: '14px', background: 'linear-gradient(180deg, rgba(22, 14, 34, 0.78) 0%, rgba(10, 6, 18, 0.92) 100%)', borderTop: '2px solid rgba(245, 158, 11, 0.55)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>Settlement Window</span>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>6 Months Hold</span>
             <div className="highlight-icon-wrapper" style={{ color: '#f59e0b', background: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.25)' }}>
-              <Lock size={16} />
+              <Clock size={16} />
             </div>
           </div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.3px' }}>
-            24-Hour Lock
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#f59e0b', letterSpacing: '-0.3px', fontVariantNumeric: 'tabular-nums' }}>
+            +5% Return <span style={{ fontSize: '12px', fontWeight: 600, color: '#fcd34d' }}>(1.05×)</span>
           </div>
           <p className="highlight-desc" style={{ fontSize: '12px', lineHeight: '1.5' }}>
-            Same-day exits are locked during the 24h cycle. Open pool stock trades at live spot price.
+            Hold for 6 months (180 days) to earn 5% higher than your purchase price.
           </p>
         </div>
 
         <div className="highlight-card" style={{ padding: '18px 20px', borderRadius: '14px', background: 'linear-gradient(180deg, rgba(22, 14, 34, 0.78) 0%, rgba(10, 6, 18, 0.92) 100%)', borderTop: '2px solid rgba(217, 175, 86, 0.55)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>Platform Fee</span>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', color: '#9c93a8', textTransform: 'uppercase' }}>Every Month Hold</span>
             <div className="highlight-icon-wrapper">
               <Sparkles size={16} />
             </div>
           </div>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#d9af56', letterSpacing: '-0.3px', fontVariantNumeric: 'tabular-nums' }}>
-            0.01% Flat
+            +2% Return <span style={{ fontSize: '12px', fontWeight: 600, color: '#f5d380' }}>(1.02×)</span>
           </div>
           <p className="highlight-desc" style={{ fontSize: '12px', lineHeight: '1.5' }}>
-            Institutional-grade fee on settlement — just ₹1.00 per ₹10,000 order value.
+            Hold every month (30 days) for +2%, or buy &amp; sell anytime with 0.01% flat fee.
           </p>
         </div>
       </section>
@@ -446,7 +465,7 @@ export default function AboutUs({
                         background: isSealed ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)',
                         color: isSealed ? '#f59e0b' : '#10b981'
                       }}>
-                        {isSealed ? 'LOCKED (24H)' : 'AUTO-SETTLED'}
+                        {isSealed ? `${lot.holding_plan === '1y' ? '1 YR (+10%)' : lot.holding_plan === '6m' ? '6 MO (+5%)' : '1 MO (+2%)'}` : 'SOLD / SETTLED'}
                       </span>
                     </div>
 
@@ -456,7 +475,7 @@ export default function AboutUs({
                         <div style={{ color: '#ffffff', fontWeight: 700 }}>₹{Number(lot.invested_amount_inr).toLocaleString('en-IN')}</div>
                       </div>
                       <div>
-                        <div style={{ color: '#9c93a8', fontSize: '11px' }}>1.1× Gross Sale</div>
+                        <div style={{ color: '#9c93a8', fontSize: '11px' }}>Target Payout (+{lot.bonus_pct || 10}%)</div>
                         <div style={{ color: '#10b981', fontWeight: 700 }}>₹{Number(lot.gross_sale_inr).toLocaleString('en-IN')}</div>
                       </div>
                       <div>
@@ -470,9 +489,25 @@ export default function AboutUs({
                     </div>
 
                     {isSealed ? (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#f59e0b', fontWeight: 700 }}>
-                        <span><Lock size={13} style={{ verticalAlign: 'middle', marginRight: '4px' }} />Same-day sell locked</span>
-                        <span>Auto-sells in: {formatCountdown(lot.settles_at)}</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', fontSize: '12px', color: '#f59e0b', fontWeight: 700 }}>
+                        <span>Matures: {new Date(lot.settles_at).toLocaleDateString('en-IN')}</span>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => handleSellNow(lot.id, lot.cereal_id)}
+                          style={{
+                            padding: '6px 14px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                            color: '#060309',
+                            fontWeight: 800,
+                            fontSize: '12px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          Sell Now
+                        </button>
                       </div>
                     ) : (
                       <div style={{ fontSize: '12px', color: '#10b981', fontWeight: 700 }}>
@@ -565,7 +600,7 @@ export default function AboutUs({
                       color: isSoldOut ? '#ef4444' : '#10b981',
                       border: `1px solid ${isSoldOut ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.28)'}`
                     }}>
-                      {isSoldOut ? 'SOLD OUT' : '1.1× T+1'}
+                      {isSoldOut ? 'SOLD OUT' : 'UP TO +10%'}
                     </span>
                   </div>
 
@@ -764,22 +799,95 @@ export default function AboutUs({
                   color: tradeMode === 'sell' ? '#060309' : '#9c93a8'
                 }}
               >
-                Sell Today (Locked)
+                Sell Anytime
               </button>
             </div>
 
             {tradeMode === 'buy' ? (
               <form onSubmit={handleBuyAndSeal}>
                 <div style={{ marginBottom: '12px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#9c93a8', marginBottom: '6px' }}>
-                    <span>Investment Amount (INR)</span>
+                  <div style={{ fontSize: '12px', color: '#9c93a8', marginBottom: '6px' }}>
+                    Holding Period Bonus <span style={{ color: '#6f677d' }}>(Optional)</span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', marginBottom: '12px' }}>
+                    {HOLDING_PLANS.map((plan) => (
+                      <button
+                        key={plan.key}
+                        type="button"
+                        onClick={() => setHoldingPlan(holdingPlan === plan.key ? '' : plan.key)}
+                        style={{
+                          padding: '9px 6px',
+                          borderRadius: '10px',
+                          border: holdingPlan === plan.key ? '1px solid #d9af56' : '1px solid rgba(255,255,255,0.1)',
+                          background: holdingPlan === plan.key ? 'rgba(217, 175, 86, 0.2)' : 'rgba(255,255,255,0.04)',
+                          color: holdingPlan === plan.key ? '#f5d380' : '#b4acc2',
+                          cursor: 'pointer',
+                          textAlign: 'center'
+                        }}
+                      >
+                        <div style={{ fontSize: '11.5px', fontWeight: 700 }}>{plan.shortLabel}</div>
+                        <div style={{ fontSize: '12px', fontWeight: 900, color: '#10b981' }}>+{plan.bonusPct}%</div>
+                      </button>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#9c93a8', marginBottom: '6px', gap: '8px' }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <span>{inputMode === 'kg' ? 'Quantity (kg)' : 'Amount (INR)'}</span>
+                      <div style={{ display: 'inline-flex', background: 'rgba(255,255,255,0.06)', borderRadius: '6px', padding: '2px', border: '1px solid rgba(217, 175, 86, 0.25)' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (inputMode !== 'inr') {
+                              const next = pricePerKg > 0 ? (numInput * pricePerKg).toFixed(2) : '0';
+                              setInvestAmount(Number(next) > 0 ? String(Number(next)) : '');
+                              setInputMode('inr');
+                            }
+                          }}
+                          style={{
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            border: 'none',
+                            fontSize: '10.5px',
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                            background: inputMode === 'inr' ? '#d9af56' : 'transparent',
+                            color: inputMode === 'inr' ? '#060309' : '#9c93a8'
+                          }}
+                        >
+                          ₹ INR
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (inputMode !== 'kg') {
+                              const next = pricePerKg > 0 ? (numInput / pricePerKg).toFixed(2) : '0';
+                              setInvestAmount(Number(next) > 0 ? String(Number(next)) : '');
+                              setInputMode('kg');
+                            }
+                          }}
+                          style={{
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            border: 'none',
+                            fontSize: '10.5px',
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                            background: inputMode === 'kg' ? '#d9af56' : 'transparent',
+                            color: inputMode === 'kg' ? '#060309' : '#9c93a8'
+                          }}
+                        >
+                          kg
+                        </button>
+                      </div>
+                    </div>
                     <span>Wallet: ₹{Number(localWallet || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                   </div>
                   <input
                     type="number"
-                    min="1"
+                    min="0.01"
                     step="any"
                     value={investAmount}
+                    placeholder={inputMode === 'kg' ? 'Enter quantity (kg)' : 'Enter amount (₹)'}
                     onChange={(e) => setInvestAmount(e.target.value)}
                     style={{
                       width: '100%',
@@ -794,7 +902,7 @@ export default function AboutUs({
                     }}
                   />
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '6px', marginTop: '8px' }}>
-                    {[1000, 5000, 10000, 25000].map((preset) => (
+                    {(inputMode === 'kg' ? [1, 5, 10, 50] : [1000, 5000, 10000, 25000]).map((preset) => (
                       <button
                         key={preset}
                         type="button"
@@ -811,7 +919,7 @@ export default function AboutUs({
                           whiteSpace: 'nowrap'
                         }}
                       >
-                        ₹{preset.toLocaleString('en-IN')}
+                        {inputMode === 'kg' ? `${preset} kg` : `₹${preset.toLocaleString('en-IN')}`}
                       </button>
                     ))}
                   </div>
@@ -822,10 +930,12 @@ export default function AboutUs({
                     <span style={{ color: '#9c93a8' }}>Quantity Purchased Today:</span>
                     <span style={{ fontWeight: 700 }}>{estKg.toFixed(2)} kg</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span style={{ color: '#9c93a8' }}>Next-Day Auto-Sale (1.1×):</span>
-                    <span style={{ color: '#10b981', fontWeight: 700 }}>₹{estGrossTomorrow.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                  </div>
+                  {selectedPlanObj && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                      <span style={{ color: '#9c93a8' }}>{selectedPlanObj.label} Target (+{selectedPlanObj.bonusPct}%):</span>
+                      <span style={{ color: '#10b981', fontWeight: 700 }}>₹{estGrossMaturity.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>
+                  )}
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                     <span style={{ color: '#9c93a8' }}>Platform Fee (0.01%):</span>
                     <span style={{ color: '#f59e0b', fontWeight: 700 }}>-₹{estFee.toFixed(2)}</span>
@@ -837,8 +947,8 @@ export default function AboutUs({
                     </div>
                   )}
                   <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed rgba(255,255,255,0.12)', paddingTop: '8px', fontSize: '14px' }}>
-                    <span style={{ fontWeight: 800 }}>Net Wallet Credit Tomorrow:</span>
-                    <span style={{ color: '#10b981', fontWeight: 900 }}>₹{estNetTomorrow.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span style={{ fontWeight: 800 }}>{selectedPlanObj ? `Net Payout at ${selectedPlanObj.shortLabel}:` : 'Est. Value (Sell Anytime):'}</span>
+                    <span style={{ color: '#10b981', fontWeight: 900 }}>₹{estNetMaturity.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
                 </div>
 
@@ -885,35 +995,47 @@ export default function AboutUs({
               </form>
             ) : (
               <div>
-                <div style={{ background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '12px', padding: '16px', marginBottom: '16px', fontSize: '13px', color: '#fde68a', lineHeight: '1.5' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800, marginBottom: '6px', color: '#f59e0b' }}>
-                    <Lock size={16} /> Same-Day Sale Not Permitted
+                <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: '12px', padding: '14px', marginBottom: '16px', fontSize: '13px', color: '#d1fae5', lineHeight: '1.55' }}>
+                  <div style={{ fontWeight: 800, marginBottom: '6px', color: '#10b981' }}>
+                    Flexible Sell — Bonus Based on Holding Time
                   </div>
-                  Purchased cereal lots cannot be sold on the same day. Your locked quantity will <strong>automatically sell after 24 hours at 1.1×</strong> (minus 0.01% platform fee) and credit directly to your wallet.
+                  <div>• <strong>Every Month (30+ days):</strong> +2% higher than purchase price</div>
+                  <div>• <strong>6 Months (180+ days):</strong> +5% higher than purchase price</div>
+                  <div>• <strong>1 Year (365+ days):</strong> +10% higher than purchase price</div>
+                  <div style={{ fontSize: '11.5px', color: '#9c93a8', marginTop: '6px' }}>Selling before 30 days returns your invested amount minus 0.01% platform fee.</div>
                 </div>
 
                 {feedback && (
-                  <div style={{ padding: '10px 12px', borderRadius: '8px', marginBottom: '14px', fontSize: '12.5px', background: 'rgba(239, 68, 68, 0.15)', color: '#fca5a5' }}>
+                  <div style={{
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    marginBottom: '14px',
+                    fontSize: '12.5px',
+                    background: feedback.type === 'error' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                    color: feedback.type === 'error' ? '#fca5a5' : '#6ee7b7'
+                  }}>
                     {feedback.text}
                   </div>
                 )}
 
                 <button
                   type="button"
-                  onClick={handleAttemptSameDaySell}
+                  disabled={submitting}
+                  onClick={() => handleSellNow(null, selectedCereal?.assetId)}
                   style={{
                     width: '100%',
                     padding: '13px',
                     borderRadius: '10px',
-                    border: '1px solid rgba(245, 158, 11, 0.4)',
-                    background: 'rgba(245, 158, 11, 0.12)',
-                    color: '#f59e0b',
+                    border: 'none',
+                    background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                    color: '#060309',
                     fontWeight: 800,
                     fontSize: '13.5px',
-                    cursor: 'pointer'
+                    cursor: submitting ? 'not-allowed' : 'pointer',
+                    opacity: submitting ? 0.7 : 1
                   }}
                 >
-                  Verify Same-Day Lock Status
+                  {submitting ? 'Selling Order...' : `Sell Active ${selectedCereal.name} Order Now`}
                 </button>
               </div>
             )}

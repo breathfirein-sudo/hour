@@ -8,6 +8,13 @@
   -webkit-backdrop-filter: blur(20px);
   position: sticky !important;
   top: 0 !important;
+  left: 0;
+  right: 0;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  display: block !important;
+  box-sizing: border-box !important;
   z-index: 99999 !important;
   transition: var(--transition-smooth);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
@@ -19,7 +26,9 @@
   justify-content: space-between;
   height: 66px;
   max-width: 1420px;
-  width: 100%;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 auto;
   gap: 16px;
 }
 
@@ -1643,10 +1652,17 @@
   padding-top: 30px;
   padding-bottom: 50px;
   flex: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .tab-pane-view {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 /* Portfolio Hero Overview */
@@ -3074,7 +3090,7 @@
 
 @media (max-width: 480px) {
   .container {
-    padding: 0 16px !important;
+    padding: 0 10px !important;
   }
   .portfolio-value-card {
     padding: 16px !important;
@@ -3637,43 +3653,39 @@
 
 @media (max-width: 1024px) {
   .hamburger-btn {
-    display: block;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(217, 175, 86, 0.1) !important;
+    border: 1px solid rgba(217, 175, 86, 0.35) !important;
+    color: #f5d380 !important;
+    padding: 0 !important;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .nav-container {
     position: relative;
-    gap: 8px;
+    justify-content: space-between !important;
+    padding: 0 14px !important;
+    height: 60px !important;
+    gap: 10px;
   }
 
-  /* Keep top header navbar permanently visible with smooth horizontal scroll */
+  header .dash-user-badge {
+    display: none !important;
+  }
+
+  /* Hide horizontal pill dock on mobile — use clean hamburger drawer instead */
+  header .nav-menu,
   header .nav-menu.dashboard-nav {
-    display: flex !important;
-    align-items: center !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-    padding: 4px 6px !important;
-    gap: 6px !important;
-    position: static !important;
-    width: auto !important;
-    background: transparent !important;
+    display: none !important;
   }
 
-  header .nav-menu.dashboard-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  header .nav-menu.dashboard-nav .dash-nav-item {
-    font-size: 12px !important;
-    padding: 6px 10px !important;
-    flex-shrink: 0 !important;
-    min-width: auto !important;
-    width: auto !important;
-  }
-
-  /* When hamburger is opened, render full screen overlay menu */
+  /* When hamburger is opened, render sleek obsidian glass dropdown drawer */
   header .nav-menu.mobile-open,
   header .nav-menu.dashboard-nav.mobile-open {
     display: flex !important;
@@ -3684,16 +3696,38 @@
     left: 0 !important;
     right: 0 !important;
     width: 100% !important;
-    background: rgba(13, 6, 23, 0.98) !important;
-    backdrop-filter: blur(25px) !important;
-    -webkit-backdrop-filter: blur(25px) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-    padding: 16px 20px 24px !important;
-    gap: 10px !important;
+    margin: 0 !important;
+    border-radius: 0 0 18px 18px !important;
+    background: rgba(10, 5, 18, 0.98) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
+    border-top: 1px solid rgba(217, 175, 86, 0.18) !important;
+    border-bottom: 1px solid rgba(217, 175, 86, 0.28) !important;
+    padding: 14px 16px 20px !important;
+    gap: 8px !important;
     z-index: 99999 !important;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8) !important;
-    max-height: 80vh !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85) !important;
+    max-height: calc(100vh - 70px) !important;
     overflow-y: auto !important;
+  }
+
+  header .nav-menu.dashboard-nav.mobile-open .dash-nav-item {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    padding: 12px 16px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    gap: 12px !important;
+    min-height: 44px !important;
+  }
+
+  header .nav-menu.dashboard-nav.mobile-open .dash-nav-item.active {
+    background: linear-gradient(135deg, rgba(217, 175, 86, 0.22) 0%, rgba(217, 175, 86, 0.08) 100%) !important;
+    border-color: rgba(217, 175, 86, 0.48) !important;
+    color: #f5d380 !important;
   }
 
   header .nav-menu.mobile-open .nav-item,
@@ -3736,16 +3770,13 @@
 }
 
 @media (max-width: 768px) {
-  /* On small mobile screens, top header navbar remains scrollable & visible */
-  header .nav-menu.dashboard-nav {
-    display: flex !important;
-    flex-direction: row !important;
-    overflow-x: auto !important;
-    scrollbar-width: none !important;
+  /* Keep mobile header minimal: Logo + Hamburger drawer trigger */
+  header .nav-menu.dashboard-nav:not(.mobile-open) {
+    display: none !important;
   }
 
   .dash-user-badge {
-    display: flex !important;
+    display: none !important;
   }
 }
 
@@ -4463,25 +4494,26 @@
 
 /* Investment Dashboard Bar */
 .investment-dashboard-bar {
-  background: rgba(18, 12, 28, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
-  display: flex;
+  background: linear-gradient(135deg, rgba(24, 15, 38, 0.92) 0%, rgba(12, 8, 22, 0.95) 100%);
+  border: 1px solid rgba(217, 175, 86, 0.22);
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 0.85fr;
   align-items: center;
-  justify-content: space-between;
   width: 100%;
-  max-width: 1200px;
-  margin: 30px auto;
-  padding: 20px 24px;
+  max-width: 1000px;
+  margin: 22px auto;
+  padding: 20px 26px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
   box-sizing: border-box !important;
 }
 
 .dashboard-bar-section {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 0 20px;
-  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0 22px;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  min-width: 0;
 }
 .dashboard-bar-section:last-child {
   border-right: none;
@@ -4490,7 +4522,7 @@
 .dashboard-bar-section.col-wallet {
   flex-direction: row;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   padding-left: 0;
 }
 
@@ -4498,6 +4530,7 @@
   padding-right: 0;
   border-right: none;
   align-items: flex-end;
+  text-align: right;
 }
 
 .investment-title-mobile {
@@ -4507,11 +4540,11 @@
 
 .dashboard-bar-label {
   font-size: 11px;
-  color: #8b8098;
+  color: #9c93a8;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-  margin-bottom: 8px;
+  letter-spacing: 0.7px;
+  font-weight: 700;
+  margin-bottom: 6px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -4521,21 +4554,22 @@
   font-size: 24px;
   color: #10b981;
   font-weight: 800;
-  font-family: monospace, sans-serif;
-  letter-spacing: -0.5px;
-  margin-bottom: 4px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: -0.4px;
+  margin-bottom: 2px;
 }
 
 .dashboard-bar-sublabel {
-  font-size: 10px;
+  font-size: 10.5px;
   color: #7b6d91;
 }
 
 .wallet-icon-box {
-  width: 48px;
-  height: 48px;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(217, 175, 86, 0.2);
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(217, 175, 86, 0.16), rgba(217, 175, 86, 0.05));
+  border: 1px solid rgba(217, 175, 86, 0.32);
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -4546,36 +4580,61 @@
 .invest-input-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  width: 100%;
 }
 
 .invest-input {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  padding: 10px 14px;
-  color: #fff;
+  background: rgba(6, 3, 12, 0.65);
+  border: 1px solid rgba(217, 175, 86, 0.25);
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: #ffffff;
   font-size: 14px;
-  width: 140px;
+  font-weight: 600;
+  flex: 1 1 auto;
+  min-width: 160px;
+  width: 100%;
   outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -moz-appearance: textfield;
+}
+.invest-input::-webkit-outer-spin-button,
+.invest-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.invest-input:focus {
+  border-color: rgba(217, 175, 86, 0.65);
+  box-shadow: 0 0 0 3px rgba(217, 175, 86, 0.14);
 }
 .invest-input::placeholder {
-  color: #6c5d81;
+  color: #7c728a;
+  font-weight: 400;
 }
 
 .btn-add-funds {
-  background: rgba(217, 175, 86, 0.15);
-  border: 1px solid rgba(217, 175, 86, 0.3);
-  color: #d9af56;
-  border-radius: 8px;
-  padding: 10px 16px;
-  font-size: 13px;
-  font-weight: 600;
+  background: linear-gradient(135deg, #d9af56 0%, #b88a2e 100%);
+  border: none;
+  color: #060309;
+  border-radius: 10px;
+  padding: 11px 22px;
+  font-size: 13.5px;
+  font-weight: 800;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(217, 175, 86, 0.28);
+  transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-add-funds:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(217, 175, 86, 0.4);
 }
 .btn-add-funds:hover {
   background: rgba(217, 175, 86, 0.25);
@@ -4672,86 +4731,219 @@
   transform: scale(0.85);
 }
 
+/* Feature Pills & Broker Privilege Banner */
+.invest-feature-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.invest-feature-pill {
+  color: #d9af56;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(217, 175, 86, 0.08);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 175, 86, 0.22);
+  white-space: nowrap;
+}
+.broker-privilege-banner {
+  margin: 0 auto 18px auto;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, rgba(217, 175, 86, 0.14), rgba(168, 85, 247, 0.14));
+  border: 1px solid rgba(217, 175, 86, 0.35);
+  border-radius: 14px;
+  color: #fef08a;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 15px rgba(217, 175, 86, 0.1);
+  text-align: center;
+  max-width: 780px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.broker-privilege-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.broker-privilege-text {
+  min-width: 0;
+}
+
 .investment-view {
   padding: 20px;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 .investment-view-inner {
-  padding: 20px 0;
+  padding: 16px 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
   .investment-view {
-    padding: 0px 5px !important;
+    padding: 4px 10px 24px 10px !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
   }
   .investment-view-inner {
-    padding: 15px 0;
+    padding: 8px 0 !important;
+    width: 100% !important;
   }
-  .invest-input-row {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .investment-dashboard-bar {
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px !important;
-  }
-  .dashboard-bar-section {
-    border-right: none !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    padding: 0 0 16px 0 !important;
-    width: 100%;
-    align-items: center !important;
-    text-align: center;
-  }
-  .dashboard-bar-section:last-child {
-    border-bottom: none;
-    padding-bottom: 0 !important;
-  }
-  .dashboard-bar-section > div {
-     align-items: center;
-  }
-  .dashboard-bar-section .wallet-icon-box {
-     margin-bottom: 12px;
-  }
-
-  .dashboard-bar-section.col-wallet {
-    flex-direction: column;
-    padding-left: 0 !important;
-    gap: 8px;
-  }
-  
-  .dashboard-bar-section.col-invested {
-    align-items: center !important;
-    padding-right: 0 !important;
-  }
-
   .investment-title-mobile {
     font-size: 20px !important;
+    line-height: 1.25 !important;
     text-align: center;
-    margin-bottom: 24px !important;
+    margin-bottom: 6px !important;
     display: block !important;
     width: 100% !important;
     white-space: normal !important;
     word-break: break-word !important;
   }
+  .invest-subtitle {
+    font-size: 12px !important;
+    margin-bottom: 10px !important;
+    padding: 0 4px;
+  }
+  .invest-feature-pills {
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+  }
+  .invest-feature-pill {
+    font-size: 10.5px !important;
+    padding: 4px 10px !important;
+  }
+  .broker-privilege-banner {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    text-align: left !important;
+    align-items: flex-start !important;
+    font-size: 11.5px !important;
+    margin-bottom: 14px !important;
+  }
+  .broker-privilege-icon {
+    font-size: 16px !important;
+    margin-top: 1px;
+  }
 
+  /* Compact 2-column stat bar + full-width invest input row */
+  .investment-dashboard-bar {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    margin: 10px auto 16px auto !important;
+    border-radius: 14px !important;
+  }
+  .dashboard-bar-section {
+    border-right: none !important;
+    border-bottom: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .dashboard-bar-section.col-wallet {
+    grid-column: 1 / 2 !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    gap: 6px !important;
+    padding: 10px 12px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 10px !important;
+  }
+  .dashboard-bar-section.col-wallet .wallet-icon-box {
+    display: none !important;
+  }
+  .dashboard-bar-section.col-invested {
+    grid-column: 2 / 3 !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    justify-content: center !important;
+    padding: 10px 12px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 10px !important;
+  }
+  .dashboard-bar-section.col-invest-action {
+    grid-column: 1 / -1 !important;
+    order: 3 !important;
+    align-items: stretch !important;
+    text-align: left !important;
+    padding-top: 4px !important;
+  }
+  .dashboard-bar-label {
+    font-size: 9.5px !important;
+    margin-bottom: 4px !important;
+    letter-spacing: 0.4px !important;
+  }
+  .dashboard-bar-value {
+    font-size: 18px !important;
+    margin-bottom: 2px !important;
+  }
+  .dashboard-bar-sublabel {
+    font-size: 9.5px !important;
+  }
+  .invest-input-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  .invest-input {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 10px 12px !important;
+    font-size: 14px !important;
+  }
+  .btn-add-funds {
+    padding: 10px 16px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .investment-details-wrapper {
+    margin: 14px auto 30px auto !important;
+    overflow: hidden !important;
+    max-width: 100% !important;
+  }
   .investment-details-header {
     grid-template-columns: 1fr;
     text-align: center;
+    padding: 12px 14px !important;
   }
   .investment-details-header .live-earnings-text {
-    display: none; /* Hide header text on mobile to avoid clutter */
+    display: none;
   }
 
   .investment-details-row {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 16px;
-    padding: 16px !important;
+    grid-template-columns: 1fr !important;
+    justify-items: center !important;
+    gap: 12px !important;
+    padding: 14px 10px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
   }
   .investment-row-left {
     align-items: center !important;
-    text-align: center;
+    text-align: center !important;
+    width: 100% !important;
   }
   .investment-amount-container {
     justify-content: center !important;
@@ -4764,19 +4956,608 @@
     margin-left: 0 !important;
   }
   .investment-row-right {
-    flex-direction: column;
+    flex-direction: column !important;
     align-items: center !important;
-    gap: 16px !important;
+    gap: 10px !important;
     justify-content: center !important;
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
   }
+  /* Native compact flip-clock sizing — ZERO horizontal overflow */
   .flip-clock-wrapper {
-    transform: scale(0.6) !important;
-    transform-origin: center center !important;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    margin: -10px 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+  }
+  .flip-clock-root {
+    align-items: center !important;
+    max-width: 100% !important;
+  }
+  .flip-clock-digits {
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+  }
+  .flip-clock-symbol {
+    font-size: 13px !important;
+    margin-right: 3px !important;
+  }
+  .flip-clock-dot {
+    font-size: 14px !important;
+    margin: 0 1px !important;
+    top: 2px !important;
+  }
+  .flip-clock-digit {
+    width: 12px !important;
+    height: 20px !important;
+    font-size: 11.5px !important;
+    margin: 0 0.5px !important;
+    border-radius: 3px !important;
+  }
+}
+
+/* Compact Device Exchange Hero on Mobile */
+@media (max-width: 640px) {
+  .de-hero-card {
+    padding: 14px !important;
+    border-radius: 14px !important;
+    margin-bottom: 14px !important;
+  }
+  .de-hero-inner {
+    gap: 10px !important;
+  }
+  .de-hero-badge {
+    font-size: 9.5px !important;
+    padding: 3px 10px !important;
+    margin-bottom: 6px !important;
+    gap: 5px !important;
+  }
+  .de-hero-title {
+    font-size: 18px !important;
+    line-height: 1.25 !important;
+    margin: 0 0 2px !important;
+  }
+  .de-hero-desc {
+    display: none !important;
+  }
+  .de-hero-tabs {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+    width: 100% !important;
+    padding: 5px !important;
+    box-sizing: border-box !important;
+  }
+  .de-hero-tabs > button {
+    padding: 8px 8px !important;
+    font-size: 11.5px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    gap: 5px !important;
+  }
+  .de-hero-tabs > button:last-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Side-by-side compact Wallet & Transaction History on Mobile */
+  .wallet-layout-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .wallet-balance-pane {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .credit-card-wallet {
+    padding: 10px 10px !important;
+    border-radius: 12px !important;
+    margin-bottom: 0 !important;
+  }
+  .credit-card-wallet .card-top-row {
+    margin-bottom: 4px !important;
+  }
+  .credit-card-wallet .vault-acc-id {
+    font-size: 8.5px !important;
+    letter-spacing: 0.4px !important;
+  }
+  .credit-card-wallet .cc-icon {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  .credit-card-wallet .cc-balance-lbl {
+    font-size: 9px !important;
+    margin-top: 0 !important;
+  }
+  .credit-card-wallet .cc-balance-val {
+    font-size: 18px !important;
+    line-height: 1.15 !important;
+    margin: 2px 0 !important;
+  }
+  .credit-card-wallet .card-bottom-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+    font-size: 8.5px !important;
+    gap: 2px !important;
+  }
+  .wallet-funding-actions {
+    padding: 10px !important;
+    border-radius: 12px !important;
+  }
+  .wallet-funding-actions h3 {
+    font-size: 11px !important;
+    margin: 0 0 6px !important;
+  }
+  .wallet-funding-actions .funding-inputs-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  .wallet-funding-actions .funding-input-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  .wallet-funding-actions .funding-input-group label {
+    font-size: 9px !important;
+    margin-bottom: 0 !important;
+  }
+  .wallet-funding-actions .funding-input-field-wrapper input {
+    padding: 7px 8px 7px 22px !important;
+    font-size: 11.5px !important;
+    border-radius: 8px !important;
+  }
+  .wallet-funding-actions .funding-input-field-wrapper .currency-symbol {
+    left: 8px !important;
+    font-size: 11.5px !important;
+  }
+  .wallet-funding-actions button {
+    margin-top: 2px !important;
+    padding: 8px 6px !important;
+    font-size: 10.5px !important;
+    border-radius: 8px !important;
+    white-space: nowrap !important;
+  }
+  .complete-vault-ledger {
+    min-width: 0 !important;
+    padding: 10px !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .complete-vault-ledger h3 {
+    font-size: 11.5px !important;
+    margin: 0 0 8px !important;
+  }
+  .full-ledger-scrollable {
+    max-height: 280px !important;
+    overflow-y: auto !important;
+    padding-right: 2px !important;
+  }
+  .ledger-card-item {
+    padding: 7px 6px !important;
+    gap: 5px !important;
+    border-radius: 8px !important;
+    margin-bottom: 5px !important;
+    align-items: center !important;
+  }
+  .ledger-item-left {
+    gap: 6px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .ledger-type-circle {
+    width: 22px !important;
+    height: 22px !important;
+    flex-shrink: 0 !important;
+  }
+  .ledger-type-circle svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+  .ledger-item-title {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 82px !important;
+  }
+  .ledger-item-date {
+    font-size: 7.5px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 82px !important;
+  }
+  .ledger-item-right {
+    flex-shrink: 0 !important;
+    text-align: right !important;
+  }
+  .ledger-item-amount {
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  .ledger-item-weight {
+    font-size: 8px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Compact Device Exchange Controls & Brand Strip on Mobile */
+  .de-root {
+    padding: 8px 0 24px !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  .de-controls-bar {
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  .de-condition-switcher {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    gap: 4px !important;
+    padding: 3px !important;
+  }
+  .de-condition-switcher > button {
+    padding: 7px 6px !important;
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 4px !important;
+  }
+  .de-condition-switcher > button svg {
+    width: 12px !important;
+    height: 12px !important;
+    flex-shrink: 0 !important;
+  }
+  .de-search-wrap {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .de-search-wrap input {
+    padding: 8px 12px 8px 36px !important;
+    font-size: 12.5px !important;
+    box-sizing: border-box !important;
+  }
+  .de-brand-section {
+    margin-bottom: 14px !important;
+  }
+  .de-brand-section > span {
+    font-size: 10.5px !important;
+    margin-bottom: 8px !important;
+  }
+  .de-brand-grid {
+    display: flex !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    padding-bottom: 4px !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .de-brand-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .de-brand-grid > div {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 7px 12px !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+  }
+  .de-brand-grid > div > div:first-child {
+    height: 18px !important;
+    font-size: 11px !important;
+  }
+  .de-brand-grid > div > div:first-child svg {
+    height: 16px !important;
+    width: auto !important;
+  }
+  .de-brand-grid > div > div:nth-child(2) {
+    margin-top: 0 !important;
+    font-size: 11.5px !important;
+  }
+  .de-brand-grid > div > div:nth-child(3) {
+    display: none !important;
+  }
+}
+
+/* Compact Device Exchange Hero on Mobile */
+@media (max-width: 640px) {
+  .de-hero-card {
+    padding: 14px !important;
+    border-radius: 14px !important;
+    margin-bottom: 14px !important;
+  }
+  .de-hero-inner {
+    gap: 10px !important;
+  }
+  .de-hero-badge {
+    font-size: 9.5px !important;
+    padding: 3px 10px !important;
+    margin-bottom: 6px !important;
+    gap: 5px !important;
+  }
+  .de-hero-title {
+    font-size: 18px !important;
+    line-height: 1.25 !important;
+    margin: 0 0 2px !important;
+  }
+  .de-hero-desc {
+    display: none !important;
+  }
+  .de-hero-tabs {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+    width: 100% !important;
+    padding: 5px !important;
+    box-sizing: border-box !important;
+  }
+  .de-hero-tabs > button {
+    padding: 8px 8px !important;
+    font-size: 11.5px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    gap: 5px !important;
+  }
+  .de-hero-tabs > button:last-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Side-by-side compact Wallet & Transaction History on Mobile */
+  .wallet-layout-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .wallet-balance-pane {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .credit-card-wallet {
+    padding: 10px 10px !important;
+    border-radius: 12px !important;
+    margin-bottom: 0 !important;
+  }
+  .credit-card-wallet .card-top-row {
+    margin-bottom: 4px !important;
+  }
+  .credit-card-wallet .vault-acc-id {
+    font-size: 8.5px !important;
+    letter-spacing: 0.4px !important;
+  }
+  .credit-card-wallet .cc-icon {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  .credit-card-wallet .cc-balance-lbl {
+    font-size: 9px !important;
+    margin-top: 0 !important;
+  }
+  .credit-card-wallet .cc-balance-val {
+    font-size: 18px !important;
+    line-height: 1.15 !important;
+    margin: 2px 0 !important;
+  }
+  .credit-card-wallet .card-bottom-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+    font-size: 8.5px !important;
+    gap: 2px !important;
+  }
+  .wallet-funding-actions {
+    padding: 10px !important;
+    border-radius: 12px !important;
+  }
+  .wallet-funding-actions h3 {
+    font-size: 11px !important;
+    margin: 0 0 6px !important;
+  }
+  .wallet-funding-actions .funding-inputs-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  .wallet-funding-actions .funding-input-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  .wallet-funding-actions .funding-input-group label {
+    font-size: 9px !important;
+    margin-bottom: 0 !important;
+  }
+  .wallet-funding-actions .funding-input-field-wrapper input {
+    padding: 7px 8px 7px 22px !important;
+    font-size: 11.5px !important;
+    border-radius: 8px !important;
+  }
+  .wallet-funding-actions .funding-input-field-wrapper .currency-symbol {
+    left: 8px !important;
+    font-size: 11.5px !important;
+  }
+  .wallet-funding-actions button {
+    margin-top: 2px !important;
+    padding: 8px 6px !important;
+    font-size: 10.5px !important;
+    border-radius: 8px !important;
+    white-space: nowrap !important;
+  }
+  .complete-vault-ledger {
+    min-width: 0 !important;
+    padding: 10px !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .complete-vault-ledger h3 {
+    font-size: 11.5px !important;
+    margin: 0 0 8px !important;
+  }
+  .full-ledger-scrollable {
+    max-height: 280px !important;
+    overflow-y: auto !important;
+    padding-right: 2px !important;
+  }
+  .ledger-card-item {
+    padding: 7px 6px !important;
+    gap: 5px !important;
+    border-radius: 8px !important;
+    margin-bottom: 5px !important;
+    align-items: center !important;
+  }
+  .ledger-item-left {
+    gap: 6px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .ledger-type-circle {
+    width: 22px !important;
+    height: 22px !important;
+    flex-shrink: 0 !important;
+  }
+  .ledger-type-circle svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+  .ledger-item-title {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 82px !important;
+  }
+  .ledger-item-date {
+    font-size: 7.5px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 82px !important;
+  }
+  .ledger-item-right {
+    flex-shrink: 0 !important;
+    text-align: right !important;
+  }
+  .ledger-item-amount {
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  .ledger-item-weight {
+    font-size: 8px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Compact Device Exchange Controls & Brand Strip on Mobile */
+  .de-root {
+    padding: 8px 0 24px !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  .de-controls-bar {
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  .de-condition-switcher {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    gap: 4px !important;
+    padding: 3px !important;
+  }
+  .de-condition-switcher > button {
+    padding: 7px 6px !important;
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 4px !important;
+  }
+  .de-condition-switcher > button svg {
+    width: 12px !important;
+    height: 12px !important;
+    flex-shrink: 0 !important;
+  }
+  .de-search-wrap {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .de-search-wrap input {
+    padding: 8px 12px 8px 36px !important;
+    font-size: 12.5px !important;
+    box-sizing: border-box !important;
+  }
+  .de-brand-section {
+    margin-bottom: 14px !important;
+  }
+  .de-brand-section > span {
+    font-size: 10.5px !important;
+    margin-bottom: 8px !important;
+  }
+  .de-brand-grid {
+    display: flex !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    padding-bottom: 4px !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .de-brand-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .de-brand-grid > div {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 7px 12px !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+  }
+  .de-brand-grid > div > div:first-child {
+    height: 18px !important;
+    font-size: 11px !important;
+  }
+  .de-brand-grid > div > div:first-child svg {
+    height: 16px !important;
+    width: auto !important;
+  }
+  .de-brand-grid > div > div:nth-child(2) {
+    margin-top: 0 !important;
+    font-size: 11.5px !important;
+  }
+  .de-brand-grid > div > div:nth-child(3) {
+    display: none !important;
   }
 }
 
@@ -5029,5 +5810,430 @@
   .admin-left-sidebar button {
     width: auto;
     white-space: nowrap;
+  }
+}
+
+/* Device Exchange Grid — 2 phones per row on mobile */
+.device-models-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 640px) {
+  /* Bulletproof full-width containment for Device Exchange on mobile */
+  .container {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    box-sizing: border-box !important;
+  }
+  .tab-pane-view,
+  .devices-view {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  .de-root {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    padding: 6px 0 24px !important;
+    box-sizing: border-box !important;
+  }
+  .de-hero-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    padding: 12px !important;
+    border-radius: 14px !important;
+    margin-bottom: 12px !important;
+  }
+  .de-hero-inner {
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 8px !important;
+  }
+  .de-hero-tabs {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    padding: 4px !important;
+    box-sizing: border-box !important;
+  }
+  .de-hero-tabs > button {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 8px 6px !important;
+    font-size: 11px !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .de-hero-tabs > button:last-child {
+    grid-column: 1 / -1 !important;
+  }
+  .de-controls-bar {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  .de-condition-switcher {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    gap: 4px !important;
+    padding: 3px !important;
+  }
+  .de-condition-switcher > button {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 7px 6px !important;
+    font-size: 10.5px !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  .de-search-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .de-search-wrap input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 9px 12px 9px 36px !important;
+    font-size: 12.5px !important;
+  }
+  /* Sleek native-app horizontal brand filter chips */
+  .de-brand-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    margin-bottom: 12px !important;
+  }
+  .de-brand-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 8px !important;
+    padding-bottom: 4px !important;
+    box-sizing: border-box !important;
+  }
+  .de-brand-grid > div {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 14px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  .de-brand-logo,
+  .de-brand-count {
+    display: none !important;
+  }
+  .de-brand-name {
+    height: auto !important;
+    margin-top: 0 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.1 !important;
+  }
+  .de-models-header {
+    margin-bottom: 10px !important;
+  }
+  .de-models-header-sub {
+    display: none !important;
+  }
+  .device-models-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .device-model-card {
+    border-radius: 12px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .device-model-thumb {
+    height: 122px !important;
+    padding: 8px !important;
+  }
+  .device-model-badge,
+  .device-model-badge-brand {
+    top: 6px !important;
+    font-size: 8.5px !important;
+    padding: 2px 5px !important;
+  }
+  .device-model-badge {
+    left: 6px !important;
+  }
+  .device-model-badge-brand {
+    right: 6px !important;
+  }
+  .device-model-body {
+    padding: 9px !important;
+  }
+  .device-model-title {
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+    margin-bottom: 5px !important;
+  }
+  .device-model-specs {
+    gap: 4px !important;
+    margin-bottom: 8px !important;
+  }
+  .device-model-specs span {
+    font-size: 9px !important;
+    padding: 2px 5px !important;
+  }
+  .device-model-pricebox {
+    padding: 8px !important;
+    margin-bottom: 8px !important;
+  }
+  .device-model-pricebox > div {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 1px !important;
+  }
+  .device-model-pricebox span {
+    font-size: 9.5px !important;
+  }
+  .device-model-price {
+    font-size: 14px !important;
+  }
+  .device-model-sellback {
+    font-size: 9px !important;
+    text-align: left !important;
+  }
+  .device-model-actions {
+    flex-direction: column !important;
+    gap: 5px !important;
+  }
+  .device-model-actions button {
+    width: 100% !important;
+    padding: 7px 6px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* Device Exchange Buy & Sell Modals — Compact on Mobile */
+@media (max-width: 640px) {
+  .device-action-overlay {
+    padding: 12px !important;
+    align-items: center !important;
+  }
+  .device-action-modal {
+    max-width: 94vw !important;
+    max-height: 78vh !important;
+    padding: 14px !important;
+    border-radius: 16px !important;
+    font-size: 12px !important;
+  }
+  .device-action-header {
+    margin-bottom: 10px !important;
+    padding-bottom: 8px !important;
+  }
+  .device-action-header h2,
+  .device-action-header h3 {
+    font-size: 16px !important;
+  }
+  .device-action-preview {
+    height: 98px !important;
+    margin-bottom: 10px !important;
+    padding: 6px !important;
+  }
+  .device-action-modal button {
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+    border-radius: 8px !important;
+  }
+  .device-action-modal label {
+    font-size: 11px !important;
+    margin-bottom: 4px !important;
+  }
+  .device-action-modal input,
+  .device-action-modal select {
+    padding: 7px 10px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+/* Global Mobile Viewport & Full-Width Header Lock */
+@media (max-width: 1024px) {
+  html,
+  body,
+  #root,
+  .app-container,
+  .dashboard-container,
+  .dashboard-view {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .header {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .header .nav-container,
+  .header .container.nav-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+  .dashboard-content,
+  .dashboard-content.container {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    padding: 10px 10px 36px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  .dashboard-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px 10px 32px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  .tab-pane-view,
+  .tab-pane-view > * {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Compact Mobile Hamburger Drawer — Show ALL Buttons Without Scrolling */
+  header .nav-menu.mobile-open,
+  header .nav-menu.dashboard-nav.mobile-open {
+    padding: 8px 10px 10px !important;
+    gap: 4px !important;
+    max-height: calc(100vh - 60px) !important;
+    overflow-y: auto !important;
+    border-radius: 0 0 14px 14px !important;
+  }
+  header .nav-menu.mobile-open .nav-item,
+  header .nav-menu.mobile-open .dash-nav-item,
+  header .nav-menu.dashboard-nav.mobile-open .dash-nav-item {
+    padding: 7px 12px !important;
+    min-height: 34px !important;
+    font-size: 12.5px !important;
+    gap: 9px !important;
+    border-radius: 8px !important;
+    line-height: 1.2 !important;
+  }
+  header .nav-menu.mobile-open .nav-item svg,
+  header .nav-menu.mobile-open .dash-nav-item svg,
+  header .nav-menu.dashboard-nav.mobile-open .dash-nav-item svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
+  }
+  header .nav-menu.mobile-open .mobile-user-badge,
+  header .nav-menu.dashboard-nav.mobile-open .mobile-user-badge {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    margin-top: 4px !important;
+    border-radius: 10px !important;
+  }
+  header .nav-menu.mobile-open .mobile-user-badge > div:first-child,
+  header .nav-menu.dashboard-nav.mobile-open .mobile-user-badge > div:first-child {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    text-align: left !important;
+  }
+  header .nav-menu.mobile-open .mobile-user-badge button,
+  header .nav-menu.dashboard-nav.mobile-open .mobile-user-badge button {
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+  }
+
+  /* Compact Vault Profile Security Card on Mobile */
+  .profile-dashboard-layout {
+    gap: 12px !important;
+  }
+  .profile-security-badge-card {
+    padding: 16px 14px !important;
+    border-radius: 14px !important;
+  }
+  .profile-security-badge-card .kyc-scanner-container,
+  .profile-security-badge-card .security-icon-shield {
+    width: 54px !important;
+    height: 54px !important;
+    margin: 0 auto 10px !important;
+  }
+  .profile-security-badge-card .kyc-scanner-container svg,
+  .profile-security-badge-card .security-icon-shield svg {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .profile-security-badge-card h3 {
+    font-size: 17px !important;
+    margin: 0 0 6px !important;
+  }
+  .profile-security-badge-card .profile-desc-p {
+    font-size: 11.5px !important;
+    line-height: 1.4 !important;
+    margin: 0 auto 12px !important;
+  }
+  .security-credentials-list {
+    margin-top: 8px !important;
+  }
+  .security-credentials-list .cred-row {
+    padding: 8px 0 !important;
+    font-size: 11.5px !important;
+  }
+  .security-credentials-list .cred-row span,
+  .security-credentials-list .cred-row strong {
+    font-size: 11.5px !important;
   }
 }
