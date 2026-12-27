@@ -301,14 +301,44 @@ if (typeof window !== 'undefined') {
 }
 
 const InvesthourLogoText = ({ customStyle, suffix }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', ...customStyle }}>
-    <span className="logo-text" style={{ letterSpacing: '1.2px', fontSize: '18px', fontWeight: '800' }}>
-      Investhour{suffix}
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', ...customStyle }}>
+    <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.05 }}>
+      <span style={{
+        fontSize: '9.5px',
+        fontWeight: '700',
+        letterSpacing: '1.1px',
+        color: '#d9af56',
+        WebkitTextFillColor: '#d9af56',
+        textTransform: 'uppercase',
+        marginBottom: '1px',
+        whiteSpace: 'nowrap'
+      }}>
+        Breath Fire&apos;s
+      </span>
+      <span className="logo-text" style={{ letterSpacing: '1.2px', fontSize: '18px', fontWeight: '800', lineHeight: 1 }}>
+        Investhour{suffix}
+      </span>
     </span>
     <span style={{ fontSize: '18px', display: 'inline-flex', gap: '2px', whiteSpace: 'nowrap', WebkitTextFillColor: 'initial', WebkitBackgroundClip: 'initial', background: 'none' }}>
       📈⌛
     </span>
   </span>
+);
+
+const BrandedFooter = ({ subtitle = 'Secure Vault Access' }) => (
+  <footer className="branded-footer">
+    <div className="branded-footer-inner" style={{ justifyContent: 'center', textAlign: 'center' }}>
+      <div className="branded-footer-brand" style={{ alignItems: 'center' }}>
+        <InvesthourLogoText />
+        <p className="branded-footer-tagline">
+          Digital Commodities, Device Exchange, Cereals &amp; Groceries Platform.
+        </p>
+      </div>
+    </div>
+    <div className="branded-footer-bottom">
+      © 2026 Breath Fire&apos;s Investhour Digital Commodities Exchange. {subtitle}.
+    </div>
+  </footer>
 );
 
 const IntervalDropdown = ({ value, onChange }) => {
@@ -722,6 +752,129 @@ function App() {
   const [hasPendingUnlockDeposit, setHasPendingUnlockDeposit] = useState(false);
   const [hasPendingDeposit, setHasPendingDeposit] = useState(false);
   const [hasPendingWithdrawal, setHasPendingWithdrawal] = useState(false);
+  const [cashfreeConfig, setCashfreeConfig] = useState({ configured: false, environment: 'SANDBOX' });
+  const [cashfreeLoading, setCashfreeLoading] = useState(false);
+
+  // Check Cashfree gateway config on mount
+  useEffect(() => {
+    fetch(`${VITE_BACKEND_URL}/api/cashfree/config`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          setCashfreeConfig({ configured: Boolean(data.configured), environment: data.environment || 'SANDBOX' });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Automatically verify Cashfree order on redirect return (?cf_order_id=...)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const cfOrderId = params.get('cf_order_id');
+    const token = localStorage.getItem('vb_jwt_token') || localStorage.getItem('token');
+    if (!cfOrderId || !token) return;
+
+    fetch(`${VITE_BACKEND_URL}/api/cashfree/verify-order`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ orderId: cfOrderId })
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          if (typeof data.newBalance === 'number') setWalletBalance(data.newBalance);
+          if (data.isUnlock) setIsUnlocked(true);
+          alert(data.message || 'Cashfree payment verified!');
+        } else {
+          alert(data.message || data.error || 'Cashfree payment is still pending.');
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        params.delete('cf_order_id');
+        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', nextUrl);
+      });
+  }, [user]);
+
+  const handleCashfreeDeposit = async () => {
+    const val = parseFloat(depositAmount);
+    if (!val || val < platformSettings.minDepositInr) {
+      alert(`Minimum deposit amount is ₹${platformSettings.minDepositInr}`);
+      return;
+    }
+    const token = localStorage.getItem('vb_jwt_token') || localStorage.getItem('token');
+    if (!token) {
+      alert('Please sign in first to add funds.');
+      return;
+    }
+    if (!cashfreeConfig.configured) {
+      alert('Cashfree API keys are not configured yet. Add CASHFREE_APP_ID and CASHFREE_SECRET_KEY in backend/.env.');
+      return;
+    }
+    setCashfreeLoading(true);
+    try {
+      const res = await fetch(`${VITE_BACKEND_URL}/api/cashfree/create-order`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ amount: val, type: 'deposit' })
+      });
+      const data = await res.json();
+      if (res.status === 401) {
+        alert(data.error || 'Your login session has expired. Please sign out and sign back in to use Cashfree.');
+        return;
+      }
+      if (!data.success || !data.paymentSessionId) {
+        alert(data.error || 'Failed to initiate Cashfree payment.');
+        return;
+      }
+      if (typeof window.Cashfree !== 'function') {
+        alert('Cashfree checkout SDK is still loading. Please try again in a second.');
+        return;
+      }
+      const cashfree = window.Cashfree({ mode: data.environment === 'production' ? 'production' : 'sandbox' });
+      const isHttps = window.location.protocol === 'https:';
+      const checkoutResult = await cashfree.checkout({
+        paymentSessionId: data.paymentSessionId,
+        redirectTarget: isHttps ? '_self' : '_modal'
+      });
+
+      if (checkoutResult?.error) {
+        alert(checkoutResult.error.message || 'Payment window closed or failed.');
+        return;
+      }
+
+      // For modal checkout on local http:// dev (or when paymentDetails returns immediately), verify order server-side
+      if (!isHttps || checkoutResult?.paymentDetails) {
+        const verifyRes = await fetch(`${VITE_BACKEND_URL}/api/cashfree/verify-order`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ orderId: data.orderId })
+        });
+        const verifyData = await verifyRes.json();
+        if (verifyData.success) {
+          if (typeof verifyData.newBalance === 'number') setWalletBalance(verifyData.newBalance);
+          if (verifyData.isUnlock) setIsUnlocked(true);
+          alert(verifyData.message || 'Cashfree payment verified!');
+        } else if (verifyData.orderStatus && verifyData.orderStatus !== 'ACTIVE') {
+          alert(verifyData.message || verifyData.error || 'Payment not completed.');
+        }
+      }
+    } catch (err) {
+      alert('Network error starting Cashfree checkout.');
+    } finally {
+      setCashfreeLoading(false);
+    }
+  };
   const [referralsList, setReferralsList] = useState([]);
   const [realtimeWinners, setRealtimeWinners] = useState([]);
 
@@ -1057,6 +1210,45 @@ function App() {
                   <span style={{ fontSize: '11px', color: '#9c93a8', fontWeight: 500, textAlign: 'center', maxWidth: '300px', lineHeight: '1.4' }}>
                     Scan QR code using PhonePe, Paytm, GooglePay or any UPI application.
                   </span>
+
+                  {/* Instant Cashfree Payment Gateway Option (keeps QR manual deposit intact) */}
+                  <div style={{ width: '100%', marginTop: '8px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '10px', color: '#a78bfa', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 700 }}>
+                      OR PAY INSTANTLY ONLINE
+                    </span>
+                    <button
+                      type="button"
+                      disabled={cashfreeLoading}
+                      onClick={() => {
+                        setShowManualDepositModal(false);
+                        handleCashfreeDeposit();
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '11px 14px',
+                        background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '10px',
+                        fontSize: '12.5px',
+                        fontWeight: 800,
+                        cursor: cashfreeLoading ? 'not-allowed' : 'pointer',
+                        boxShadow: '0 4px 16px rgba(99, 102, 241, 0.35)',
+                        opacity: cashfreeLoading ? 0.7 : 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      {cashfreeLoading
+                        ? 'Opening Cashfree...'
+                        : `Pay via Cashfree${cashfreeConfig.environment === 'SANDBOX' ? ' (Test)' : ''}`}
+                    </button>
+                    <span style={{ fontSize: '10px', color: '#8b8098', textAlign: 'center', lineHeight: 1.3 }}>
+                      UPI • Cards • Net Banking (Instant Credit)
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -7410,9 +7602,7 @@ function App() {
 
         </main>
 
-        <footer style={{ background: '#120524', borderTop: '1px solid rgba(255,255,255,0.05)', padding: '15px', textAlign: 'center', fontSize: '12px', color: '#9c93a8', marginTop: 'auto' }}>
-          © 2026 Investhour Digital Commodities Exchange. Secure Master Administrative Access Console.
-        </footer>
+        <BrandedFooter subtitle="Secure Master Administrative Access Console" />
       </div>
     );
   }
@@ -9051,6 +9241,13 @@ function App() {
                     </div>
 
                     {/* 3-Column Layout */}
+                                <div style={{ height: '6px', background: '#f3f4f6', borderRadius: '4px', overflow: 'hidden' }}>
+                                  <div style={{ width: `${walPct}%`, height: '100%', background: '#f59e0b', borderRadius: '4px' }}></div>
+                                </div>
+                              </div>
+                              <div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 600, color: '#4b5563', marginBottom: '6px' }}>
+                                  <span>Others</span><span>₹{methodSummary['Others'].toLocaleString('en-IN')} ({othPct}%)</span>
 ... [truncated for diff preview]
                     <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr 320px', gap: '20px', alignItems: 'start' }}>
                       {/* Column 1: Thread List */}
@@ -10029,9 +10226,7 @@ function App() {
           </div>
         </main>
 
-        <footer style={{ padding: '20px', textAlign: 'center', fontSize: '12px', color: '#6b7280', marginTop: 'auto' }}>
-          © 2026 Investhour. All rights reserved.
-        </footer>
+        <BrandedFooter subtitle="All rights reserved" />
       </div>
     );
   }
@@ -10875,6 +11070,26 @@ function App() {
                         >
                           {hasPendingDeposit ? 'Verifying...' : 'Proceed to Deposit'}
                         </button>
+                        {cashfreeConfig.configured && (
+                          <button
+                            type="button"
+                            disabled={cashfreeLoading}
+                            onClick={handleCashfreeDeposit}
+                            style={{
+                              marginTop: '8px', width: '100%', padding: '13px',
+                              background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                              color: '#fff', border: 'none', borderRadius: '12px',
+                              cursor: cashfreeLoading ? 'not-allowed' : 'pointer',
+                              fontWeight: 'bold', fontSize: '13.5px',
+                              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.32)',
+                              opacity: cashfreeLoading ? 0.7 : 1
+                            }}
+                          >
+                            {cashfreeLoading
+                              ? 'Opening Cashfree...'
+                              : `Pay Online (Cashfree${cashfreeConfig.environment === 'SANDBOX' ? ' Test' : ''})`}
+                          </button>
+                        )}
                       </div>
                       <div className="funding-input-group" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                         <button
@@ -11971,9 +12186,7 @@ function App() {
           )}
         </main>
 
-        <footer style={{ background: '#120524', borderTop: '1px solid rgba(255,255,255,0.05)', padding: '15px', textAlign: 'center', fontSize: '12px', color: '#9c93a8', marginTop: 'auto' }}>
-          {'\u00a9'} 2026 Investhour Digital Commodities Exchange. Secure Vault Access.
-        </footer>
+        <BrandedFooter subtitle="Secure Vault Access" />
 
         <button type="button" className="help-fab" onClick={() => setIsChatOpen(true)}><HelpCircle size={18} /><span>Help?</span></button>
 

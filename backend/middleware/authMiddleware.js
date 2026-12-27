@@ -21,6 +21,10 @@ const requireAuth = async (req, res, next) => {
       try {
         decoded = jwt.verify(token, process.env.JWT_SECRET || 'replace-with-your-secret');
       } catch (err) {
+        console.warn('[AUTH] JWT verify failed:', err.name, err.message);
+        if (err.name === 'TokenExpiredError') {
+          return res.status(401).json({ success: false, error: 'Your login session has expired. Please sign out and sign back in.' });
+        }
         return res.status(401).json({ success: false, error: 'Unauthorized: Invalid token format' });
       }
       email = decoded.email;

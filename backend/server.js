@@ -24,7 +24,12 @@ app.use((req, res, next) => {
   console.log(`[REQUEST] ${req.method} ${req.url}`);
   next();
 });
-app.use(express.json({ limit: '50mb' }));
+app.use(express.json({
+  limit: '50mb',
+  verify: (req, res, buf) => {
+    req.rawBody = buf.toString('utf8');
+  }
+}));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
@@ -61,6 +66,7 @@ app.use('/api', chartRoutes);
 app.use('/api', tradeRoutes);
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/payments', require('./routes/paymentRoutes'));
+app.use('/api/cashfree', require('./routes/cashfreeRoutes'));
 app.use('/api/contest', require('./routes/contestRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/deposits', require('./routes/depositRoutes'));
