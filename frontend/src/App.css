@@ -6281,90 +6281,122 @@
 
 /* Branded Footer with Breath Fire's Investhour Logo */
 .branded-footer {
-  background: linear-gradient(180deg, rgba(14, 7, 24, 0.96) 0%, #090411 100%);
-  border-top: 1px solid rgba(217, 175, 86, 0.18);
-  padding: 26px 20px 18px;
+  position: relative;
+  background:
+    radial-gradient(ellipse 65% 85% at 50% 0%, rgba(217, 175, 86, 0.11) 0%, transparent 72%),
+    linear-gradient(180deg, #10081c 0%, #07030c 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 34px 20px 20px;
   margin-top: auto;
   width: 100%;
   box-sizing: border-box;
+  overflow: hidden;
+}
+.branded-footer-topline {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 82%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(217, 175, 86, 0.72) 50%, transparent 100%);
 }
 .branded-footer-inner {
-  max-width: 1200px;
-  margin: 0 auto 16px;
+  max-width: 960px;
+  margin: 0 auto 22px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
+  justify-content: center;
+  text-align: center;
 }
 .branded-footer-brand {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
+}
+.branded-footer-logo-wrap {
+  transform: scale(1.12);
+  transform-origin: center;
+  padding: 4px 0;
 }
 .branded-footer-tagline {
   margin: 0;
-  font-size: 12px;
-  color: #9c93a8;
-  max-width: 340px;
-  line-height: 1.45;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: #b5adc2;
+  max-width: 520px;
+  line-height: 1.5;
 }
-.branded-footer-links {
+.branded-dot {
+  color: rgba(217, 175, 86, 0.75);
+  margin: 0 6px;
+}
+.branded-footer-trust {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  margin-top: 2px;
 }
-.branded-footer-links button {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #c8c0d4;
-  padding: 6px 13px;
+.branded-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  letter-spacing: 0.2px;
+  color: #d7cfe4;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(217, 175, 86, 0.18);
 }
-.branded-footer-links button:hover {
-  border-color: rgba(217, 175, 86, 0.45);
-  color: #f5d380;
-  background: rgba(217, 175, 86, 0.1);
+.branded-trust-pill svg {
+  color: #d9af56;
+  flex-shrink: 0;
 }
 .branded-footer-bottom {
-  max-width: 1200px;
+  max-width: 780px;
   margin: 0 auto;
-  padding-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   text-align: center;
   font-size: 11.5px;
+  letter-spacing: 0.2px;
   color: #8b8098;
+}
+.branded-footer-bottom strong {
+  color: #d9af56;
+  font-weight: 700;
 }
 
 @media (max-width: 640px) {
   .branded-footer {
-    padding: 18px 12px 14px;
+    padding: 24px 12px 16px;
   }
   .branded-footer-inner {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
-  .branded-footer-brand {
-    align-items: center;
+  .branded-footer-logo-wrap {
+    transform: scale(1.0);
   }
-  .branded-footer-links {
-    justify-content: center;
-    gap: 6px;
-  }
-  .branded-footer-links button {
-    padding: 5px 10px;
+  .branded-footer-tagline {
     font-size: 11px;
+    letter-spacing: 0.2px;
+  }
+  .branded-dot {
+    margin: 0 3px;
+  }
+  .branded-trust-pill {
+    padding: 4px 9px;
+    font-size: 10px;
   }
   .branded-footer-bottom {
     font-size: 10.5px;
+    padding-top: 10px;
   }
 }
