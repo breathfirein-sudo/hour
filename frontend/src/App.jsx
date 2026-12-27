@@ -9148,4 +9148,5235 @@ function App() {
                                   <span>Wallet</span><span>₹{methodSummary['Wallet'].toLocaleString('en-IN')} ({walPct}%)</span>
                                 </div>
                                 <div style={{ height: '6px', background: '#f3f4f6', borderRadius: '4px', overflow: 'hidden' }}>
-... [truncated for diff preview]
+                                </div>
+                                <div style={{ height: '6px', background: '#f3f4f6', borderRadius: '4px', overflow: 'hidden' }}>
+                                  <div style={{ width: `${othPct}%`, height: '100%', background: '#ef4444', borderRadius: '4px' }}></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Recent Activity */}
+                          <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                            <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#111827', margin: '0 0 16px 0' }}>Recent Activity</h3>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                              {depositMetrics.recentActivity && depositMetrics.recentActivity.length > 0 ? (
+                                depositMetrics.recentActivity.map((act, idx) => {
+                                  const actDate = new Date(act.time);
+                                  const actTimeStr = actDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                                  let actColor = '#7c3aed';
+                                  if (act.status === 'Approved') actColor = '#10b981';
+                                  else if (act.status === 'Rejected') actColor = '#ef4444';
+
+                                  return (
+                                    <div key={act.id || idx} style={{ display: 'flex', gap: '12px' }}>
+                                      <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: actColor, marginTop: '5px' }}></div>
+                                      <div style={{ flex: 1 }}>
+                                        <div style={{ fontSize: '12px', color: '#4b5563', lineHeight: 1.4 }}>
+                                          <span style={{ fontWeight: 600, color: '#111827' }}>{act.name}</span> deposit of <span style={{ fontWeight: 600, color: '#111827' }}>₹{act.amount.toLocaleString()}</span> is <span style={{ color: actColor, fontWeight: 600 }}>{act.status.toLowerCase()}</span>
+                                        </div>
+                                      </div>
+                                      <div style={{ fontSize: '11px', color: '#9ca3af', whiteSpace: 'nowrap' }}>{actTimeStr}</div>
+                                    </div>
+                                  );
+                                })
+                              ) : (
+                                <div style={{ fontSize: '12px', color: '#9ca3af', textAlign: 'center' }}>No recent activity.</div>
+                              )}
+                            </div>
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {execTab === 'chats' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                    {/* Header */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <div>
+                        <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#111827', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>Client Threads</h2>
+                        <p style={{ fontSize: '14px', color: '#6b7280', margin: 0, fontWeight: 500 }}>Manage and respond to client conversations</p>
+                      </div>
+                    </div>
+
+                    {/* Top KPI Cards */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
+                      {/* Total Threads */}
+                      <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                        <div style={{ width: '48px', height: '48px', background: '#f5f3ff', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7c3aed', flexShrink: 0 }}><MessageSquare size={22} /></div>
+                        <div>
+                          <div style={{ fontSize: '12px', fontWeight: 600, color: '#4b5563' }}>Total Threads</div>
+                          <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>{activeChats.length}</div>
+                          <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginTop: '2px' }}>Active conversations</div>
+                        </div>
+                      </div>
+                      {/* Open */}
+                      <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                        <div style={{ width: '48px', height: '48px', background: '#eff6ff', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3b82f6', flexShrink: 0 }}><MessageSquare size={22} /></div>
+                        <div>
+                          <div style={{ fontSize: '12px', fontWeight: 600, color: '#4b5563' }}>Open Threads</div>
+                          <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>{activeChats.length}</div>
+                          <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginTop: '2px' }}>Awaiting response</div>
+                        </div>
+                      </div>
+                      {/* Callbacks */}
+                      <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                        <div style={{ width: '48px', height: '48px', background: '#fffbeb', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f59e0b', flexShrink: 0 }}><Phone size={22} /></div>
+                        <div>
+                          <div style={{ fontSize: '12px', fontWeight: 600, color: '#4b5563' }}>Pending Calls</div>
+                          <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>{callRequests.filter(r => r.status === 'Pending').length}</div>
+                          <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginTop: '2px' }}>Call requests</div>
+                        </div>
+                      </div>
+                      {/* Completed */}
+                      <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                        <div style={{ width: '48px', height: '48px', background: '#ecfdf5', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981', flexShrink: 0 }}><CheckCircle2 size={22} /></div>
+                        <div>
+                          <div style={{ fontSize: '12px', fontWeight: 600, color: '#4b5563' }}>Closed Chats</div>
+                          <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>{resolvedChatsCount}</div>
+                          <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginTop: '2px' }}>Resolved chats</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3-Column Layout */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr 320px', gap: '20px', alignItems: 'start' }}>
+                      {/* Column 1: Thread List */}
+                      <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                        <div style={{ padding: '20px', borderBottom: '1px solid #f0f0f5' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                            <div style={{ fontSize: '14px', fontWeight: 800, color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              All Threads <span style={{ background: '#7c3aed', color: '#ffffff', padding: '2px 8px', borderRadius: '12px', fontSize: '11px' }}>{activeChats.length}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', overflowY: 'auto', maxHeight: '600px' }}>
+                          {activeChats.length > 0 ? (
+                            activeChats.map(chat => {
+                              const isSelected = selectedChatEmail === chat.userEmail;
+                              const initials = chat.userEmail.slice(0, 2).toUpperCase();
+                              return (
+                                <div
+                                  key={chat.userEmail}
+                                  onClick={() => setSelectedChatEmail(chat.userEmail)}
+                                  style={{
+                                    padding: '16px 20px',
+                                    borderLeft: `3px solid ${isSelected ? '#7c3aed' : 'transparent'}`,
+                                    background: isSelected ? '#f9fafb' : '#ffffff',
+                                    borderBottom: '1px solid #f0f0f5',
+                                    cursor: 'pointer'
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', gap: '12px' }}>
+                                    <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#f3e8ff', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', flexShrink: 0 }}>
+                                      {initials}
+                                    </div>
+                                    <div style={{ flex: 1 }}>
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '4px' }}>
+                                        <div style={{ fontSize: '12px', fontWeight: 800, color: '#111827', wordBreak: 'break-all', maxWidth: '140px' }}>{chat.userEmail}</div>
+                                        <span style={{ fontSize: '9px', color: '#9ca3af' }}>
+                                          {new Date(chat.lastTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        </span>
+                                      </div>
+                                      <div style={{ fontSize: '12px', fontWeight: 500, color: '#4b5563', marginBottom: '6px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '180px' }}>
+                                        {chat.lastText}
+                                      </div>
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <span style={{ fontSize: '9px', fontWeight: 700, color: chat.sessionStatus === 'Pending' ? '#d97706' : '#10b981', background: chat.sessionStatus === 'Pending' ? '#fef3c7' : '#ecfdf5', padding: '1px 6px', borderRadius: '10px' }}>{chat.sessionStatus}</span>
+                                        <span style={{ fontSize: '9px', color: '#9ca3af' }}>{chat.messageCount} msg</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <div style={{ padding: '30px 20px', textAlign: 'center', color: '#9ca3af', fontSize: '13px' }}>
+                              No active threads.
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Column 2: Chat Interface */}
+                      <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', height: '100%', minHeight: '600px' }}>
+                        {selectedChatEmail ? (
+                          <>
+                            {/* Chat Header */}
+                            <div style={{ padding: '20px', borderBottom: '1px solid #f0f0f5', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                                <div style={{ width: '42px', height: '42px', borderRadius: '50%', background: '#f3e8ff', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '16px' }}>
+                                  {selectedChatEmail.slice(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    {selectedChatEmail}
+                                    <span style={{ fontSize: '10px', fontWeight: 700, color: activeChats.find(c => c.userEmail === selectedChatEmail)?.sessionStatus === 'Pending' ? '#d97706' : '#10b981', background: activeChats.find(c => c.userEmail === selectedChatEmail)?.sessionStatus === 'Pending' ? '#fef3c7' : '#ecfdf5', padding: '2px 8px', borderRadius: '10px' }}>
+                                      {activeChats.find(c => c.userEmail === selectedChatEmail)?.sessionStatus || 'Active'}
+                                    </span>
+                                  </div>
+                                  <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: 500, marginTop: '2px' }}>Client Conversation</div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Chat History */}
+                            <div style={{ flex: 1, padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', background: '#ffffff', maxHeight: '420px' }}>
+                              {chatMessages.length > 0 ? (
+                                chatMessages.map((msg, idx) => {
+                                  const isAgent = msg.sender === 'executive';
+                                  return (
+                                    <div key={msg.id || idx} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', alignSelf: isAgent ? 'flex-end' : 'flex-start', flexDirection: isAgent ? 'row-reverse' : 'row' }}>
+                                      {!isAgent && (
+                                        <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af' }}><User size={14} /></div>
+                                      )}
+                                      <div style={{ background: isAgent ? '#f3e8ff' : '#f3f4f6', padding: '14px 16px', borderRadius: '12px', borderTopLeftRadius: isAgent ? '12px' : '2px', borderTopRightRadius: isAgent ? '2px' : '12px', maxWidth: '75%' }}>
+                                        {msg.text && <div style={{ fontSize: '13px', color: isAgent ? '#4c1d95' : '#1f2937', lineHeight: 1.5 }}>{msg.text}</div>}
+                                        {msg.mediaUrl && (() => {
+                                          const isImg = checkIsImage(msg.mediaUrl);
+                                          const fullUrl = getMediaUrl(msg.mediaUrl);
+                                          if (isImg) {
+                                            return (
+                                              <div style={{ marginTop: '8px' }}>
+                                                <img
+                                                  src={fullUrl}
+                                                  alt="Attachment"
+                                                  style={{ maxWidth: '100%', maxHeight: '220px', borderRadius: '8px', cursor: 'pointer', border: '1px solid rgba(0,0,0,0.08)', objectFit: 'cover' }}
+                                                  onClick={() => setPreviewImageUrl(fullUrl)}
+                                                  title="Click to zoom image"
+                                                />
+                                              </div>
+                                            );
+                                          } else {
+                                            return (
+                                              <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px', background: isAgent ? 'rgba(124, 58, 237, 0.08)' : 'rgba(0, 0, 0, 0.05)', padding: '8px 12px', borderRadius: '8px' }}>
+                                                <FileText size={16} color={isAgent ? '#7c3aed' : '#4b5563'} />
+                                                <a
+                                                  href={fullUrl}
+                                                  target="_blank"
+                                                  rel="noopener noreferrer"
+                                                  style={{ fontSize: '12px', color: isAgent ? '#7c3aed' : '#374151', textDecoration: 'underline', fontWeight: 600, wordBreak: 'break-all' }}
+                                                >
+                                                  {msg.mediaUrl.split('/').pop() || 'View Attachment'}
+                                                </a>
+                                              </div>
+                                            );
+                                          }
+                                        })()}
+                                        <div style={{ fontSize: '10px', color: isAgent ? '#7c3aed' : '#6b7280', marginTop: '8px', fontWeight: 600, textAlign: isAgent ? 'right' : 'left' }}>
+                                          {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                          {isAgent && <Check size={12} style={{ verticalAlign: 'middle', marginLeft: '4px' }} />}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })
+                              ) : (
+                                <div style={{ textAlign: 'center', color: '#9ca3af', fontSize: '13px', padding: '40px 0' }}>
+                                  No messages in this conversation.
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Input Area */}
+                            <div style={{ padding: '20px', borderTop: '1px solid #f0f0f5' }}>
+                              <form onSubmit={handleSendExecReply} style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', overflow: 'hidden' }}>
+                                <textarea
+                                  placeholder="Type your reply here..."
+                                  value={newMessageText}
+                                  onChange={(e) => setNewMessageText(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                      e.preventDefault();
+                                      handleSendExecReply(e);
+                                    }
+                                  }}
+                                  style={{ width: '100%', border: 'none', padding: '16px', fontSize: '13px', color: '#111827', outline: 'none', resize: 'none', minHeight: '80px', fontFamily: 'inherit', boxSizing: 'border-box' }}
+                                />
+                                <div style={{ padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #f9fafb' }}>
+                                  <div style={{ display: 'flex', gap: '16px', color: '#9ca3af', alignItems: 'center' }}>
+                                    <Smile size={18} style={{ cursor: 'pointer' }} />
+                                    <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} title="Upload media">
+                                      <Paperclip size={18} />
+                                      <input type="file" style={{ display: 'none' }} onChange={handleExecUpload} />
+                                    </label>
+                                  </div>
+                                  <button type="submit" style={{ background: '#7c3aed', border: 'none', color: '#ffffff', width: '36px', height: '36px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 2px 4px rgba(124, 58, 237, 0.2)' }}>
+                                    <Send size={16} />
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </>
+                        ) : (
+                          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6b7280', fontSize: '14px', flexDirection: 'column', gap: '12px' }}>
+                            <MessageSquare size={48} color="#9ca3af" />
+                            Select a chat thread to view conversation
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Column 3: Thread Details & Actions */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        {/* Thread Details */}
+                        <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', padding: '24px' }}>
+                          <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#111827', margin: '0 0 20px 0' }}>Thread Details</h3>
+                          {selectedChatEmail ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontSize: '12px' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <span style={{ color: '#6b7280', fontWeight: 500 }}>Customer Email</span>
+                                <span style={{ color: '#111827', fontWeight: 700, wordBreak: 'break-all', textAlign: 'right', maxWidth: '160px' }}>{selectedChatEmail}</span>
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <span style={{ color: '#6b7280', fontWeight: 500 }}>Status</span>
+                                <span style={{ color: activeChats.find(c => c.userEmail === selectedChatEmail)?.sessionStatus === 'Pending' ? '#d97706' : '#10b981', fontWeight: 700 }}>
+                                  {activeChats.find(c => c.userEmail === selectedChatEmail)?.sessionStatus || 'Active'}
+                                </span>
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <span style={{ color: '#6b7280', fontWeight: 500 }}>Messages</span>
+                                <span style={{ color: '#111827', fontWeight: 700 }}>{chatMessages.length}</span>
+                              </div>
+                            </div>
+                          ) : (
+                            <div style={{ fontSize: '12px', color: '#9ca3af', textAlign: 'center' }}>No thread selected.</div>
+                          )}
+                        </div>
+
+                        {/* Quick Actions */}
+                        <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', padding: '24px' }}>
+                          <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#111827', margin: '0 0 20px 0' }}>Quick Actions</h3>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+
+                            <button
+                              disabled={!selectedChatEmail}
+                              onClick={() => {
+                                if (window.confirm("Resolve and close this conversation thread?")) {
+                                  handleResolveThread(selectedChatEmail);
+                                }
+                              }}
+                              style={{ width: '100%', background: selectedChatEmail ? '#f0fdf4' : '#f9fafb', border: `1px solid ${selectedChatEmail ? '#bbf7d0' : '#e5e7eb'}`, color: selectedChatEmail ? '#16a34a' : '#9ca3af', padding: '10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', cursor: selectedChatEmail ? 'pointer' : 'not-allowed' }}
+                            >
+                              <CheckCircle2 size={14} /> Resolve Thread
+                            </button>
+                            <button
+                              style={{ width: '100%', background: '#ffffff', border: '1px solid #e5e7eb', color: '#4b5563', padding: '10px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', cursor: 'pointer' }}
+                              onClick={() => {
+                                const note = window.prompt("Enter internal note:");
+                                if (note) alert("Internal note saved successfully!");
+                              }}
+                            >
+                              Add Internal Note
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ================= REPORTS PAGE ================= */}
+            {execTab === 'reports' && (() => {
+              // Extract real-time performance values
+              const rep = performanceReport?.kpis ? performanceReport : {
+                kpis: { callsResponded: 0, chatsClosed: 0, depositsClosed: 0, attendedDays: 0, avgResponseTime: '00m 00s', avgRespSecs: 0 },
+                trend: Array.from({ length: 7 }, (_, i) => ({ date: '--', calls: 0, chats: 0, deposits: 0, attended: 0 })),
+                activityDistribution: { calls: 25, chats: 25, deposits: 25, attendance: 25 }
+              };
+
+              const totalActivities = rep.kpis.callsResponded + rep.kpis.chatsClosed + rep.kpis.depositsClosed + rep.kpis.attendedDays;
+
+              // Calculate Line Chart SVG parameters
+              const maxValue = Math.max(...rep.trend.map(t => Math.max(t.calls, t.chats, t.deposits, t.attended)), 5);
+              const getX = (idx) => idx * 100;
+              const getY = (val) => 180 - (val / maxValue) * 150;
+
+              const callsPath = rep.trend.map((t, idx) => `${idx === 0 ? 'M' : 'L'} ${getX(idx)} ${getY(t.calls)}`).join(' ');
+              const chatsPath = rep.trend.map((t, idx) => `${idx === 0 ? 'M' : 'L'} ${getX(idx)} ${getY(t.chats)}`).join(' ');
+              const depositsPath = rep.trend.map((t, idx) => `${idx === 0 ? 'M' : 'L'} ${getX(idx)} ${getY(t.deposits)}`).join(' ');
+              const attendedPath = rep.trend.map((t, idx) => `${idx === 0 ? 'M' : 'L'} ${getX(idx)} ${getY(t.attended)}`).join(' ');
+
+              // Calculate Gauge parameter
+              const circ = Math.PI * 80; // 251.3
+              const pctTime = Math.max(0, Math.min(100, ((rep.kpis.avgRespSecs || 60) / 300) * 100));
+              const offsetTime = circ * (1 - pctTime / 100);
+
+              // Donut chart stroke-dasharrays
+              const callsPct = rep.activityDistribution.calls;
+              const chatsPct = rep.activityDistribution.chats;
+              const depositsPct = rep.activityDistribution.deposits;
+              const attendancePct = rep.activityDistribution.attendance;
+
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                  {/* Header */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <div>
+                      <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#111827', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>Reports Overview</h2>
+                      <p style={{ fontSize: '14px', color: '#6b7280', margin: 0, fontWeight: 500 }}>Monitor your daily performance and activities</p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '12px' }}>
+                      <button style={{ background: '#ffffff', border: '1px solid #f0f0f5', borderRadius: '10px', padding: '10px 16px', fontSize: '13px', fontWeight: 600, color: '#4b5563', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+                        <Calendar size={15} /> {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </button>
+                      <button onClick={() => window.print()} style={{ background: '#ffffff', border: '1px solid #f0f0f5', borderRadius: '10px', padding: '10px 16px', fontSize: '13px', fontWeight: 600, color: '#4b5563', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+                        <Download size={15} /> Export Report
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* KPI Cards */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '16px' }}>
+                    {/* Calls Responded */}
+                    <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative', overflow: 'hidden' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <div style={{ width: '40px', height: '40px', background: '#f5f3ff', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7c3aed' }}><Phone size={18} /></div>
+                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#4b5563' }}>Calls Responded</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '28px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>{rep.kpis.callsResponded}</div>
+                        <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginTop: '4px' }}>
+                          <span style={{ color: '#7c3aed' }}>Connected / Closed</span> call requests
+                        </div>
+                      </div>
+                    </div>
+                    {/* Chats Closed */}
+                    <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative', overflow: 'hidden' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <div style={{ width: '40px', height: '40px', background: '#ecfdf5', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}><MessageSquare size={18} /></div>
+                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#4b5563' }}>Chats Handled</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '28px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>{rep.kpis.chatsClosed}</div>
+                        <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginTop: '4px' }}>
+                          <span style={{ color: '#10b981' }}>Executive replies</span> dispatched
+                        </div>
+                      </div>
+                    </div>
+                    {/* Deposits Closed */}
+                    <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative', overflow: 'hidden' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <div style={{ width: '40px', height: '40px', background: '#eff6ff', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3b82f6' }}><CreditCard size={18} /></div>
+                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#4b5563' }}>Deposits Closed</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '28px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>{rep.kpis.depositsClosed}</div>
+                        <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginTop: '4px' }}>
+                          <span style={{ color: '#3b82f6' }}>Manual deposits</span> reviewed
+                        </div>
+                      </div>
+                    </div>
+                    {/* Attended */}
+                    <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative', overflow: 'hidden' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <div style={{ width: '40px', height: '40px', background: '#fffbeb', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f59e0b' }}><User size={18} /></div>
+                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#4b5563' }}>Attended</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '28px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>{rep.kpis.attendedDays}</div>
+                        <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginTop: '4px' }}>
+                          <span style={{ color: '#f59e0b' }}>Total days</span> clocked in
+                        </div>
+                      </div>
+                    </div>
+                    {/* Avg. Response Time */}
+                    <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative', overflow: 'hidden' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <div style={{ width: '40px', height: '40px', background: '#fff1f2', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#e11d48' }}><Clock size={18} /></div>
+                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#4b5563' }}>Avg. Response Time</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827', lineHeight: 1.2, marginTop: '3px', marginBottom: '1px' }}>{rep.kpis.avgResponseTime}</div>
+                        <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginTop: '4px' }}>
+                          Rating weighted average
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Middle Row */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px' }}>
+                    {/* Line Chart */}
+                    <div style={{ background: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                        <div>
+                          <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#111827', margin: '0 0 12px 0' }}>Performance Trend (Last 7 Days)</h3>
+                          <div style={{ display: 'flex', gap: '16px', fontSize: '12px', fontWeight: 600, color: '#6b7280' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#7c3aed' }}></span> Calls Responded</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></span> Chats Handled</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3b82f6' }}></span> Deposits Closed</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b' }}></span> Attended</span>
+                          </div>
+                        </div>
+                      </div>
+                      {/* SVG Line Chart (Dynamic) */}
+                      <div style={{ position: 'relative', height: '220px', width: '100%', marginTop: '20px' }}>
+                        {/* Grid lines */}
+                        <div style={{ position: 'absolute', top: 0, left: '30px', right: 0, bottom: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderLeft: '1px solid #f3f4f6' }}>
+                          {[maxValue, Math.round(maxValue * 0.75), Math.round(maxValue * 0.5), Math.round(maxValue * 0.25), 0].map((val, i) => (
+                            <div key={i} style={{ position: 'relative', width: '100%', borderTop: '1px solid #f3f4f6' }}>
+                              <span style={{ position: 'absolute', left: '-25px', top: '-7px', fontSize: '10px', color: '#9ca3af', fontWeight: 600 }}>{val}</span>
+                            </div>
+                          ))}
+                        </div>
+                        {/* X Axis Labels */}
+                        <div style={{ position: 'absolute', bottom: '-5px', left: '30px', right: 0, display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#9ca3af', fontWeight: 600 }}>
+                          {rep.trend.map((t, idx) => (
+                            <span key={idx}>{t.date}</span>
+                          ))}
+                        </div>
+                        {/* SVG Paths */}
+                        <svg style={{ position: 'absolute', top: 0, left: '30px', right: 0, bottom: '20px', width: 'calc(100% - 30px)', height: '200px', overflow: 'visible' }} preserveAspectRatio="none" viewBox="0 0 600 200">
+                          {/* Attended (Orange) */}
+                          <path d={attendedPath} fill="none" stroke="#f59e0b" strokeWidth="2.5" />
+                          {rep.trend.map((t, idx) => <circle key={`att-${idx}`} cx={getX(idx)} cy={getY(t.attended)} r="4.5" fill="#f59e0b" stroke="#fff" strokeWidth="1.5" />)}
+
+                          {/* Calls (Purple) */}
+                          <path d={callsPath} fill="none" stroke="#7c3aed" strokeWidth="2.5" />
+                          {rep.trend.map((t, idx) => <circle key={`call-${idx}`} cx={getX(idx)} cy={getY(t.calls)} r="4.5" fill="#7c3aed" stroke="#fff" strokeWidth="1.5" />)}
+
+                          {/* Chats (Green) */}
+                          <path d={chatsPath} fill="none" stroke="#10b981" strokeWidth="2.5" />
+                          {rep.trend.map((t, idx) => <circle key={`chat-${idx}`} cx={getX(idx)} cy={getY(t.chats)} r="4.5" fill="#10b981" stroke="#fff" strokeWidth="1.5" />)}
+
+                          {/* Deposits (Blue) */}
+                          <path d={depositsPath} fill="none" stroke="#3b82f6" strokeWidth="2.5" />
+                          {rep.trend.map((t, idx) => <circle key={`dep-${idx}`} cx={getX(idx)} cy={getY(t.deposits)} r="4.5" fill="#3b82f6" stroke="#fff" strokeWidth="1.5" />)}
+                        </svg>
+                      </div>
+                    </div>
+
+                    {/* Gauge Chart */}
+                    <div style={{ background: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '16px', fontWeight: 800, color: '#111827', marginBottom: '24px' }}>
+                        <Activity size={18} color="#7c3aed" /> Response Time
+                      </div>
+
+                      {/* SVG Gauge */}
+                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+                        <div style={{ position: 'relative', width: '220px', height: '110px' }}>
+                          <svg viewBox="0 0 200 100" style={{ width: '100%', height: '100%' }}>
+                            <path d="M 20 90 A 80 80 0 0 1 180 90" fill="none" stroke="#f3f4f6" strokeWidth="16" strokeLinecap="round" />
+                            <path
+                              d="M 20 90 A 80 80 0 0 1 180 90"
+                              fill="none"
+                              stroke="#7c3aed"
+                              strokeWidth="16"
+                              strokeLinecap="round"
+                              strokeDasharray={circ}
+                              strokeDashoffset={offsetTime}
+                              style={{ transition: 'stroke-dashoffset 0.5s ease' }}
+                            />
+                          </svg>
+                          <div style={{ position: 'absolute', bottom: '0', left: '0', right: '0', textAlign: 'center' }}>
+                            <div style={{ fontSize: '28px', fontWeight: 800, color: '#111827', lineHeight: 1 }}>{rep.kpis.avgResponseTime}</div>
+                            <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: 600, marginTop: '4px' }}>Average Response Time</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Stats footer */}
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', background: '#f9fafb', borderRadius: '12px', padding: '16px', marginTop: '24px', textAlign: 'center' }}>
+                        <div>
+                          <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginBottom: '4px' }}>Best</div>
+                          <div style={{ fontSize: '16px', color: '#10b981', fontWeight: 800 }}>30s</div>
+                        </div>
+                        <div style={{ borderLeft: '1px solid #e5e7eb', borderRight: '1px solid #e5e7eb' }}>
+                          <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginBottom: '4px' }}>Average</div>
+                          <div style={{ fontSize: '16px', color: '#7c3aed', fontWeight: 800 }}>{rep.kpis.avgResponseTime}</div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600, marginBottom: '4px' }}>Worst</div>
+                          <div style={{ fontSize: '16px', color: '#e11d48', fontWeight: 800 }}>05m 00s</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bottom Row */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px' }}>
+                    {/* Daily Summary Table */}
+                    <div style={{ background: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '16px', fontWeight: 800, color: '#111827', marginBottom: '20px' }}>
+                        <List size={18} color="#7c3aed" /> Daily Summary
+                      </div>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center', fontSize: '13px' }}>
+                        <thead>
+                          <tr style={{ color: '#6b7280', borderBottom: '1px solid #f3f4f6' }}>
+                            <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'left' }}>Date</th>
+                            <th style={{ padding: '12px 8px', fontWeight: 600 }}>Calls Responded</th>
+                            <th style={{ padding: '12px 8px', fontWeight: 600 }}>Chats Handled</th>
+                            <th style={{ padding: '12px 8px', fontWeight: 600 }}>Deposits Closed</th>
+                            <th style={{ padding: '12px 8px', fontWeight: 600 }}>Attended</th>
+                          </tr>
+                        </thead>
+                        <tbody style={{ fontWeight: 700, color: '#111827' }}>
+                          {[...rep.trend].reverse().map((t, idx) => (
+                            <tr key={idx} style={{ borderBottom: '1px solid #f9fafb' }}>
+                              <td style={{ padding: '16px 8px', textAlign: 'left', fontWeight: 600, color: '#4b5563' }}>{t.date}</td>
+                              <td style={{ padding: '16px 8px' }}>{t.calls}</td>
+                              <td style={{ padding: '16px 8px' }}>{t.chats}</td>
+                              <td style={{ padding: '16px 8px' }}>{t.deposits}</td>
+                              <td style={{ padding: '16px 8px' }}>
+                                <span style={{ color: t.attended ? '#10b981' : '#6b7280' }}>
+                                  {t.attended ? '✅ Present' : '❌ Absent'}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Activity Donut */}
+                    <div style={{ background: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #f0f0f5', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column' }}>
+                      <div style={{ fontSize: '16px', fontWeight: 800, color: '#111827', marginBottom: '24px' }}>Activity Distribution</div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '30px', flex: 1 }}>
+                        {/* SVG Donut */}
+                        <div style={{ position: 'relative', width: '150px', height: '150px' }}>
+                          <svg viewBox="0 0 36 36" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
+                            <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#f3f4f6" strokeWidth="6" />
+                            {/* Attended (Orange) */}
+                            <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#f59e0b" strokeWidth="6" strokeDasharray={`${attendancePct} ${100 - attendancePct}`} strokeDashoffset="0"></circle>
+                            {/* Deposits Closed (Blue) */}
+                            <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#3b82f6" strokeWidth="6" strokeDasharray={`${depositsPct} ${100 - depositsPct}`} strokeDashoffset={-attendancePct}></circle>
+                            {/* Chats Handled (Green) */}
+                            <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#10b981" strokeWidth="6" strokeDasharray={`${chatsPct} ${100 - chatsPct}`} strokeDashoffset={-(attendancePct + depositsPct)}></circle>
+                            {/* Calls Responded (Purple) */}
+                            <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#7c3aed" strokeWidth="6" strokeDasharray={`${callsPct} ${100 - callsPct}`} strokeDashoffset={-(attendancePct + depositsPct + chatsPct)}></circle>
+                          </svg>
+                          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                            <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600 }}>Total</div>
+                            <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827' }}>{totalActivities}</div>
+                          </div>
+                        </div>
+
+                        {/* Legend */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700, color: '#4b5563' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#7c3aed' }}></span> Calls Responded</span>
+                            <span>{rep.kpis.callsResponded} <span style={{ color: '#9ca3af', fontWeight: 600 }}>({callsPct}%)</span></span>
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700, color: '#4b5563' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></span> Chats Handled</span>
+                            <span>{rep.kpis.chatsClosed} <span style={{ color: '#9ca3af', fontWeight: 600 }}>({chatsPct}%)</span></span>
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700, color: '#4b5563' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3b82f6' }}></span> Deposits Closed</span>
+                            <span>{rep.kpis.depositsClosed} <span style={{ color: '#9ca3af', fontWeight: 600 }}>({depositsPct}%)</span></span>
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700, color: '#4b5563' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b' }}></span> Attended</span>
+                            <span>{rep.kpis.attendedDays} <span style={{ color: '#9ca3af', fontWeight: 600 }}>({attendancePct}%)</span></span>
+                          </div>
+                          <div style={{ color: '#7c3aed' }}><TrendingUp size={16} /></div>
+                          <div><span style={{ fontWeight: 800, color: '#4f46e5' }}>Insight</span> <span style={{ color: '#6b7280', fontWeight: 600 }}>Real-time statistics synchronized successfully!</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Bottom Row: Stat Cards */}
+            {(execTab === 'dashboard') && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
+                <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #e5e7eb' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#4b5563', fontSize: '12px', fontWeight: 600, marginBottom: '12px' }}>
+                    <div style={{ background: '#f3e8ff', color: '#7c3aed', padding: '4px', borderRadius: '6px' }}><Phone size={14} /></div>
+                    Total Callbacks
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                    <div>
+                      <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827' }}>{callRequests.length}</div>
+                      <div style={{ fontSize: '11px', color: '#6b7280' }}>Today</div>
+                    </div>
+                    <svg width="60" height="25" viewBox="0 0 60 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M2 20C10 20 15 5 25 10C35 15 40 20 45 20C50 20 55 5 58 5" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #e5e7eb' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#4b5563', fontSize: '12px', fontWeight: 600, marginBottom: '12px' }}>
+                    <div style={{ background: '#e0f2fe', color: '#0ea5e9', padding: '4px', borderRadius: '6px' }}><CreditCard size={14} /></div>
+                    Manual Deposits
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                    <div>
+                      <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827' }}>{pendingDeposits.length}</div>
+                      <div style={{ fontSize: '11px', color: '#6b7280' }}>Pending</div>
+                    </div>
+                    <svg width="60" height="25" viewBox="0 0 60 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M2 18C10 18 15 22 25 22C35 22 40 10 45 10C50 10 55 5 58 5" stroke="#0ea5e9" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #e5e7eb' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#4b5563', fontSize: '12px', fontWeight: 600, marginBottom: '12px' }}>
+                    <div style={{ background: '#dcfce7', color: '#16a34a', padding: '4px', borderRadius: '6px' }}><MessageSquare size={14} /></div>
+                    Chats Handled
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                    <div>
+                      <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827' }}>{activeChats.length}</div>
+                      <div style={{ fontSize: '11px', color: '#6b7280' }}>Today</div>
+                    </div>
+                    <svg width="60" height="25" viewBox="0 0 60 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M2 22C10 22 15 15 25 20C35 25 40 10 45 10C50 10 55 5 58 5" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div style={{ background: '#ffffff', borderRadius: '16px', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #e5e7eb' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#4b5563', fontSize: '12px', fontWeight: 600, marginBottom: '12px' }}>
+                    <div style={{ background: '#ffedd5', color: '#ea580c', padding: '4px', borderRadius: '6px' }}><Calendar size={14} /></div>
+                    Attendance
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                    <div>
+                      <div style={{ fontSize: '24px', fontWeight: 800, color: '#111827' }}>100%</div>
+                      <div style={{ fontSize: '11px', color: '#6b7280' }}>This Month</div>
+                    </div>
+                    <svg width="60" height="25" viewBox="0 0 60 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M2 20C10 20 15 10 25 15C35 20 40 15 45 15C50 15 55 5 58 5" stroke="#ea580c" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* Settings Tab Content */}
+            {execTab === 'settings' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                {/* Header */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <h2 style={{ fontSize: '22px', fontWeight: 800, color: themeText, margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>Settings</h2>
+                    <p style={{ fontSize: '14px', color: themeSubText, margin: 0, fontWeight: 500 }}>Manage your account settings and preferences</p>
+                  </div>
+                  <button
+                    onClick={handleSaveSettings}
+                    style={{ background: '#7c3aed', color: '#ffffff', border: 'none', borderRadius: '10px', padding: '10px 20px', fontSize: '14px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', boxShadow: '0 4px 12px rgba(124, 58, 237, 0.2)' }}
+                  >
+                    <Save size={16} /> Save Changes
+                  </button>
+                </div>
+
+                {/* 2-Column Grid */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1fr', gap: '24px', alignItems: 'start' }}>
+
+                  {/* Left Column: Forms */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+
+                    {/* Profile Settings Card */}
+                    <div style={{ background: themeCardBg, borderRadius: '16px', padding: '24px', border: themeCardBorder, boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '6px' }}>
+                        <div style={{ background: '#f5f3ff', color: '#7c3aed', padding: '6px', borderRadius: '8px', display: 'flex' }}><User size={18} /></div>
+                        <h3 style={{ fontSize: '16px', fontWeight: 800, color: themeText, margin: 0 }}>Profile Settings</h3>
+                      </div>
+                      <p style={{ fontSize: '13px', color: themeSubText, margin: '0 0 24px 0', fontWeight: 500 }}>Update your personal information and profile details.</p>
+
+                      <div style={{ display: 'flex', gap: '30px' }}>
+                        {/* Form Inputs (Left) */}
+                        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <label style={{ fontSize: '12px', fontWeight: 600, color: themeSubText }}>Full Name</label>
+                            <input
+                              type="text"
+                              value={settingsName}
+                              onChange={(e) => setSettingsName(e.target.value)}
+                              onBlur={() => saveSettingItem({ name: settingsName })}
+                              style={{ padding: '10px 14px', borderRadius: '8px', border: themeInputBorder, background: themeInputBg, fontSize: '13px', color: themeInputColor, outline: 'none' }}
+                            />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <label style={{ fontSize: '12px', fontWeight: 600, color: themeSubText }}>Email Address</label>
+                            <input
+                              type="email"
+                              readOnly
+                              value={execProfile?.email || ''}
+                              style={{ padding: '10px 14px', borderRadius: '8px', border: themeInputBorder, background: themeInputReadOnlyBg, fontSize: '13px', color: themeSubText, cursor: 'not-allowed', outline: 'none' }}
+                            />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <label style={{ fontSize: '12px', fontWeight: 600, color: themeSubText }}>Phone Number</label>
+                            <input
+                              type="text"
+                              value={settingsPhone}
+                              onChange={(e) => setSettingsPhone(e.target.value)}
+                              onBlur={() => saveSettingItem({ phone: settingsPhone })}
+                              style={{ padding: '10px 14px', borderRadius: '8px', border: themeInputBorder, background: themeInputBg, fontSize: '13px', color: themeInputColor, outline: 'none' }}
+                            />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <label style={{ fontSize: '12px', fontWeight: 600, color: themeSubText }}>Preferred Language</label>
+                            <select
+                              value={settingsPrefLang}
+                              onChange={(e) => { const val = e.target.value; setSettingsPrefLang(val); saveSettingItem({ preferredLanguage: val }); }}
+                              style={{ padding: '10px 14px', borderRadius: '8px', border: themeInputBorder, background: themeInputBg, fontSize: '13px', color: themeInputColor, outline: 'none', cursor: 'pointer' }}
+                            >
+                              <option value="English">English</option>
+                              <option value="Spanish">Spanish</option>
+                              <option value="Hindi">Hindi</option>
+                              <option value="Telugu">Telugu</option>
+                            </select>
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', gridColumn: 'span 2' }}>
+                            <label style={{ fontSize: '12px', fontWeight: 600, color: themeSubText }}>Timezone</label>
+                            <select
+                              value={settingsTimezone}
+                              onChange={(e) => { const val = e.target.value; setSettingsTimezone(val); saveSettingItem({ timezone: val }); }}
+                              style={{ padding: '10px 14px', borderRadius: '8px', border: themeInputBorder, background: themeInputBg, fontSize: '13px', color: themeInputColor, outline: 'none', cursor: 'pointer' }}
+                            >
+                              <option value="(GMT+05:30) Asia/Kolkata">(GMT+05:30) Asia/Kolkata</option>
+                              <option value="(GMT+00:00) UTC">(GMT+00:00) UTC</option>
+                              <option value="(GMT-05:00) Eastern Time">(GMT-05:00) Eastern Time</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* Profile Photo Area (Right) */}
+                        <div style={{ width: '180px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderLeft: themeCardBorder, paddingLeft: '30px' }}>
+                          <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: isDarkTheme ? 'rgba(124, 58, 237, 0.15)' : '#f3e8ff', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', boxShadow: '0 4px 10px rgba(124, 58, 237, 0.1)', overflow: 'hidden' }}>
+                            {execProfile?.settings?.photoUrl ? (
+                              <img src={`${VITE_BACKEND_URL}${execProfile.settings.photoUrl}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            ) : (
+                              <User size={36} />
+                            )}
+                          </div>
+                          <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', padding: '14px', borderRadius: '10px', border: '1.5px dashed #7c3aed', background: isDarkTheme ? 'rgba(124, 58, 237, 0.05)' : '#fbfbfe', cursor: 'pointer', width: '100%', boxSizing: 'border-box' }} title="Upload profile photo">
+                            <Upload size={16} color="#7c3aed" />
+                            <span style={{ fontSize: '11px', fontWeight: 700, color: '#7c3aed' }}>Upload Photo</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              style={{ display: 'none' }}
+                              onChange={async (e) => {
+                                const file = e.target.files[0];
+                                if (!file) return;
+                                try {
+                                  const formData = new FormData();
+                                  formData.append('file', file);
+                                  const token = getExecToken();
+                                  const uploadRes = await fetch(`${VITE_BACKEND_URL}/api/support/upload`, {
+                                    method: 'POST',
+                                    headers: {
+                                      'Authorization': `Bearer ${token}`
+                                    },
+                                    body: formData
+                                  });
+                                  const uploadData = await uploadRes.json();
+                                  if (uploadData.success) {
+                                    await saveSettingItem({ photoUrl: uploadData.fileUrl });
+                                  } else {
+                                    alert(uploadData.error || "Failed to upload photo");
+                                  }
+                                } catch (err) {
+                                  alert("Error uploading photo: " + err.message);
+                                }
+                              }}
+                            />
+                          </label>
+                          <span style={{ fontSize: '9px', color: '#9ca3af', marginTop: '8px', fontWeight: 600 }}>JPG, PNG or GIF. Max 2MB</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Notification Preferences Card */}
+                    <div style={{ background: themeCardBg, borderRadius: '16px', padding: '24px', border: themeCardBorder, boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '6px' }}>
+                        <div style={{ background: isDarkTheme ? 'rgba(59, 130, 246, 0.15)' : '#eff6ff', color: '#3b82f6', padding: '6px', borderRadius: '8px', display: 'flex' }}><HelpCircle size={18} /></div>
+                        <h3 style={{ fontSize: '16px', fontWeight: 800, color: themeText, margin: 0 }}>Notification Preferences</h3>
+                      </div>
+                      <p style={{ fontSize: '13px', color: themeSubText, margin: '0 0 24px 0', fontWeight: 500 }}>Choose how you want to receive notifications.</p>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        {/* Email Notifications */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                            <div style={{ color: themeNavBtnColor }}><MessageSquare size={16} /></div>
+                            <div>
+                              <div style={{ fontSize: '13px', fontWeight: 700, color: themeText }}>Email Notifications</div>
+                              <div style={{ fontSize: '11px', color: themeSubText, fontWeight: 500, marginTop: '2px' }}>Receive important updates on your email</div>
+                            </div>
+                          </div>
+                          <div style={{ position: 'relative', width: '40px', height: '22px', backgroundColor: notifEmail ? '#7c3aed' : (isDarkTheme ? 'rgba(255,255,255,0.1)' : '#cbd5e1'), borderRadius: '11px', cursor: 'pointer', transition: 'background-color 0.2s' }} onClick={() => { const val = !notifEmail; setNotifEmail(val); saveSettingItem({ notifEmail: val }); }}>
+                            <div style={{ position: 'absolute', top: '2px', left: notifEmail ? '20px' : '2px', width: '18px', height: '18px', backgroundColor: '#fff', borderRadius: '50%', boxShadow: '0 1px 3px rgba(0,0,0,0.2)', transition: 'left 0.2s' }} />
+                          </div>
+                        </div>
+
+                        {/* Browser Notifications */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: themeCardBorder, paddingTop: '16px' }}>
+                          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                            <div style={{ color: themeNavBtnColor }}><HelpCircle size={16} /></div>
+                            <div>
+                              <div style={{ fontSize: '13px', fontWeight: 700, color: themeText }}>Browser Notifications</div>
+                              <div style={{ fontSize: '11px', color: themeSubText, fontWeight: 500, marginTop: '2px' }}>Receive real-time alerts in your browser</div>
+                            </div>
+                          </div>
+                          <div style={{ position: 'relative', width: '40px', height: '22px', backgroundColor: notifBrowser ? '#7c3aed' : (isDarkTheme ? 'rgba(255,255,255,0.1)' : '#cbd5e1'), borderRadius: '11px', cursor: 'pointer', transition: 'background-color 0.2s' }} onClick={() => { const val = !notifBrowser; setNotifBrowser(val); saveSettingItem({ notifBrowser: val }); }}>
+                            <div style={{ position: 'absolute', top: '2px', left: notifBrowser ? '20px' : '2px', width: '18px', height: '18px', backgroundColor: '#fff', borderRadius: '50%', boxShadow: '0 1px 3px rgba(0,0,0,0.2)', transition: 'left 0.2s' }} />
+                          </div>
+                        </div>
+
+                        {/* SMS Notifications */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: themeCardBorder, paddingTop: '16px' }}>
+                          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                            <div style={{ color: themeNavBtnColor }}><Smartphone size={16} /></div>
+                            <div>
+                              <div style={{ fontSize: '13px', fontWeight: 700, color: themeText }}>SMS Notifications</div>
+                              <div style={{ fontSize: '11px', color: themeSubText, fontWeight: 500, marginTop: '2px' }}>Receive important alerts via SMS</div>
+                            </div>
+                          </div>
+                          <div style={{ position: 'relative', width: '40px', height: '22px', backgroundColor: notifSMS ? '#7c3aed' : (isDarkTheme ? 'rgba(255,255,255,0.1)' : '#cbd5e1'), borderRadius: '11px', cursor: 'pointer', transition: 'background-color 0.2s' }} onClick={() => { const val = !notifSMS; setNotifSMS(val); saveSettingItem({ notifSMS: val }); }}>
+                            <div style={{ position: 'absolute', top: '2px', left: notifSMS ? '20px' : '2px', width: '18px', height: '18px', backgroundColor: '#fff', borderRadius: '50%', boxShadow: '0 1px 3px rgba(0,0,0,0.2)', transition: 'left 0.2s' }} />
+                          </div>
+                        </div>
+
+                        {/* Shift Reminders */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: themeCardBorder, paddingTop: '16px' }}>
+                          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                            <div style={{ color: themeNavBtnColor }}><Calendar size={16} /></div>
+                            <div>
+                              <div style={{ fontSize: '13px', fontWeight: 700, color: themeText }}>Shift Reminders</div>
+                              <div style={{ fontSize: '11px', color: themeSubText, fontWeight: 500, marginTop: '2px' }}>Get reminded before your shift starts</div>
+                            </div>
+                          </div>
+                          <div style={{ position: 'relative', width: '40px', height: '22px', backgroundColor: notifShiftReminders ? '#7c3aed' : (isDarkTheme ? 'rgba(255,255,255,0.1)' : '#cbd5e1'), borderRadius: '11px', cursor: 'pointer', transition: 'background-color 0.2s' }} onClick={() => { const val = !notifShiftReminders; setNotifShiftReminders(val); saveSettingItem({ notifShiftReminders: val }); }}>
+                            <div style={{ position: 'absolute', top: '2px', left: notifShiftReminders ? '20px' : '2px', width: '18px', height: '18px', backgroundColor: '#fff', borderRadius: '50%', boxShadow: '0 1px 3px rgba(0,0,0,0.2)', transition: 'left 0.2s' }} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Security Card */}
+                    <div style={{ background: themeCardBg, borderRadius: '16px', padding: '24px', border: themeCardBorder, boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '6px' }}>
+                        <div style={{ background: isDarkTheme ? 'rgba(225, 29, 72, 0.15)' : '#fecdd3', color: '#e11d48', padding: '6px', borderRadius: '8px', display: 'flex' }}><Shield size={18} /></div>
+                        <h3 style={{ fontSize: '16px', fontWeight: 800, color: themeText, margin: 0 }}>Security</h3>
+                      </div>
+                      <p style={{ fontSize: '13px', color: themeSubText, margin: '0 0 24px 0', fontWeight: 500 }}>Manage your password and security settings.</p>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: themeText }}>Change Password</div>
+                            <div style={{ fontSize: '11px', color: themeSubText, fontWeight: 500, marginTop: '2px' }}>Update your password regularly for better security</div>
+                          </div>
+                          <button
+                            onClick={handleChangePasswordClick}
+                            style={{ background: 'transparent', border: '1px solid #7c3aed', color: '#7c3aed', padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <Lock size={12} /> Change Password
+                          </button>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: themeCardBorder, paddingTop: '16px' }}>
+                          <div>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: themeText }}>Two-Factor Authentication</div>
+                            <div style={{ fontSize: '11px', color: themeSubText, fontWeight: 500, marginTop: '2px' }}>Add an extra layer of security to your account</div>
+                          </div>
+                          <button
+                            onClick={() => alert("2FA configuration is currently disabled.")}
+                            style={{ background: 'transparent', border: '1px solid #7c3aed', color: '#7c3aed', padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <Shield size={12} /> Enable 2FA
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Info & Details */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+
+                    {/* Quick Settings */}
+                    <div style={{ background: themeCardBg, borderRadius: '16px', padding: '24px', border: themeCardBorder, boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '6px' }}>
+                        <div style={{ background: isDarkTheme ? 'rgba(124, 58, 237, 0.15)' : '#f5f3ff', color: '#7c3aed', padding: '6px', borderRadius: '8px', display: 'flex' }}><Settings size={18} /></div>
+                        <h3 style={{ fontSize: '16px', fontWeight: 800, color: themeText, margin: 0 }}>Quick Settings</h3>
+                      </div>
+                      <p style={{ fontSize: '13px', color: themeSubText, margin: '0 0 20px 0', fontWeight: 500 }}>Quick access to important settings.</p>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                        {[
+                          { label: 'Change Password', action: handleChangePasswordClick, isRed: false },
+                          { label: 'Manage Sessions', action: () => alert("Session management coming soon!"), isRed: false },
+                          { label: 'Download My Data', action: () => alert("Data download package generated!"), isRed: false },
+                          { label: 'Account Activity', action: () => setExecTab('dashboard'), isRed: false },
+                          { label: 'Delete Account', action: () => { if (window.confirm("Are you sure you want to delete your executive account?")) alert("Contact administrator to delete account."); }, isRed: true }
+                        ].map((item, idx) => (
+                          <div
+                            key={idx}
+                            onClick={item.action}
+                            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: idx < 4 ? themeCardBorder : 'none', cursor: 'pointer' }}
+                          >
+                            <span style={{ fontSize: '13px', fontWeight: 600, color: item.isRed ? '#ef4444' : (isDarkTheme ? '#d1d5db' : '#4b5563') }}>{item.label}</span>
+                            <ChevronRight size={16} color={item.isRed ? '#ef4444' : '#9ca3af'} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Account Overview */}
+                    <div style={{ background: themeCardBg, borderRadius: '16px', padding: '24px', border: themeCardBorder, boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '6px' }}>
+                        <div style={{ background: isDarkTheme ? 'rgba(59, 130, 246, 0.15)' : '#eff6ff', color: '#3b82f6', padding: '6px', borderRadius: '8px', display: 'flex' }}><Activity size={18} /></div>
+                        <h3 style={{ fontSize: '16px', fontWeight: 800, color: themeText, margin: 0 }}>Account Overview</h3>
+                      </div>
+                      <p style={{ fontSize: '13px', color: themeSubText, margin: '0 0 20px 0', fontWeight: 500 }}>Overview of your account status and activity.</p>
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '12px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: themeCardBorder, paddingBottom: '8px' }}>
+                          <span style={{ color: themeSubText, fontWeight: 500 }}>Account Type</span>
+                          <span style={{ color: themeText, fontWeight: 700 }}>Support Executive</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: themeCardBorder, paddingBottom: '8px' }}>
+                          <span style={{ color: themeSubText, fontWeight: 500 }}>Department</span>
+                          <span style={{ color: themeText, fontWeight: 700 }}>{execProfile?.role} Support</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: themeCardBorder, paddingBottom: '8px' }}>
+                          <span style={{ color: themeSubText, fontWeight: 500 }}>Shift</span>
+                          <span style={{ color: themeText, fontWeight: 700 }}>{execProfile?.shift} Shift</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: themeCardBorder, paddingBottom: '8px' }}>
+                          <span style={{ color: themeSubText, fontWeight: 500 }}>Employee ID</span>
+                          <span style={{ color: themeText, fontWeight: 700 }}>SUP-EXE-{execProfile?.id || '1024'}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: themeCardBorder, paddingBottom: '8px' }}>
+                          <span style={{ color: themeSubText, fontWeight: 500 }}>Member Since</span>
+                          <span style={{ color: themeText, fontWeight: 700 }}>{execProfile?.createdAt ? new Date(execProfile.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '17 Jun 2026'}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: themeCardBorder, paddingBottom: '8px' }}>
+                          <span style={{ color: themeSubText, fontWeight: 500 }}>Last Login</span>
+                          <span style={{ color: themeText, fontWeight: 700 }}>{new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, 11:10 AM</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ color: themeSubText, fontWeight: 500 }}>Account Status</span>
+                          <span style={{ background: '#ecfdf5', color: '#10b981', fontWeight: 700, padding: '2px 8px', borderRadius: '10px', fontSize: '11px' }}>Active</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Theme Preference */}
+                    <div style={{ background: themeCardBg, borderRadius: '16px', padding: '24px', border: themeCardBorder, boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '6px' }}>
+                        <div style={{ background: isDarkTheme ? 'rgba(59, 130, 246, 0.15)' : '#eff6ff', color: '#3b82f6', padding: '6px', borderRadius: '8px', display: 'flex' }}><Moon size={18} /></div>
+                        <h3 style={{ fontSize: '16px', fontWeight: 800, color: themeText, margin: 0 }}>Theme Preference</h3>
+                      </div>
+                      <p style={{ fontSize: '13px', color: themeSubText, margin: '0 0 16px 0', fontWeight: 500 }}>Choose your preferred theme</p>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                        {[
+                          { key: 'light', label: 'Light', icon: <Sun size={16} /> },
+                          { key: 'dark', label: 'Dark', icon: <Moon size={16} /> },
+                          { key: 'system', label: 'System', icon: <Monitor size={16} /> }
+                        ].map(theme => {
+                          const isSelected = themePref === theme.key;
+                          return (
+                            <div
+                              key={theme.key}
+                              onClick={() => { setThemePref(theme.key); saveSettingItem({ themePref: theme.key }); }}
+                              style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                gap: '8px',
+                                padding: '14px 10px',
+                                borderRadius: '10px',
+                                border: `1.5px solid ${isSelected ? '#7c3aed' : (isDarkTheme ? 'rgba(255,255,255,0.1)' : '#e5e7eb')}`,
+                                background: isSelected ? (isDarkTheme ? 'rgba(124, 58, 237, 0.15)' : '#fbfbfe') : 'transparent',
+                                color: isSelected ? '#7c3aed' : themeSubText,
+                                cursor: 'pointer',
+                                transition: 'all 0.15s ease',
+                                fontWeight: 700,
+                                fontSize: '12px'
+                              }}
+                            >
+                              {theme.icon}
+                              <span>{theme.label}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </main>
+
+        <BrandedFooter subtitle="All rights reserved" />
+      </div>
+    );
+  }
+  if (view === 'dashboard') {
+    if (false && dashTab !== 'devices' && successfulReferralsCount < 1 && !isUnlocked) {
+      return (
+        <div id="root" className="dashboard-page-view admin-dashboard animate-fade-in" style={{ background: '#0e041b', color: '#ffffff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+          <header className="header" style={{ borderBottom: '1px solid rgba(217, 175, 86, 0.15)', background: '#120524' }}>
+            <div className="container nav-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 20px' }}>
+              <div className="logo-section" onClick={() => setView('about')} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                <InvesthourLogoText customStyle={{ fontSize: '20px', fontWeight: '800', color: '#ffffff', display: 'block' }} />
+              </div>
+              <button className="btn-sec-signout" onClick={handleSignOut} style={{ background: 'transparent', color: '#d9af56', border: '1px solid #d9af56', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }}>Sign Out</button>
+            </div>
+          </header>
+
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
+            <div style={{
+              background: 'linear-gradient(145deg, #120524 0%, #17092c 100%)',
+              border: '1px solid rgba(217, 175, 86, 0.25)',
+              padding: '40px',
+              borderRadius: '24px',
+              maxWidth: '850px',
+              width: '100%',
+              boxShadow: '0 25px 60px rgba(0,0,0,0.6)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center'
+            }}>
+              <div style={{ width: '64px', height: '64px', background: 'rgba(217, 175, 86, 0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px', color: '#d9af56' }}>
+                <Lock size={32} />
+              </div>
+              <h2 style={{ fontSize: '28px', fontWeight: '800', margin: '0 0 8px 0', letterSpacing: '0.5px' }}>Vault Locked</h2>
+              <p style={{ color: '#9c93a8', fontSize: '15px', lineHeight: '1.6', maxWidth: '600px', textAlign: 'center', marginBottom: '35px' }}>
+                Welcome to Investhour! To unlock your full dashboard, live trading floor, and physical vault access, please choose one of the options below.
+              </p>
+
+              {/* Two Column Layout */}
+              <div style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '24px',
+                width: '100%',
+                justifyContent: 'center'
+              }}>
+                {/* Option 1: Referral */}
+                <div style={{
+                  flex: '1 1 350px',
+                  minWidth: '280px',
+                  background: 'rgba(255, 255, 255, 0.02)',
+                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  borderRadius: '16px',
+                  padding: '28px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  boxShadow: '0 4px 20px rgba(0,0,0,0.2)'
+                }}>
+                  <div>
+                    <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase', color: '#d9af56', display: 'block', marginBottom: '8px' }}>Option A (Free)</span>
+                    <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff', margin: '0 0 12px 0' }}>Invite a Friend</h3>
+                    <p style={{ fontSize: '13px', color: '#9c93a8', lineHeight: '1.5', margin: '0 0 20px 0' }}>
+                      Share your unique referral link with a friend. Once they register their account, your vault will be unlocked instantly.
+                    </p>
+
+                    <div style={{ background: 'rgba(0,0,0,0.3)', padding: '15px', borderRadius: '10px', marginBottom: '20px', border: '1px dashed rgba(217, 175, 86, 0.2)' }}>
+                      <span style={{ display: 'block', fontSize: '10px', color: '#9c93a8', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '1px' }}>Your Referral Link</span>
+                      <input
+                        type="text"
+                        readOnly
+                        value={`${window.location.origin}?ref=IH-${user?.email?.split('@')[0].toUpperCase() || 'USER'}`}
+                        style={{ width: '100%', background: 'transparent', border: 'none', color: '#d9af56', fontSize: '12px', textAlign: 'center', outline: 'none', marginBottom: '10px', fontFamily: 'monospace' }}
+                      />
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(`${window.location.origin}?ref=IH-${user?.email?.split('@')[0].toUpperCase() || 'USER'}`);
+                          setCopiedReferralLink(true);
+                          setTimeout(() => setCopiedReferralLink(false), 2000);
+                        }}
+                        style={{ background: copiedReferralLink ? '#10b981' : '#d9af56', color: '#000', border: 'none', padding: '8px 16px', borderRadius: '6px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s', width: '100%' }}
+                      >
+                        {copiedReferralLink ? 'Copied!' : 'Copy Link'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', marginTop: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
+                      <span style={{ color: '#9c93a8' }}>Referrals Completed:</span>
+                      <strong style={{ color: '#f43f5e', fontSize: '15px' }}>{successfulReferralsCount} / 1</strong>
+                    </div>
+                    <button
+                      onClick={() => window.location.reload()}
+                      style={{ background: 'transparent', color: '#9c93a8', border: 'none', textDecoration: 'underline', fontSize: '11px', cursor: 'pointer' }}
+                    >
+                      I've referred someone, refresh status
+                    </button>
+                  </div>
+                </div>
+
+                {/* Option 2: Payment */}
+                <div style={{
+                  flex: '1 1 350px',
+                  minWidth: '280px',
+                  background: 'rgba(255, 255, 255, 0.03)',
+                  border: '1px solid rgba(217, 175, 86, 0.15)',
+                  borderRadius: '16px',
+                  padding: '28px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  boxShadow: '0 4px 25px rgba(217, 175, 86, 0.05)'
+                }}>
+                  <div>
+                    <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase', color: '#10b981', display: 'block', marginBottom: '8px' }}>Option B (Manual)</span>
+                    <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff', margin: '0 0 12px 0' }}>Manual Pay Unlock</h3>
+                    <p style={{ fontSize: '13px', color: '#9c93a8', lineHeight: '1.5', margin: '0 0 20px 0' }}>
+                      Unlock your vault immediately by paying a one-time setup and account opening fee of ₹10 via UPI/Bank Transfer.
+                    </p>
+
+                    <div style={{ background: 'rgba(16, 185, 129, 0.04)', padding: '20px 15px', borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.15)', textAlign: 'center', marginBottom: '20px' }}>
+                      <span style={{ display: 'block', fontSize: '10px', color: '#9c93a8', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '1px' }}>Account Opening Fee</span>
+                      <strong style={{ fontSize: '28px', color: '#10b981', display: 'block' }}>₹10</strong>
+                      <span style={{ fontSize: '10px', color: '#9c93a8', display: 'block', marginTop: '4px' }}>Manual UPI / Bank Transfer Verification</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <button
+                      type="button"
+                      disabled={hasPendingUnlockDeposit}
+                      onClick={() => {
+                        setDepositAmount('10');
+                        setShowManualDepositModal(true);
+                      }}
+                      style={{
+                        background: hasPendingUnlockDeposit ? 'linear-gradient(135deg, #4b5563 0%, #374151 100%)' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                        border: 'none',
+                        padding: '16px',
+                        width: '100%',
+                        borderRadius: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        fontWeight: 'bold',
+                        color: '#fff',
+                        cursor: hasPendingUnlockDeposit ? 'not-allowed' : 'pointer',
+                        boxShadow: hasPendingUnlockDeposit ? 'none' : '0 4px 14px rgba(16, 185, 129, 0.3)',
+                        transition: 'all 0.3s ease-in-out',
+                        opacity: hasPendingUnlockDeposit ? 0.7 : 1
+                      }}
+                    >
+                      {hasPendingUnlockDeposit ? (
+                        <>
+                          <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
+                          <span>Verifying...</span>
+                        </>
+                      ) : (
+                        'Pay ₹10 & Submit UTR'
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {renderManualDepositModal()}
+        </div>
+      );
+    }
+    let totalValuationOfMetals = 0;
+    let totalMetalCostBasis = 0;
+    let totalMetalPnlAmount = 0;
+    const metalValues = {};
+    metals.forEach((m) => {
+      const weight = holdings?.[m.assetId] || 0;
+      const price = rates[m.assetId]?.price || 0;
+      const value = weight * price;
+      metalValues[m.assetId] = value;
+      totalValuationOfMetals += value;
+
+      if (weight > 0) {
+        const pctChange = rates[m.assetId]?.pct || 0;
+        const assetTxs = (transactions || []).filter(
+          tx => (tx.type === 'buy' || tx.type === 'METAL_BUY') &&
+            tx.asset?.toLowerCase() === m.assetId.toLowerCase()
+        );
+        let cb = 0;
+        if (assetTxs.length > 0) {
+          const totalSpent = assetTxs.reduce((sum, tx) => sum + (Math.abs(tx.amount) || 0), 0);
+          const totalGrams = assetTxs.reduce((sum, tx) => sum + (tx.weight || 0), 0);
+          if (totalGrams > 0) {
+            cb = weight * (totalSpent / totalGrams);
+          }
+        }
+        if (cb <= 0 && price > 0) {
+          cb = weight * (price / (1 + (pctChange / 100)));
+        }
+        totalMetalCostBasis += cb;
+        totalMetalPnlAmount += (value - cb);
+      }
+    });
+
+    const totalMetalPnlPct = totalMetalCostBasis > 0 ? (totalMetalPnlAmount / totalMetalCostBasis) * 100 : 5.40;
+    const isTotalMetalProfit = totalMetalPnlAmount >= 0;
+
+    const goldVal = metalValues.gold || 0;
+    const silverVal = metalValues.silver || 0;
+    const totalValuation = totalValuationOfMetals + walletBalance;
+
+    const activeAllocations = [];
+    if (walletBalance > 0) {
+      activeAllocations.push({
+        id: 'cash',
+        name: 'Cash',
+        colorClass: 'cash',
+        value: walletBalance,
+        pct: totalValuation > 0 ? (walletBalance / totalValuation) * 100 : 0
+      });
+    }
+    metals.forEach((m) => {
+      const val = metalValues[m.assetId] || 0;
+      if (val > 0) {
+        activeAllocations.push({
+          id: m.assetId,
+          name: m.name,
+          colorClass: m.group,
+          value: val,
+          pct: totalValuation > 0 ? (val / totalValuation) * 100 : 0
+        });
+      }
+    });
+
+    return (
+      <div id="root" className="dashboard-page-view animate-fade-in">
+        {/* Dashboard Header */}
+        <header className="header">
+          <div className="container nav-container">
+            <div className="logo-section">
+              <InvesthourLogoText />
+            </div>
+
+            <button
+              type="button"
+              className="hamburger-btn"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Menu"
+            >
+              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+              {user && (
+                <>
+                  <button
+                    className={`dash-nav-item ${dashTab === 'wallet' ? 'active' : ''}`}
+                    onClick={() => { setDashTab('wallet'); setIsMobileMenuOpen(false); }}
+                  >
+                    <Wallet size={16} /> Wallet
+                  </button>
+                  <button
+                    className={`dash-nav-item ${dashTab === 'investment' ? 'active' : ''}`}
+                    onClick={() => { setDashTab('investment'); setIsMobileMenuOpen(false); }}
+                  >
+                    <TrendingUp size={16} /> Investment
+                  </button>
+                </>
+              )}
+              <button
+                className={`dash-nav-item ${dashTab === 'devices' ? 'active' : ''}`}
+                onClick={() => { setDashTab('devices'); setIsMobileMenuOpen(false); }}
+              >
+                <Smartphone size={16} /> Device Exchange
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+              >
+                <Gem size={16} /> Explore Cereals
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+              >
+                <ShoppingBasket size={16} /> Groceries
+              </button>
+              <button
+                className={`dash-nav-item ${dashTab === 'referral' ? 'active' : ''}`}
+                onClick={() => {
+                  if (user) {
+                    setDashTab('referral');
+                  } else {
+                    setView('referral-program');
+                  }
+                  setIsMobileMenuOpen(false);
+                }}
+              >
+                <Gift size={16} /> Referral Program
+              </button>
+              {!user && (
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+                >
+                  <Shield size={16} /> Support Login
+                </button>
+              )}
+              {user && (
+                <button
+                  className={`dash-nav-item ${dashTab === 'profile' ? 'active' : ''}`}
+                  onClick={() => { setDashTab('profile'); setIsMobileMenuOpen(false); }}
+                >
+                  <User size={16} /> Vault Profile
+                </button>
+              )}
+              {user ? (
+                <div className="mobile-user-badge">
+                  <div className="user-info-text">
+                    <span className="user-email-text">{user.email}</span>
+                    <span className="kyc-badge">{user.email === 'sandeepkumar.pikili@vrpigroup.co.in' ? 'ADMIN' : 'KYC SECURED'}</span>
+                  </div>
+                  <button type="button" className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                    <LogOut size={16} /> Sign Out
+                  </button>
+                </div>
+              ) : (
+                <div className="mobile-user-badge" style={{ padding: '12px 0' }}>
+                  <button
+                    type="button"
+                    className="btn-signin"
+                    style={{ width: '100%' }}
+                    onClick={() => { setView('auth'); setAuthRole('client'); setIsMobileMenuOpen(false); }}
+                  >
+                    Sign In / Sign Up
+                  </button>
+                </div>
+              )}
+            </nav>
+
+            {user ? (
+              <div className="dash-user-badge">
+                <div className="user-info-text">
+                  <span className="user-email-text">{user.email}</span>
+                  <span className="kyc-badge">{user.email === 'sandeepkumar.pikili@vrpigroup.co.in' ? 'ADMIN' : 'KYC SECURED'}</span>
+                </div>
+                <button className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                  <LogOut size={16} />
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn-signin" onClick={() => { setView('auth'); setAuthRole('client'); }}>
+                Sign In / Sign Up
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* Live Rates Ticker (Temporarily Hidden) */}
+        {false && (
+        <div className="ticker-bar">
+          <div className="ticker-track">
+            {Object.entries(rates).map(([key, data]) => {
+              const label = getAssetLabel(key);
+              const priceDecimals = data.price < 1 ? 4 : 2;
+              return (
+                <div className="ticker-item" key={`dash-t1-${key}`}>
+                  <span className="ticker-name">{label}</span>
+                  <span className="ticker-val">{'₹'}{data.price.toLocaleString('en-IN', { minimumFractionDigits: priceDecimals, maximumFractionDigits: priceDecimals })}/g</span>
+                  <span className={`ticker-change ${data.change >= 0 ? 'up' : 'down'}`}>
+                    {data.change >= 0 ? <ArrowUpRight size={14} strokeWidth={2.5} /> : <ArrowDownRight size={14} strokeWidth={2.5} />}
+                    {data.change >= 0 ? '+' : ''}{data.change.toFixed(2)} ({data.pct >= 0 ? '+' : ''}{data.pct.toFixed(2)}%)
+                  </span>
+                  <span className="ticker-separator">|</span>
+                </div>
+              );
+            })}
+            {/* Duplicate for scrolling */}
+            {Object.entries(rates).map(([key, data]) => {
+              const label = getAssetLabel(key);
+              const priceDecimals = data.price < 1 ? 4 : 2;
+              return (
+                <div className="ticker-item" key={`dash-t2-${key}`}>
+                  <span className="ticker-name">{label}</span>
+                  <span className="ticker-val">{'₹'}{data.price.toLocaleString('en-IN', { minimumFractionDigits: priceDecimals, maximumFractionDigits: priceDecimals })}/g</span>
+                  <span className={`ticker-change ${data.change >= 0 ? 'up' : 'down'}`}>
+                    {data.change >= 0 ? <ArrowUpRight size={14} strokeWidth={2.5} /> : <ArrowDownRight size={14} strokeWidth={2.5} />}
+                    {data.change >= 0 ? '+' : ''}{data.change.toFixed(2)} ({data.pct >= 0 ? '+' : ''}{data.pct.toFixed(2)}%)
+                  </span>
+                  <span className="ticker-separator">|</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        )}
+
+        {/* Dashboard Views Container */}
+        <main className="dashboard-content container">
+          {false && dashTab === 'portfolio' && (
+            <div className="tab-pane-view portfolio-view animate-fade-in">
+              <div className="portfolio-hero-grid">
+                {/* Total Value Card */}
+                <div className="portfolio-value-card">
+                  <div className="val-card-header">
+                    <span>TOTAL VAULT ASSETS VALUE</span>
+                    <span className="secured-badge"><Shield size={12} /> 100% physically backed</span>
+                  </div>
+                  <div className="total-valuation-display">
+                    ₹{totalValuation.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </div>
+                  <div className="valuation-trend-row">
+                    <span className={`trend-percentage ${isTotalMetalProfit ? 'positive' : 'negative'}`} style={{ color: isTotalMetalProfit ? '#10b981' : '#ef4444', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      {isTotalMetalProfit ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                      {isTotalMetalProfit ? '+' : ''}₹{Math.abs(totalMetalPnlAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({isTotalMetalProfit ? '+' : ''}{totalMetalPnlPct.toFixed(2)}%)
+                    </span>
+                    <span>Live Vault P&L</span>
+                  </div>
+                  <div className="cash-indicator" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '100%', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '14px', marginTop: '16px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                      <span style={{ fontSize: '11px', color: '#9c93a8', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        <Wallet size={13} style={{ color: '#10b981' }} /> Available Cash
+                      </span>
+                      <strong style={{ fontSize: '15px', color: '#ffffff', fontWeight: '700' }}>
+                        ₹{walletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </strong>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'flex-end', textAlign: 'right' }}>
+                      <span style={{ fontSize: '11px', color: '#9c93a8', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        <Coins size={13} style={{ color: '#d9af56' }} /> Metal Holdings
+                      </span>
+                      <strong style={{ fontSize: '15px', color: '#d9af56', fontWeight: '700' }}>
+                        ₹{totalValuationOfMetals.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Allocation Chart Card */}
+                <div className="portfolio-allocation-card">
+                  <h3>Asset Allocation</h3>
+                  <div className="allocation-details-row">
+                    <div className="alloc-bar-container">
+                      {activeAllocations.map(alloc => (
+                        alloc.value > 0 && (
+                          <div
+                            key={alloc.id}
+                            className={`alloc-segment ${alloc.colorClass}`}
+                            style={{ width: `${alloc.pct}%` }}
+                            title={alloc.name}
+                          ></div>
+                        )
+                      ))}
+                    </div>
+                    <div className="alloc-legend-grid">
+                      {activeAllocations.map(alloc => (
+                        alloc.value > 0 && (
+                          <div key={alloc.id} className="legend-item">
+                            <span className={`dot ${alloc.colorClass}`}></span>
+                            {alloc.name}: {alloc.pct.toFixed(1)}%
+                          </div>
+                        )
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Holdings Grid */}
+              <h3 className="section-title">Your Digital Meta Vaults</h3>
+              <div className="holdings-grid">
+                {metals.map((metal) => {
+                  const rawWeight = holdings?.[metal.assetId] || 0;
+                  const weight = rawWeight <= 0.00009 ? 0 : rawWeight;
+                  const value = metalValues?.[metal.assetId] || 0;
+                  const price = rates[metal.assetId]?.price || 0;
+                  const pctChange = rates[metal.assetId]?.pct || 0;
+
+                  // Calculate Live P&L Amount & Percentage
+                  const assetTxs = (transactions || []).filter(
+                    tx => (tx.type === 'buy' || tx.type === 'METAL_BUY') &&
+                      tx.asset?.toLowerCase() === metal.assetId.toLowerCase()
+                  );
+                  let costBasis = 0;
+                  if (assetTxs.length > 0) {
+                    const totalSpent = assetTxs.reduce((sum, tx) => sum + (Math.abs(tx.amount) || 0), 0);
+                    const totalGrams = assetTxs.reduce((sum, tx) => sum + (tx.weight || 0), 0);
+                    if (totalGrams > 0) {
+                      const avgPrice = totalSpent / totalGrams;
+                      costBasis = weight * avgPrice;
+                    }
+                  }
+
+                  // Fallback to live rate % change if no explicit buy transaction cost basis exists
+                  if (costBasis <= 0 && weight > 0 && price > 0) {
+                    const prevPrice = price / (1 + (pctChange / 100));
+                    costBasis = weight * prevPrice;
+                  }
+
+                  const pnlAmount = value - costBasis;
+                  const pnlPct = costBasis > 0 ? (pnlAmount / costBasis) * 100 : pctChange;
+                  const isProfit = pnlAmount >= 0;
+
+                  // Only show metals if the user owns a positive weight
+                  if (weight <= 0) return null;
+
+                  return (
+                    <div key={metal.assetId} className={`holding-card ${metal.group}`}>
+                      <div className="card-top">
+                        <h4>{metal.name} Vault</h4>
+                        <span className="symbol-label">{metal.symbol.toUpperCase()}</span>
+                      </div>
+                      <div className="holding-weight">
+                        {weight.toFixed(4)} <span className="grams-lbl">g</span>
+                      </div>
+                      <div className="holding-value" style={{ color: isProfit ? '#10b981' : '#ef4444', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>₹{value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span style={{ fontSize: '12px', fontWeight: '700' }} title={isProfit ? 'Value Increased (Profit)' : 'Value Dropped (Loss)'}>
+                          {isProfit ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                        </span>
+                      </div>
+                      <div className="holding-pnl-indicator" style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: '4px 0 10px 0' }}>
+                        <span style={{ fontSize: '11px', color: '#9c93a8', fontWeight: '600' }}>Live P&L:</span>
+                        <span
+                          style={{
+                            fontSize: '11.5px',
+                            fontWeight: '700',
+                            color: isProfit ? '#10b981' : '#ef4444',
+                            background: isProfit ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                            border: `1px solid ${isProfit ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)'}`,
+                            padding: '2px 8px',
+                            borderRadius: '6px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px'
+                          }}
+                        >
+                          {isProfit ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                          {isProfit ? '+' : ''}₹{Math.abs(pnlAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({isProfit ? '+' : ''}{pnlPct.toFixed(2)}%)
+                        </span>
+                      </div>
+                      <div className="holding-action-row">
+                        <span className="live-pricing-indicator">₹{price.toFixed(2)}/g</span>
+                        <button
+                          className="btn-card-action"
+                          onClick={() => {
+                            const currentWeight = holdings?.[metal.assetId] || 0;
+                            const currentPrice = rates[metal.assetId]?.price || 0;
+                            const subtotalVal = currentWeight * currentPrice;
+
+                            setActiveAsset(metal.assetId);
+                            setActiveAction('sell');
+                            setRupees(subtotalVal.toFixed(2));
+                            setGrams(currentWeight.toFixed(4));
+                            setModalType('sell');
+                            setModalData({
+                              asset: metal.assetId,
+                              action: 'sell',
+                              weight: currentWeight.toFixed(4),
+                              rate: currentPrice,
+                              subtotal: subtotalVal.toFixed(2),
+                              gst: '0.00',
+                              total: subtotalVal.toFixed(2)
+                            });
+                            setShowModal(true);
+                          }}
+                        >
+                          Trade
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+                {Object.values(holdings).every(w => (w || 0) <= 0.00009) && (
+                  <div style={{ gridColumn: 'span 4', textAlign: 'center', padding: '40px', color: '#9c93a8', background: 'rgba(255,255,255,0.01)', borderRadius: '16px', border: '1px dashed rgba(255,255,255,0.08)', width: '100%' }}>
+                    <p style={{ margin: 0, fontSize: '14px' }}>No strategic metal vaults unlocked yet. Go to the <strong>Explore Cereals</strong> tab to authorize your first purchase!</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="activity-ledger-section">
+                <div className="ledger-header">
+                  <h3>Recent Vault Activity</h3>
+                  <button type="button" className="btn-text-link" onClick={() => setDashTab('wallet')}>View All Ledger</button>
+                </div>
+                <div className="activity-ledger-table-container">
+                  <table className="ledger-table">
+                    <thead>
+                      <tr>
+                        <th>Transaction ID</th>
+                        <th>Type</th>
+                        <th>Asset Type</th>
+                        <th>Metal Weight</th>
+                        <th>Total Amount</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {transactions.slice(0, 3).map((tx) => (
+                        <tr key={tx.id}>
+                          <td className="tx-id-col">{tx.id}</td>
+                          <td>
+                            <span className={`tx-type-tag ${tx.type === 'refund' ? 'withdrawal' : tx.type}`}>
+                              {tx.type === 'deposit' || tx.type === 'refund' || tx.type === 'referral' ? (
+                                <ArrowDownLeft size={12} />
+                              ) : tx.type === 'sell' ? (
+                                <Plus size={12} />
+                              ) : (
+                                <Minus size={12} />
+                              )}
+                              {tx.type === 'refund' ? 'rejected' : tx.type}
+                            </span>
+                          </td>
+                          <td>{getAssetLabel(tx.asset)}</td>
+                          <td>{tx.weight > 0 ? `${tx.weight.toFixed(4)} g` : '-'}</td>
+                          <td className={`tx-amt-col ${tx.type}`}>
+                            {(tx.type === 'buy' || tx.type === 'withdrawal') ? '-' : '+'}{'\u20b9'}{tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </td>
+                          <td className="tx-date-col">{tx.date}</td>
+                          <td><span className="status-badge success">{tx.status}</span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {dashTab === 'investment' && (
+            <div className="tab-pane-view investment-view animate-fade-in">
+              <div className="investment-view-inner" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', maxWidth: '1200px', margin: '0 auto' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px', width: '100%' }}>
+                  <TrendingUp size={16} style={{ color: '#d9af56' }} />
+                  <h2 style={{ fontSize: '15px', fontWeight: 'bold', color: '#e2e8f0', margin: 0, letterSpacing: '0.5px' }}>Investment Opportunities</h2>
+                </div>
+
+                <p className="premium-animated-text investment-title-mobile" style={{ whiteSpace: 'normal', wordWrap: 'break-word', display: 'block', width: '100%', maxWidth: '100%', textAlign: 'center', marginBottom: '4px' }}>
+                  Build Your Business While Sleeping
+                </p>
+                <p className="invest-subtitle" style={{ color: '#8b8098', fontSize: '13px', textAlign: 'center', marginTop: '0', marginBottom: '12px', fontWeight: '500', maxWidth: '640px', lineHeight: '1.45' }}>
+                  Invest & earn 1% daily interest. Withdrawals are automatically processed to your wallet after the 7-day lock period.
+                </p>
+                <div className="invest-feature-pills" style={{ marginBottom: isBroker ? '12px' : '20px' }}>
+                  <span className="invest-feature-pill">⚡ Unlimited Investments</span>
+                  <span className="invest-feature-pill">📈 1% Daily Return</span>
+                  <span className="invest-feature-pill">🔒 7-Day Lock Auto-Withdrawal</span>
+                </div>
+
+                {isBroker && (
+                  <div className="broker-privilege-banner">
+                    <span className="broker-privilege-icon">👑</span>
+                    <span className="broker-privilege-text">
+                      <strong>Broker Partner Privilege:</strong> Earn <strong style={{ color: '#34d399' }}>{brokerCommissionRate || 7.5}% Guaranteed Profit Sharing</strong> strictly on all 7-day investment returns (not principal).
+                    </span>
+                  </div>
+                )}
+
+                <div className="investment-dashboard-bar" style={{ maxWidth: '100%', boxSizing: 'border-box' }}>
+                  {/* Column 1 */}
+                  <div className="dashboard-bar-section col-wallet">
+                    <div className="wallet-icon-box">
+                      <Wallet size={22} />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span className="dashboard-bar-label">Your Wallet Balance</span>
+                      <span className="dashboard-bar-value">₹{walletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="dashboard-bar-sublabel">Available Balance</span>
+                    </div>
+                  </div>
+
+                  {/* Column 2 */}
+                  <div className="dashboard-bar-section col-invest-action">
+                    <span className="dashboard-bar-label">Invest Amount</span>
+                    <div className="invest-input-row" style={{ width: '100%', boxSizing: 'border-box' }}>
+                      <input
+                        type="number"
+                        min="1"
+                        step="any"
+                        className="invest-input"
+                        placeholder="Enter amount (₹)"
+                        value={investInputValue}
+                        onChange={(e) => setInvestInputValue(e.target.value)}
+                      />
+                      <button className="btn-add-funds" onClick={handleInvestFromWallet} style={{ flexShrink: 0 }}>
+                        <Plus size={14} /> Invest
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Column 3 */}
+                  <div className="dashboard-bar-section col-invested">
+                    <span className="dashboard-bar-label">Total Invested</span>
+                    <span className="dashboard-bar-value">₹{totalInvestedAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span className="dashboard-bar-sublabel">Active Investments</span>
+                  </div>
+                </div>
+
+                <div className="investment-details-wrapper" style={{ marginTop: '20px', marginBottom: '40px', width: '100%', maxWidth: '1000px', margin: '20px auto 40px auto', boxSizing: 'border-box' }}>
+                  <div className="investment-details-header" style={{ padding: '16px 24px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px 12px 0 0', border: '1px solid rgba(255, 255, 255, 0.08)', borderBottom: 'none', boxSizing: 'border-box' }}>
+                    <span style={{ color: '#8b8098', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>Investment Details</span>
+                    <span className="live-earnings-text" style={{ color: '#8b8098', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', textAlign: 'right' }}>Live Earnings</span>
+                  </div>
+
+                  <div style={{ background: 'rgba(18, 12, 28, 0.7)', borderRadius: '0 0 12px 12px', border: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', flexDirection: 'column' }}>
+                    {investments.map((inv, index) => (
+                      <InvestmentRow
+                        key={inv.id}
+                        inv={inv}
+                        index={index}
+                        totalLength={investments.length}
+                        onWithdraw={handleWithdrawInvestment}
+                        isBroker={isBroker}
+                        brokerCommissionRate={brokerCommissionRate}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+
+          {false && dashTab === 'trade' && (
+            <div className="tab-pane-view trade-view animate-fade-in trade-view-layout">
+              {/* Disclaimer on the left side */}
+              <div className="trade-disclaimer-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <AlertCircle size={18} style={{ color: '#d9af56' }} />
+                  <h3 style={{ color: '#d9af56', fontSize: '14px', fontWeight: 'bold', margin: 0 }}>Disclaimer</h3>
+                </div>
+                <p style={{ lineHeight: '1.6', margin: 0, color: '#e5d3b3', fontSize: '12.5px' }}>
+                  Past performance in paper trading does not guarantee future results in real trading. Users are solely responsible for their investment and trading decisions. This platform does not provide financial, investment, or legal advice. This is completely based on your technical knowledge and only for practice session.
+                </p>
+                {!disclaimerAccepted ? (
+                  <button
+                    onClick={() => {
+                      setDisclaimerAccepted(true);
+                      localStorage.setItem('vb_disclaimer_accepted', 'true');
+                    }}
+                    style={{
+                      background: '#d9af56',
+                      color: '#120524',
+                      border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: '8px',
+                      fontWeight: 'bold',
+                      fontSize: '12.5px',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      marginTop: '5px'
+                    }}
+                    onMouseOver={(e) => e.currentTarget.style.filter = 'brightness(1.1)'}
+                    onMouseOut={(e) => e.currentTarget.style.filter = 'none'}
+                  >
+                    I Accept
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setDisclaimerAccepted(false);
+                      localStorage.removeItem('vb_disclaimer_accepted');
+                    }}
+                    style={{
+                      background: 'rgba(16, 185, 129, 0.1)',
+                      color: '#10b981',
+                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                      padding: '8px 16px',
+                      borderRadius: '8px',
+                      fontWeight: 'bold',
+                      fontSize: '12.5px',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      marginTop: '5px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      justifyContent: 'center',
+                      width: '100%'
+                    }}
+                    onMouseOver={(e) => e.currentTarget.style.filter = 'brightness(1.2)'}
+                    onMouseOut={(e) => e.currentTarget.style.filter = 'none'}
+                  >
+                    <CheckCircle2 size={14} /> Accepted
+                  </button>
+                )}
+              </div>
+              <div className="trade-chart-container">
+                <LiveChartWidget
+                  user={user}
+                  withdrawableBalance={withdrawableBalance}
+                  walletBalance={walletBalance}
+                  setWalletBalance={setWalletBalance}
+                />
+              </div>
+            </div>
+          )}
+
+          {dashTab === 'wallet' && (
+            <div className="tab-pane-view wallet-view animate-fade-in">
+              <div className="grid-2col wallet-layout-grid">
+                <div className="wallet-balance-pane">
+                  <div className="credit-card-wallet">
+                    <div className="card-top-row">
+                      <span className="vault-acc-id">Investhour SECURE WALLET</span>
+                      <CreditCard size={20} className="cc-icon" />
+                    </div>
+                    <div className="cc-balance-lbl">Total Wallet Balance</div>
+                    <div className="cc-balance-val">{'₹'}{walletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                    <div className="card-bottom-row" style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                      <span>Withdrawable: ₹{withdrawableBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span>STATUS: SECURED</span>
+                    </div>
+                  </div>
+                  <div className="wallet-funding-actions">
+                    <h3>Deposit & Withdraw Funds</h3>
+                    <div className="funding-inputs-row">
+                      <div className="funding-input-group">
+                        <label>Deposit Amount (INR)</label>
+                        <div className="funding-input-field-wrapper">
+                          <span className="currency-symbol">{'\u20b9'}</span>
+                          <input type="number" placeholder={`Enter amount (min ${platformSettings.minDepositInr})`} value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} />
+                        </div>
+                        <button
+                          type="button"
+                          disabled={hasPendingDeposit}
+                          onClick={() => {
+                            const val = parseFloat(depositAmount);
+                            if (!val || val < platformSettings.minDepositInr) {
+                              alert(`Minimum deposit amount is ₹${platformSettings.minDepositInr}`);
+                              return;
+                            }
+                            setShowManualDepositModal(true);
+                          }}
+                          style={{
+                            marginTop: '15px', width: '100%', padding: '16px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', color: '#fff', border: 'none', borderRadius: '12px', cursor: hasPendingDeposit ? 'not-allowed' : 'pointer', fontWeight: 'bold', transition: 'all 0.3s',
+                            boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
+                            opacity: hasPendingDeposit ? 0.7 : 1
+                          }}
+                        >
+                          {hasPendingDeposit ? 'Verifying...' : 'Proceed to Deposit'}
+                        </button>
+                        {cashfreeConfig.configured && (
+                          <button
+                            type="button"
+                            disabled={cashfreeLoading}
+                            onClick={handleCashfreeDeposit}
+                            style={{
+                              marginTop: '8px', width: '100%', padding: '13px',
+                              background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                              color: '#fff', border: 'none', borderRadius: '12px',
+                              cursor: cashfreeLoading ? 'not-allowed' : 'pointer',
+                              fontWeight: 'bold', fontSize: '13.5px',
+                              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.32)',
+                              opacity: cashfreeLoading ? 0.7 : 1
+                            }}
+                          >
+                            {cashfreeLoading
+                              ? 'Opening Cashfree...'
+                              : `Pay Online (Cashfree${cashfreeConfig.environment === 'SANDBOX' ? ' Test' : ''})`}
+                          </button>
+                        )}
+                      </div>
+                      <div className="funding-input-group" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                        <button
+                          type="button"
+                          className="btn-modal-confirm"
+                          disabled={hasPendingWithdrawal}
+                          style={{ marginTop: 'auto', background: 'linear-gradient(135deg, #1f1f2e 0%, #0f0f1a 100%)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '16px', borderRadius: '12px', cursor: hasPendingWithdrawal ? 'not-allowed' : 'pointer', fontWeight: 'bold', opacity: hasPendingWithdrawal ? 0.7 : 1 }}
+                          onClick={() => setShowWithdrawModal(true)}
+                        >
+                          {hasPendingWithdrawal ? 'Verifying...' : 'Withdraw Funds'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="complete-vault-ledger">
+                  <h3>Full Transaction History</h3>
+                  <div className="full-ledger-scrollable">
+                    {transactions.filter(tx => ['deposit', 'withdrawal', 'refund', 'buy', 'sell', 'referral'].includes(tx.type)).map((tx) => (
+                      <React.Fragment key={tx.id}>
+                        <div className="ledger-card-item">
+                          <div className="ledger-item-left">
+                            <div className={`ledger-type-circle ${tx.type === 'refund' ? 'withdrawal' : tx.type}`}>
+                              {tx.type === 'deposit' || tx.type === 'refund' || tx.type === 'referral' ? (
+                                <ArrowDownLeft size={16} />
+                              ) : tx.type === 'withdrawal' ? (
+                                <ArrowUpRight size={16} />
+                              ) : tx.type === 'buy' ? (
+                                <Minus size={16} />
+                              ) : (
+                                <Plus size={16} />
+                              )}
+                            </div>
+                            <div>
+                              <div className="ledger-item-title">
+                                {tx.type === 'deposit' ? 'Added Funds' : tx.type === 'refund' ? 'Rejected' : tx.type === 'withdrawal' ? 'Withdrew Cash' : tx.type === 'buy' ? `Purchased ${getAssetLabel(tx.asset)}` : tx.type === 'referral' ? 'Referral Reward' : `Sold ${getAssetLabel(tx.asset)}`}
+                              </div>
+                              <div className="ledger-item-date">{tx.date} {'\u2022'} ID: {tx.id}</div>
+                            </div>
+                          </div>
+                          <div className="ledger-item-right">
+                            <div className={`ledger-item-amount ${tx.type === 'refund' ? 'withdrawal' : tx.type}`}>{tx.type === 'buy' || tx.type === 'withdrawal' ? '-' : '+'}{'\u20b9'}{tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+                            {tx.weight > 0 && <div className="ledger-item-weight">{tx.weight.toFixed(4)} g</div>}
+                          </div>
+                        </div>
+                        {tx.details && (
+                          <div style={{ padding: '0 16px 12px 52px', fontSize: '12px', color: '#9ca3af', marginTop: '-8px' }}>
+                            <span style={{ fontWeight: 600 }}>Info:</span> {tx.details}
+                          </div>
+                        )}
+                      </React.Fragment>
+                    ))}
+                    {transactions.filter(tx => ['deposit', 'withdrawal', 'refund', 'buy', 'sell', 'referral'].includes(tx.type)).length === 0 && (
+                      <div style={{ textAlign: 'center', padding: '30px 0', color: 'rgba(255,255,255,0.3)', fontSize: '13px' }}>No transactions yet.</div>
+                    )}
+                  </div>
+                </div>
+
+
+              </div>
+            </div>
+          )}
+
+          {false && dashTab === 'contest' && (
+            <div className="tab-pane-view contest-view animate-fade-in">
+              <ContestAwards
+                user={user}
+                rates={rates}
+                walletBalance={walletBalance}
+                onTradeRedirect={() => setDashTab('trade')}
+              />
+            </div>
+          )}
+
+          {dashTab === 'profile' && (() => {
+            const cRecord = clients.find(c => c.email.toLowerCase() === user.email.toLowerCase()) || {
+              id: `CUST-${user.id || '8888'}`,
+              kycStatus: 'Pending'
+            };
+            const currentKycStatus = cRecord.kycStatus || 'Pending';
+            const isUserBroker = Boolean(isBroker || brokerStatus === 'Approved') && brokerStatus !== 'Cancelled' && brokerStatus !== 'Rejected';
+            const rawCustId = cRecord.id || `CUST-${user.id || '8888'}`;
+            const cleanBaseId = rawCustId.replace(/^CUST-B-/, 'CUST-');
+            const displayCustomerId = isUserBroker
+              ? cleanBaseId.replace(/^CUST-/, 'CUST-B-')
+              : cleanBaseId;
+
+            return (
+              <div className="tab-pane-view profile-view animate-fade-in">
+                <div className="profile-dashboard-layout">
+                  {/* Left Column: Shield/Badge/Status Card & Broker Live Earnings Hub */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    {currentKycStatus === 'Verified' ? (
+                      <div className="profile-security-badge-card">
+                        <div className="security-icon-shield"><Shield size={42} className="shield-glow" /></div>
+                        <h3>Verified Vault Account</h3>
+                        <p className="profile-desc-p">Your digital assets are 100% physically stored in hyper-secure vaults and backed by a 1-to-1 ratio.</p>
+                        <div className="security-credentials-list">
+                          <div className="cred-row"><span>Vault Identifier</span><strong style={{ color: isUserBroker ? '#f7df94' : '#ffffff' }}>{displayCustomerId}</strong></div>
+                          <div className="cred-row"><span>KYC Verification Status</span><strong className="positive-text"><Check size={12} /> SECURED & VERIFIED</strong></div>
+                          <div className="cred-row"><span>Security Standard</span><strong>Mandatory OTP Login Enabled</strong></div>
+                          <div className="cred-row"><span>Physical Vault Storage</span><strong>Brink&apos;s & Sequel London</strong></div>
+                        </div>
+                      </div>
+                    ) : currentKycStatus === 'Submitted' ? (
+                      <div className="profile-security-badge-card">
+                        <div className="kyc-scanner-container">
+                          <div className="kyc-scanner-line"></div>
+                          <Shield size={42} style={{ color: '#f59e0b', filter: 'drop-shadow(0 0 8px rgba(245, 158, 11, 0.4))' }} />
+                        </div>
+                        <h3>Verification In Progress</h3>
+                        <p className="profile-desc-p">Our compliance team is verifying your details. This process typically takes between 2 to 4 hours.</p>
+                        <div className="security-credentials-list">
+                          <div className="cred-row"><span>Vault Identifier</span><strong style={{ color: isUserBroker ? '#f7df94' : '#ffffff' }}>{displayCustomerId}</strong></div>
+                          <div className="cred-row"><span>KYC Verification Status</span><strong style={{ color: '#f59e0b', display: 'flex', alignItems: 'center', gap: '4px' }}><RefreshCw size={12} className="animate-spin" /> UNDER REVIEW</strong></div>
+                          <div className="cred-row"><span>Uploaded Document</span><strong>{cRecord.kycDocument?.type || 'ID Card'}</strong></div>
+                          <div className="cred-row"><span>Physical Vault Storage</span><strong>Brink&apos;s & Sequel London</strong></div>
+                        </div>
+                      </div>
+                    ) : currentKycStatus === 'Rejected' ? (
+                      <div className="profile-security-badge-card">
+                        <div className="security-icon-shield" style={{ backgroundColor: 'rgba(239, 68, 68, 0.08)', borderColor: 'rgba(239, 68, 68, 0.2)' }}>
+                          <AlertTriangle size={42} style={{ color: '#ef4444', filter: 'drop-shadow(0 0 8px rgba(239, 68, 68, 0.4))' }} />
+                        </div>
+                        <h3 style={{ color: '#ef4444' }}>Verification Failed</h3>
+                        <p className="profile-desc-p">We were unable to verify your identity documents. Please review the reason below and submit again.</p>
+
+                        <div className="kyc-rejection-reason">
+                          <strong>Rejection Reason:</strong>
+                          <p style={{ margin: '4px 0 0 0', color: 'rgba(255, 255, 255, 0.8)' }}>
+                            {cRecord.kycRejectionReason || 'Uploaded document details could not be verified. Please ensure the image is clear and not cropped.'}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="btn-kyc-submit"
+                          onClick={handleKycRestart}
+                          style={{ marginTop: '20px' }}
+                        >
+                          Restart Verification
+                        </button>
+                      </div>
+                    ) : (
+                      /* Pending State */
+                      <div className="profile-security-badge-card">
+                        <div className="security-icon-shield" style={{ backgroundColor: 'rgba(168, 85, 247, 0.04)', borderColor: 'rgba(168, 85, 247, 0.1)' }}>
+                          <Lock size={36} style={{ color: '#a855f7' }} />
+                        </div>
+                        <h3>Secure Your Vault</h3>
+                        <p className="profile-desc-p">Complete your Know Your Customer (KYC) check to activate secure physical storage and enable full trading capabilities.</p>
+                        <div className="security-credentials-list">
+                          <div className="cred-row"><span>Vault Identifier</span><strong style={{ color: isUserBroker ? '#f7df94' : '#ffffff' }}>{displayCustomerId}</strong></div>
+                          <div className="cred-row"><span>KYC Verification Status</span><strong style={{ color: '#9c93a8' }}>UNVERIFIED</strong></div>
+                          <div className="cred-row"><span>Requirements</span><strong>Aadhaar / PAN Card</strong></div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Broker Status & Live Earnings Hub */}
+                    {isUserBroker ? (
+                      <div className="profile-security-badge-card" style={{
+                        background: 'linear-gradient(145deg, rgba(30, 11, 54, 0.95) 0%, rgba(14, 4, 28, 0.98) 100%)',
+                        border: '1px solid rgba(217, 175, 86, 0.4)',
+                        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(217, 175, 86, 0.15)',
+                        padding: '24px'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '10px',
+                              background: 'linear-gradient(135deg, #a855f7, #d9af56)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#0b0318',
+                              boxShadow: '0 0 16px rgba(217, 175, 86, 0.3)'
+                            }}>
+                              <Briefcase size={22} />
+                            </div>
+                            <div>
+                              <h3 style={{ margin: 0, fontSize: '16px', color: '#ffffff', fontWeight: 800 }}>
+                                Institutional Broker Partner
+                              </h3>
+                              <span style={{ fontSize: '11px', color: '#d9af56', fontWeight: 700 }}>
+                                Lifetime Subscription (₹1,000) Active
+                              </span>
+                            </div>
+                          </div>
+                          <span style={{
+                            padding: '4px 10px',
+                            borderRadius: '20px',
+                            background: 'rgba(217, 175, 86, 0.15)',
+                            border: '1px solid rgba(217, 175, 86, 0.4)',
+                            color: '#f7df94',
+                            fontSize: '11px',
+                            fontWeight: 800,
+                            fontFamily: 'monospace'
+                          }}>
+                            {displayCustomerId}
+                          </span>
+                        </div>
+
+                        <p style={{ fontSize: '12.5px', color: 'rgba(255, 255, 255, 0.8)', margin: '0 0 16px', lineHeight: 1.5 }}>
+                          As an approved Broker, you earn a Superadmin-allotted <strong style={{ color: '#10b981' }}>{brokerCommissionRate || 7.5}% commission</strong> per transaction whenever users registered under your referral link spend on trading, invest in elements (Gold, Silver & metals), or place investments!
+                        </p>
+
+                        {/* Broker Referral Share Bar */}
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+                          <input
+                            type="text"
+                            readOnly
+                            value={`${window.location.origin}?ref=IH-${user?.email?.split('@')[0].toUpperCase() || 'USER'}`}
+                            style={{
+                              flex: 1,
+                              background: 'rgba(255, 255, 255, 0.05)',
+                              border: '1px solid rgba(217, 175, 86, 0.3)',
+                              borderRadius: '8px',
+                              padding: '8px 12px',
+                              fontSize: '12px',
+                              color: '#f7df94',
+                              outline: 'none',
+                              fontFamily: 'monospace'
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const link = `${window.location.origin}?ref=IH-${user?.email?.split('@')[0].toUpperCase() || 'USER'}`;
+                              navigator.clipboard.writeText(link);
+                              setCopiedReferralLink(true);
+                              setTimeout(() => setCopiedReferralLink(false), 2000);
+                            }}
+                            style={{
+                              background: copiedReferralLink ? '#10b981' : 'linear-gradient(135deg, #d9af56, #b8860b)',
+                              color: '#000000',
+                              border: 'none',
+                              borderRadius: '8px',
+                              padding: '8px 14px',
+                              fontSize: '12px',
+                              fontWeight: 800,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              whiteSpace: 'nowrap'
+                            }}
+                          >
+                            {copiedReferralLink ? <Check size={14} /> : <Copy size={14} />}
+                            <span>{copiedReferralLink ? 'Copied!' : 'Copy Referral Link'}</span>
+                          </button>
+                        </div>
+
+                        {/* Live Earnings Metrics Grid */}
+                        <div style={{
+                          display: 'grid',
+                          gridTemplateColumns: '1fr 1fr',
+                          gap: '12px',
+                          marginBottom: '16px'
+                        }}>
+                          <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                            <span style={{ fontSize: '11px', color: '#9c93a8', display: 'block' }}>Guaranteed Profit Rate</span>
+                            <strong style={{ fontSize: '16px', color: '#f7df94' }}>{brokerCommissionRate || 7.5}%</strong>
+                            <span style={{ fontSize: '10px', color: '#9c93a8', display: 'block', marginTop: '2px' }}>Admin Decided & Controlled</span>
+                          </div>
+
+                          <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                            <span style={{ fontSize: '11px', color: '#9c93a8', display: 'block' }}>Referral Volume Spent</span>
+                            <strong style={{ fontSize: '16px', color: '#ffffff' }}>₹{totalBrokerSpent.toFixed(2)}</strong>
+                            <span style={{ fontSize: '10px', color: '#9c93a8', display: 'block', marginTop: '2px' }}>From Referral Candidates</span>
+                          </div>
+
+                          <div style={{
+                            background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(217, 175, 86, 0.12))',
+                            padding: '12px',
+                            borderRadius: '10px',
+                            border: '1px solid rgba(16, 185, 129, 0.3)',
+                            gridColumn: 'span 2'
+                          }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <div>
+                                <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block' }}>
+                                  Live Unclaimed Broker Earnings
+                                </span>
+                                <strong style={{ fontSize: '24px', color: '#10b981', fontWeight: 800, textShadow: '0 0 12px rgba(16, 185, 129, 0.3)' }}>
+                                  ₹{brokerEarnings.toFixed(2)}
+                                </strong>
+                              </div>
+                              <div style={{ textAlign: 'right' }}>
+                                <span style={{ fontSize: '10.5px', color: '#9c93a8', display: 'block' }}>Total Claimed</span>
+                                <strong style={{ fontSize: '13px', color: '#ffffff' }}>₹{totalBrokerClaimed.toFixed(2)}</strong>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                          <button
+                            type="button"
+                            disabled={brokerEarnings <= 0 || claimLoading}
+                            onClick={handleClaimBrokerEarnings}
+                            style={{
+                              width: '100%',
+                              padding: '12px',
+                              borderRadius: '10px',
+                              background: brokerEarnings > 0 ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'rgba(255, 255, 255, 0.05)',
+                              border: brokerEarnings > 0 ? 'none' : '1px solid rgba(255, 255, 255, 0.1)',
+                              color: brokerEarnings > 0 ? '#ffffff' : '#6b7280',
+                              fontWeight: 800,
+                              fontSize: '13px',
+                              cursor: brokerEarnings > 0 ? 'pointer' : 'not-allowed',
+                              boxShadow: brokerEarnings > 0 ? '0 4px 16px rgba(16, 185, 129, 0.3)' : 'none',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '8px',
+                              transition: 'all 0.2s'
+                            }}
+                          >
+                            {claimLoading ? (
+                              <>
+                                <RefreshCw size={16} className="animate-spin" /> Transferring to Wallet...
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles size={16} /> Transfer Live Earnings to Wallet (₹{brokerEarnings.toFixed(2)})
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setDashTab('wallet')}
+                            style={{
+                              width: '100%',
+                              padding: '10px',
+                              borderRadius: '10px',
+                              background: 'rgba(255, 255, 255, 0.04)',
+                              border: '1px solid rgba(255, 255, 255, 0.12)',
+                              color: '#ffffff',
+                              fontWeight: 700,
+                              fontSize: '12px',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '6px'
+                            }}
+                          >
+                            <DollarSign size={14} style={{ color: '#d9af56' }} />
+                            Go to Wallet & Request Withdrawal
+                          </button>
+                        </div>
+
+                        <div style={{ marginTop: '12px', padding: '10px', borderRadius: '8px', background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)', fontSize: '11px', color: '#9c93a8', lineHeight: 1.4 }}>
+                          💡 <strong>Real-time Profit Guarantee:</strong> Earn guaranteed {brokerCommissionRate || 7.5}% on every rupee spent on trades, plus guaranteed {brokerCommissionRate || 7.5}% profit sharing strictly on all 7-day investment returns (payout on returns, not principal).
+                        </div>
+                      </div>
+                    ) : brokerStatus === 'Pending' ? (
+                      <div className="profile-security-badge-card" style={{
+                        background: 'rgba(245, 158, 11, 0.04)',
+                        borderColor: 'rgba(245, 158, 11, 0.25)',
+                        padding: '22px'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                          <RefreshCw size={20} className="animate-spin" style={{ color: '#f59e0b' }} />
+                          <h4 style={{ margin: 0, fontSize: '15px', color: '#f59e0b', fontWeight: 800 }}>
+                            Broker Application Pending Approval
+                          </h4>
+                        </div>
+                        <p style={{ fontSize: '12.5px', color: 'rgba(255, 255, 255, 0.8)', margin: '0 0 12px', lineHeight: 1.5 }}>
+                          Your broker subscription request (Fee ₹1,000) for <strong style={{ color: '#f7df94' }}>{displayCustomerId}</strong> has been notified to the Super Admin in the <strong>💼 Broker Requests</strong> tab.
+                        </p>
+                        <div style={{ background: 'rgba(0,0,0,0.2)', padding: '10px', borderRadius: '8px', fontSize: '11.5px', color: '#9c93a8' }}>
+                          ⏳ Once accepted, your ID will upgrade to <strong style={{ color: '#d9af56', fontFamily: 'monospace' }}>{displayCustomerId.startsWith('CUST-B-') ? displayCustomerId : displayCustomerId.replace(/^CUST-/, 'CUST-B-')}</strong> and your 5%–10% guaranteed live profits on every spent rupee will be activated!
+                        </div>
+                      </div>
+                    ) : brokerStatus === 'Cancelled' ? (
+                      <div className="profile-security-badge-card" style={{
+                        background: 'rgba(239, 68, 68, 0.05)',
+                        borderColor: 'rgba(239, 68, 68, 0.3)',
+                        padding: '22px'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                          <AlertCircle size={20} style={{ color: '#ef4444' }} />
+                          <h4 style={{ margin: 0, fontSize: '15px', color: '#f87171', fontWeight: 800 }}>
+                            Broker Subscription Revoked / Cancelled by Admin
+                          </h4>
+                        </div>
+                        <p style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.8)', margin: '0 0 14px', lineHeight: 1.5 }}>
+                          Your broker partnership subscription has been cancelled by the Administrator. Your account status has been reverted to standard customer (<strong style={{ color: '#d9af56' }}>{displayCustomerId}</strong>). You may submit a new application to re-subscribe if desired.
+                        </p>
+                        <button
+                          type="button"
+                          className="btn-partner-action"
+                          onClick={() => {
+                            setPartnerSubmitted(false);
+                            setShowPartnerModal(true);
+                          }}
+                        >
+                          <Briefcase size={16} />
+                          <span>Re-apply for Broker Partnership (₹1,000)</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="profile-security-badge-card" style={{
+                        background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(217, 175, 86, 0.08) 100%)',
+                        borderColor: 'rgba(217, 175, 86, 0.3)',
+                        padding: '22px'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                          <Sparkles size={20} style={{ color: '#d9af56' }} />
+                          <h4 style={{ margin: 0, fontSize: '15px', color: '#ffffff', fontWeight: 800 }}>
+                            Become a Broker Partner
+                          </h4>
+                        </div>
+                        <p style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.8)', margin: '0 0 14px', lineHeight: 1.5 }}>
+                          Pay a one-time subscription fee of ₹1,000 and earn <strong style={{ color: '#f7df94' }}>5%–10% guaranteed commission/profit</strong> on every rupee spent. Upgrade to a <strong style={{ color: '#d9af56' }}>CUST-B-</strong> VIP ID with instant 1-click transfer to wallet!
+                        </p>
+                        <button
+                          type="button"
+                          className="btn-partner-action"
+                          onClick={() => {
+                            setPartnerSubmitted(false);
+                            setShowPartnerModal(true);
+                          }}
+                        >
+                          <Briefcase size={16} />
+                          <span>Apply to Become a Partner (₹1,000 Fee)</span>
+                        </button>
+                      </div>
+                    )}
+
+                  </div>
+
+                  {/* Right Column: Settings or Upload widget */}
+                  <div className="profile-right-col" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    {currentKycStatus === 'Verified' || currentKycStatus === 'Submitted' ? (
+                      <div className="profile-details-settings-card">
+                        <h3>Account Settings</h3>
+                        <div className="profile-settings-grid">
+                          <div className="p-setting-item">
+                            <label>Vault Email Address</label>
+                            <input type="text" readOnly value={user?.email || ''} className="profile-readonly-input" />
+                          </div>
+                          <div className="p-setting-item">
+                            <label>Vault Registered Date</label>
+                            <input type="text" readOnly value="May 18, 2026" className="profile-readonly-input" />
+                          </div>
+                          <div className="p-setting-item">
+                            <label>Account Class</label>
+                            <input type="text" readOnly value={isUserBroker ? `VIP Institutional Broker Partner (${displayCustomerId})` : brokerStatus === 'Pending' ? 'Broker Application Pending Review' : 'Premium Institutional Bullion Vault'} className="profile-readonly-input" />
+                          </div>
+                          <div className="p-setting-item">
+                            <label>Active Client Session ID</label>
+                            <input type="text" readOnly value="IH-SESSION-73019A" className="profile-readonly-input" />
+                          </div>
+                        </div>
+
+                        {(currentKycStatus === 'Submitted' || currentKycStatus === 'Verified') && cRecord.kycDocument && (
+                          <div style={{ marginTop: '20px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '20px' }}>
+                            <h4 style={{ fontSize: '13px', color: '#ffffff', marginBottom: '12px', fontWeight: 700 }}>
+                              {currentKycStatus === 'Verified' ? 'Verified Document Details' : 'Pending Document Details'}
+                            </h4>
+                            <div className="kyc-file-preview" style={{ marginTop: 0 }}>
+                              <div className="kyc-file-details">
+                                <FileText size={20} className="kyc-upload-icon" style={{ margin: 0 }} />
+                                <div className="kyc-file-info">
+                                  <span className="kyc-file-name">{cRecord.kycDocument.fileName}</span>
+                                  <span className="kyc-file-size">{cRecord.kycDocument.type} • {cRecord.kycDocument.fileSize} • Uploaded at {cRecord.kycDocument.uploadedAt}</span>
+                                </div>
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <span style={{ fontSize: '11px', color: currentKycStatus === 'Verified' ? '#10b981' : '#f59e0b', fontWeight: 800 }}>
+                                  {currentKycStatus === 'Verified' ? 'VERIFIED' : 'PENDING REVIEW'}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={handleKycDelete}
+                                  style={{
+                                    background: 'transparent',
+                                    border: 'none',
+                                    color: '#ef4444',
+                                    cursor: 'pointer',
+                                    padding: '4px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    transition: 'color 0.2s',
+                                  }}
+                                  title="Delete document"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="profile-quick-actions-row" style={{ marginTop: '20px' }}>
+                          <button
+                            type="button"
+                            className="btn-profile-secondary"
+                            disabled={currentKycStatus !== 'Verified'}
+                            style={{ opacity: currentKycStatus === 'Verified' ? 1 : 0.5, cursor: currentKycStatus === 'Verified' ? 'pointer' : 'not-allowed' }}
+                            onClick={() => alert('Downloading Vault Asset Certification PDF...')}
+                          >
+                            <Download size={14} /> Download Vault Certificate
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-profile-secondary"
+                            disabled={currentKycStatus !== 'Verified'}
+                            style={{ opacity: currentKycStatus === 'Verified' ? 1 : 0.5, cursor: currentKycStatus === 'Verified' ? 'pointer' : 'not-allowed' }}
+                            onClick={() => alert('Exporting all transaction logs as CSV...')}
+                          >
+                            <Download size={14} /> Export Vault Ledger (CSV)
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      /* Pending & Rejected: Show Upload Widget */
+                      <div className="profile-details-settings-card">
+                        <h3>KYC Document Upload Center</h3>
+
+                        {/* Document Selector Tabs */}
+                        <div className="kyc-doc-tabs">
+                          <button
+                            type="button"
+                            className={`kyc-doc-tab ${kycDocType === 'Aadhaar' ? 'active' : ''}`}
+                            onClick={() => setKycDocType('Aadhaar')}
+                          >
+                            Aadhaar Card
+                          </button>
+                          <button
+                            type="button"
+                            className={`kyc-doc-tab ${kycDocType === 'PAN' ? 'active' : ''}`}
+                            onClick={() => setKycDocType('PAN')}
+                          >
+                            PAN Card
+                          </button>
+                        </div>
+
+                        {/* Dropzone Area */}
+                        {!kycFile && !kycUploading && (
+                          <div
+                            className={`kyc-upload-dropzone ${kycDragging ? 'dragging' : ''}`}
+                            onDragOver={(e) => { e.preventDefault(); setKycDragging(true); }}
+                            onDragLeave={() => setKycDragging(false)}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              setKycDragging(false);
+                              if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                                handleKycFileSelect(e.dataTransfer.files[0]);
+                              }
+                            }}
+                            onClick={() => document.getElementById('kyc-file-input').click()}
+                          >
+                            <Upload size={28} className="kyc-upload-icon" />
+                            <span className="kyc-upload-title">Drag & drop your document here, or <span style={{ color: '#a855f7', textDecoration: 'underline' }}>browse files</span></span>
+                            <span className="kyc-upload-subtitle">Supports PDF, PNG, JPG (Max 5MB)</span>
+                            <input
+                              id="kyc-file-input"
+                              type="file"
+                              style={{ display: 'none' }}
+                              accept=".pdf,image/png,image/jpeg"
+                              onChange={(e) => {
+                                if (e.target.files && e.target.files[0]) {
+                                  handleKycFileSelect(e.target.files[0]);
+                                }
+                              }}
+                            />
+                          </div>
+                        )}
+
+                        {/* Upload Progress Bar */}
+                        {kycUploading && (
+                          <div className="kyc-progress-container">
+                            <div className="kyc-progress-status">
+                              <span>{kycUploadStatusText}</span>
+                              <span>{kycUploadProgress}%</span>
+                            </div>
+                            <div className="kyc-progress-bg">
+                              <div className="kyc-progress-bar" style={{ width: `${kycUploadProgress}%` }}></div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* File Uploaded Preview */}
+                        {kycFile && !kycUploading && (
+                          <div className="kyc-file-preview">
+                            <div className="kyc-file-details">
+                              <FileText size={22} className="kyc-upload-icon" style={{ margin: 0 }} />
+                              <div className="kyc-file-info">
+                                <span className="kyc-file-name">{kycFile.name}</span>
+                                <span className="kyc-file-size">{(kycFile.size / 1024).toFixed(1)} KB</span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              className="kyc-btn-delete"
+                              onClick={() => setKycFile(null)}
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          className="btn-kyc-submit"
+                          disabled={!kycFile || kycUploading}
+                          onClick={handleKycSubmit}
+                        >
+                          Submit KYC Verification
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Danger Zone Card */}
+                    <div className="profile-security-badge-card" style={{
+                      marginTop: '0px',
+                      background: 'rgba(220, 38, 38, 0.03)',
+                      borderColor: 'rgba(220, 38, 38, 0.2)',
+                      padding: '24px',
+                      borderRadius: '16px',
+                      border: '1px solid rgba(220, 38, 38, 0.2)'
+                    }}>
+                      <h3 style={{ color: '#ef4444', fontSize: '16px', margin: '0 0 8px 0', fontWeight: 800 }}>⚠️ Danger Zone</h3>
+                      <p className="profile-desc-p" style={{ margin: '0 0 16px 0', fontSize: '13px' }}>
+                        Permanently delete your account and all associated trading data. This action is irreversible.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleDeleteAccount}
+                        style={{
+                          width: '100%',
+                          background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)',
+                          border: 'none',
+                          color: '#ffffff',
+                          padding: '12px',
+                          borderRadius: '8px',
+                          fontWeight: 700,
+                          fontSize: '13px',
+                          cursor: 'pointer',
+                          transition: 'all 0.2s',
+                          boxShadow: '0 4px 12px rgba(220, 38, 38, 0.2)'
+                        }}
+                      >
+                        Delete Total Account
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Partner Application Modal */}
+                  {showPartnerModal && (
+                    <div className="modal-overlay" style={{
+                      position: 'fixed',
+                      inset: 0,
+                      zIndex: 99999,
+                      background: 'rgba(5, 2, 12, 0.82)',
+                      backdropFilter: 'blur(8px)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '20px'
+                    }}>
+                      <div className="modal-content" style={{
+                        maxWidth: '560px',
+                        width: '100%',
+                        maxHeight: '90vh',
+                        overflowY: 'auto',
+                        background: 'linear-gradient(145deg, #160a2b 0%, #0b0318 100%)',
+                        border: '1px solid rgba(168, 85, 247, 0.35)',
+                        borderRadius: '24px',
+                        padding: '30px',
+                        boxShadow: '0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(168, 85, 247, 0.15)',
+                        position: 'relative'
+                      }}>
+                        <button
+                          type="button"
+                          onClick={() => setShowPartnerModal(false)}
+                          style={{
+                            position: 'absolute',
+                            top: '20px',
+                            right: '20px',
+                            background: 'rgba(255, 255, 255, 0.06)',
+                            border: 'none',
+                            color: '#9c93a8',
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '50%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s'
+                          }}
+                        >
+                          <X size={18} />
+                        </button>
+
+                        {partnerSubmitted ? (
+                          <div style={{ textAlign: 'center', padding: '24px 12px' }}>
+                            <div style={{
+                              width: '68px',
+                              height: '68px',
+                              borderRadius: '50%',
+                              background: 'rgba(16, 185, 129, 0.12)',
+                              border: '2px solid rgba(16, 185, 129, 0.3)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              margin: '0 auto 18px',
+                              color: '#10b981',
+                              boxShadow: '0 0 24px rgba(16, 185, 129, 0.25)'
+                            }}>
+                              <CheckCircle2 size={40} />
+                            </div>
+                            <h3 style={{ color: '#ffffff', fontSize: '22px', fontWeight: 800, margin: '0 0 8px' }}>
+                              Broker Request Dispatched to Admin!
+                            </h3>
+                            <p style={{ color: 'rgba(255, 255, 255, 0.75)', fontSize: '13.5px', lineHeight: 1.6, margin: '0 0 20px' }}>
+                              Your application for Customer ID <strong style={{ color: '#f7df94' }}>{displayCustomerId}</strong> has been transmitted to the Super Admin in the <strong>💼 Broker Requests</strong> tab.
+                            </p>
+
+                            <div style={{
+                              background: 'rgba(168, 85, 247, 0.08)',
+                              border: '1px solid rgba(168, 85, 247, 0.25)',
+                              borderRadius: '14px',
+                              padding: '16px',
+                              textAlign: 'left',
+                              marginBottom: '24px',
+                              fontSize: '12.5px'
+                            }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                <span style={{ color: '#9c93a8' }}>Applicant Name:</span>
+                                <strong style={{ color: '#ffffff' }}>{partnerForm.name}</strong>
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                <span style={{ color: '#9c93a8' }}>Contact Mobile:</span>
+                                <strong style={{ color: '#ffffff' }}>{partnerForm.phone}</strong>
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                <span style={{ color: '#9c93a8' }}>Notification Email:</span>
+                                <strong style={{ color: '#ffffff' }}>{user?.email}</strong>
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                <span style={{ color: '#9c93a8' }}>Subscription Fee:</span>
+                                <strong style={{ color: '#10b981' }}>₹1,000 (One-Time)</strong>
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '8px', marginTop: '8px' }}>
+                                <span style={{ color: '#9c93a8' }}>New Upgraded ID:</span>
+                                <strong style={{ color: '#d9af56', fontFamily: 'monospace' }}>
+                                  {displayCustomerId.startsWith('CUST-B-') ? displayCustomerId : displayCustomerId.replace(/^CUST-/, 'CUST-B-')}
+                                </strong>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              className="btn-kyc-submit"
+                              style={{ marginTop: '0', width: '100%' }}
+                              onClick={() => setShowPartnerModal(false)}
+                            >
+                              Understood, Return to Profile
+                            </button>
+                          </div>
+                        ) : (
+                          <form onSubmit={handleSubmitPartnerRequest}>
+                            {/* Header */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
+                              <div style={{
+                                width: '46px',
+                                height: '46px',
+                                borderRadius: '12px',
+                                background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(217, 175, 86, 0.25))',
+                                border: '1px solid rgba(217, 175, 86, 0.4)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: '#f7df94',
+                                boxShadow: '0 0 16px rgba(217, 175, 86, 0.2)'
+                              }}>
+                                <Briefcase size={24} />
+                              </div>
+                              <div>
+                                <h3 style={{ color: '#ffffff', fontSize: '19px', fontWeight: 800, margin: 0 }}>
+                                  Partner with InvestHour
+                                </h3>
+                                <p style={{ color: '#d9af56', fontSize: '12.5px', fontWeight: 600, margin: '2px 0 0' }}>
+                                  ₹1,000 Subscription Fee • 5%–10% Guaranteed Profit
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Benefits Showcase Box */}
+                            <div style={{
+                              background: 'rgba(217, 175, 86, 0.05)',
+                              border: '1px solid rgba(217, 175, 86, 0.25)',
+                              borderRadius: '14px',
+                              padding: '16px',
+                              marginBottom: '18px'
+                            }}>
+                              <h4 style={{ color: '#ffffff', fontSize: '13px', fontWeight: 700, margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <Sparkles size={14} style={{ color: '#d9af56' }} />
+                                Partner Privileges & Guaranteed Benefits:
+                              </h4>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px', fontSize: '12px', color: 'rgba(255, 255, 255, 0.85)' }}>
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                                  <span style={{ color: '#10b981', fontWeight: 800 }}>✓</span>
+                                  <div><strong style={{ color: '#ffffff' }}>₹1,000 One-time Subscription Fee:</strong> Lifetime broker accreditation and guaranteed payout privileges.</div>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                                  <span style={{ color: '#10b981', fontWeight: 800 }}>✓</span>
+                                  <div><strong style={{ color: '#f7df94' }}>5%–10% Guaranteed Commission / Profit:</strong> Earn guaranteed profit on every single rupee spent in trading (e.g. spend ₹10 on trade stake, earn 5%–10% return decided & distributed by Admin).</div>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                                  <span style={{ color: '#10b981', fontWeight: 800 }}>✓</span>
+                                  <div><strong style={{ color: '#ffffff' }}>VIP ID Upgrade (CUST-B-):</strong> Once admin accepts, &apos;B&apos; is inserted into your customer identifier (<span style={{ color: '#d9af56', fontFamily: 'monospace' }}>{displayCustomerId.startsWith('CUST-B-') ? displayCustomerId : displayCustomerId.replace(/^CUST-/, 'CUST-B-')}</span>).</div>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                                  <span style={{ color: '#10b981', fontWeight: 800 }}>✓</span>
+                                  <div><strong style={{ color: '#ffffff' }}>Live Earnings & 1-Click Wallet Payout:</strong> Live profit accumulates in real-time. Transfer to trading wallet anytime and withdraw directly to your bank account!</div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Form Fields: Details Forwarded to Admin */}
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                <div>
+                                  <label style={{ fontSize: '11px', color: '#9c93a8', fontWeight: 600, display: 'block', marginBottom: '5px' }}>
+                                    Customer Vault ID
+                                  </label>
+                                  <input
+                                    type="text"
+                                    readOnly
+                                    value={displayCustomerId}
+                                    style={{
+                                      width: '100%',
+                                      padding: '10px 12px',
+                                      borderRadius: '10px',
+                                      background: 'rgba(255, 255, 255, 0.04)',
+                                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                                      color: '#ffffff',
+                                      fontSize: '12.5px',
+                                      fontFamily: 'monospace',
+                                      cursor: 'not-allowed'
+                                    }}
+                                  />
+                                </div>
+                                <div>
+                                  <label style={{ fontSize: '11px', color: '#9c93a8', fontWeight: 600, display: 'block', marginBottom: '5px' }}>
+                                    Subscription Fee
+                                  </label>
+                                  <input
+                                    type="text"
+                                    readOnly
+                                    value="₹1,000 (One-Time)"
+                                    style={{
+                                      width: '100%',
+                                      padding: '10px 12px',
+                                      borderRadius: '10px',
+                                      background: 'rgba(16, 185, 129, 0.08)',
+                                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                                      color: '#10b981',
+                                      fontWeight: 700,
+                                      fontSize: '12.5px',
+                                      cursor: 'not-allowed'
+                                    }}
+                                  />
+                                </div>
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: '11px', color: '#9c93a8', fontWeight: 600, display: 'block', marginBottom: '5px' }}>
+                                  Registered Notification Email
+                                </label>
+                                <input
+                                  type="email"
+                                  readOnly
+                                  value={user?.email || ''}
+                                  style={{
+                                    width: '100%',
+                                    padding: '10px 12px',
+                                    borderRadius: '10px',
+                                    background: 'rgba(255, 255, 255, 0.04)',
+                                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                                    color: '#d9af56',
+                                    fontSize: '12.5px',
+                                    cursor: 'not-allowed'
+                                  }}
+                                />
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: '11px', color: '#9c93a8', fontWeight: 600, display: 'block', marginBottom: '5px' }}>
+                                  Full Legal Name <span style={{ color: '#ef4444' }}>*</span>
+                                </label>
+                                <input
+                                  type="text"
+                                  required
+                                  placeholder="Enter your full name"
+                                  value={partnerForm.name}
+                                  onChange={(e) => setPartnerForm(prev => ({ ...prev, name: e.target.value }))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '10px 12px',
+                                    borderRadius: '10px',
+                                    background: 'rgba(255, 255, 255, 0.07)',
+                                    border: '1px solid rgba(168, 85, 247, 0.3)',
+                                    color: '#ffffff',
+                                    fontSize: '13px',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: '11px', color: '#9c93a8', fontWeight: 600, display: 'block', marginBottom: '5px' }}>
+                                  Mobile Phone Number <span style={{ color: '#ef4444' }}>*</span>
+                                </label>
+                                <input
+                                  type="tel"
+                                  required
+                                  placeholder="Enter 10-digit mobile number"
+                                  value={partnerForm.phone}
+                                  onChange={(e) => setPartnerForm(prev => ({ ...prev, phone: e.target.value }))}
+                                  style={{
+                                    width: '100%',
+                                    padding: '10px 12px',
+                                    borderRadius: '10px',
+                                    background: 'rgba(255, 255, 255, 0.07)',
+                                    border: '1px solid rgba(168, 85, 247, 0.3)',
+                                    color: '#ffffff',
+                                    fontSize: '13px',
+                                    outline: 'none'
+                                  }}
+                                />
+                              </div>
+                            </div>
+
+                            {/* Submit Action */}
+                            <button
+                              type="submit"
+                              disabled={partnerSubmitting}
+                              className="btn-kyc-submit"
+                              style={{
+                                marginTop: '0',
+                                background: 'linear-gradient(135deg, #a855f7 0%, #d9af56 100%)',
+                                color: '#ffffff',
+                                fontWeight: 800,
+                                fontSize: '13.5px',
+                                boxShadow: '0 4px 18px rgba(168, 85, 247, 0.4)'
+                              }}
+                            >
+                              {partnerSubmitting ? (
+                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                  <RefreshCw size={16} className="animate-spin" /> Submitting Request to Admin...
+                                </span>
+                              ) : (
+                                "Pay ₹1,000 Fee & Submit Broker Request"
+                              )}
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+              </div>
+            );
+          })()}
+
+          {dashTab === 'referral' && (
+            <div className="tab-pane-view referral-view animate-fade-in">
+              <div className="referral-hero-card">
+                <div className="referral-hero-content">
+                  <div className="referral-gift-badge">
+                    <Gift size={28} />
+                  </div>
+                  <h2>Invite & Accumulate Gold</h2>
+                  <p>
+                    Accumulate real wealth together. Get <strong>Gold bonus</strong> credited instantly to your vault for every friend who registers and verifies their account.
+                    <br />
+                    <span className="milestone-highlight">Milestone Reward: Refer 1,500 successful friends to claim <strong>1 Gram of Physical Gold</strong> delivered to your doorstep!</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid-2col referral-details-grid" style={{ gap: '30px', margin: '30px 0' }}>
+                <div className="referral-stats-card">
+                  <h3>Your Referral Progress</h3>
+                  <div className="referral-stats-container">
+                    <div className="referral-stat-box" style={{ width: '100%' }}>
+                      <span className="stat-label">Successful Invites</span>
+                      <strong className="stat-val">{successfulReferralsCount} <span className="stat-max">/ 1,500</span></strong>
+                    </div>
+                  </div>
+
+                  <div className="milestone-progress-container">
+                    <div className="progress-labels">
+                      <span>Milestone Progress</span>
+                      <span>{((successfulReferralsCount / 1500) * 100).toFixed(1)}%</span>
+                    </div>
+                    <div className="progress-bar-bg">
+                      <div className="progress-bar-fill" style={{ width: `${Math.min(100, (successfulReferralsCount / 1500) * 100)}%` }}></div>
+                    </div>
+                    <p className="progress-tip">
+                      {successfulReferralsCount >= 1500
+                        ? "🎉 Congratulations! You have unlocked your 1 Gram Physical Gold coin! Contact support to claim shipping."
+                        : `Need ${1500 - successfulReferralsCount} more referrals to unlock your 1 Gram Physical Gold coin!`
+                      }
+                    </p>
+                  </div>
+                </div>
+
+                <div className="referral-share-card">
+                  <h3>Share Your Invitation Link</h3>
+                  <p className="share-desc">Send this unique link to your network. Rewards are processed automatically in real-time.</p>
+
+                  <div className="referral-link-wrapper">
+                    <input
+                      type="text"
+                      readOnly
+                      value={`${window.location.origin}?ref=IH-${user?.email?.split('@')[0].toUpperCase() || 'USER'}`}
+                      className="referral-link-input"
+                    />
+                    <button
+                      type="button"
+                      className={`btn-copy-link ${copiedReferralLink ? 'copied' : ''}`}
+                      onClick={() => {
+                        const link = `${window.location.origin}?ref=IH-${user?.email?.split('@')[0].toUpperCase() || 'USER'}`;
+                        navigator.clipboard.writeText(link);
+                        setCopiedReferralLink(true);
+                        setTimeout(() => setCopiedReferralLink(false), 2000);
+                      }}
+                    >
+                      {copiedReferralLink ? <Check size={18} /> : <Copy size={18} />}
+                      <span>{copiedReferralLink ? 'Copied!' : 'Copy'}</span>
+                    </button>
+                  </div>
+
+                  <div className="referral-steps-mini">
+                    <div className="ref-step">
+                      <span className="step-num">1</span>
+                      <span className="step-txt">Share your link</span>
+                    </div>
+                    <div className="ref-step">
+                      <span className="step-num">2</span>
+                      <span className="step-txt">Friend signs up & KYC completes</span>
+                    </div>
+                    <div className="ref-step">
+                      <span className="step-num">3</span>
+                      <span className="step-txt">Gold goes to your vault!</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+          )}
+
+          {dashTab === 'devices' && (
+            <div className="tab-pane-view devices-view animate-fade-in">
+              <DeviceExchange
+                user={user}
+                walletBalance={walletBalance}
+                setWalletBalance={setWalletBalance}
+                setTransactions={setTransactions}
+              />
+            </div>
+          )}
+
+          {(!VALID_DASH_TABS.includes(dashTab)) && (
+            <div className="tab-pane-view portfolio-view animate-fade-in">
+              <div style={{ textAlign: 'center', padding: '40px', color: '#9c93a8' }}>
+                <p>Loading view...</p>
+                <button
+                  type="button"
+                  onClick={() => setDashTab('portfolio')}
+                  style={{ background: '#d9af56', color: '#060309', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', marginTop: '12px' }}
+                >
+                  Return to Portfolio
+                </button>
+              </div>
+            </div>
+          )}
+        </main>
+
+        <BrandedFooter subtitle="Secure Vault Access" />
+
+        <button type="button" className="help-fab" onClick={() => setIsChatOpen(true)}><HelpCircle size={18} /><span>Help?</span></button>
+
+        {isChatOpen && (
+          <div style={chatOverlayStyle}>
+            <div style={chatPanelStyle}>
+              <div style={chatHeaderStyle}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={chatAvatarStyle}>{assignedAgentName ? assignedAgentName.slice(0, 2).toUpperCase() : 'IH'}</div>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '14px' }}>
+                      {assignedAgentName ? `${assignedAgentName} (Advisor)` : 'Investhour Advisor'}
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#10b981', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span style={chatOnlineDotStyle}></span>
+                      {assignedAgentName ? 'Assigned to your chat' : 'Online Help Desk'}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  {user && !user.isExecutive && (
+                    <button
+                      type="button"
+                      onClick={handleRequestCallback}
+                      style={{
+                        background: 'rgba(217, 175, 86, 0.15)',
+                        color: '#d9af56',
+                        border: '1px solid rgba(217, 175, 86, 0.25)',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                      title="Request a callback"
+                    >
+                      📞 Callback
+                    </button>
+                  )}
+                  <button type="button" style={chatCloseBtnStyle} onClick={() => setIsChatOpen(false)}><X size={18} /></button>
+                </div>
+              </div>
+              <div style={chatBodyStyle}>
+                {assignedAgentName && (
+                  <div style={{
+                    background: 'rgba(168, 85, 247, 0.12)',
+                    border: '1px solid rgba(168, 85, 247, 0.25)',
+                    color: '#d8b4fe',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    fontSize: '11px',
+                    fontWeight: 'bold',
+                    textAlign: 'center',
+                    marginBottom: '16px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px'
+                  }}>
+                    <Shield size={12} style={{ color: '#c084fc' }} />
+                    <span>Assigned to Support Executive: <strong>{assignedAgentName}</strong></span>
+                  </div>
+                )}
+                {chatHistory.map((msg, idx) => (
+                  <div key={idx} style={{ display: 'flex', justifyContent: msg.sender === 'user' ? 'flex-end' : 'flex-start', marginBottom: '12px' }}>
+                    <div style={{ backgroundColor: msg.sender === 'user' ? '#a855f7' : '#270f44', color: '#ffffff', padding: '10px 14px', borderRadius: msg.sender === 'user' ? '14px 14px 2px 14px' : '14px 14px 14px 2px', maxWidth: '80%', fontSize: '13px', lineHeight: 1.4, boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}>
+                      {msg.text && <div>{msg.text}</div>}
+                      {msg.mediaUrl && (() => {
+                        const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(msg.mediaUrl);
+                        const fullUrl = msg.mediaUrl.startsWith('http') ? msg.mediaUrl : `${VITE_BACKEND_URL}${msg.mediaUrl}`;
+                        if (isImg) {
+                          return (
+                            <div style={{ marginTop: '8px' }}>
+                              <img
+                                src={fullUrl}
+                                alt="Attachment"
+                                style={{ maxWidth: '100%', maxHeight: '180px', borderRadius: '6px', cursor: 'pointer', border: '1px solid rgba(255,255,255,0.1)' }}
+                                onClick={() => window.open(fullUrl, '_blank')}
+                              />
+                            </div>
+                          );
+                        } else {
+                          return (
+                            <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.1)', padding: '6px 10px', borderRadius: '6px' }}>
+                              <FileText size={14} color="#ffffff" />
+                              <a
+                                href={fullUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ fontSize: '11px', color: '#ffffff', textDecoration: 'underline', fontWeight: 600, wordBreak: 'break-all' }}
+                              >
+                                {msg.mediaUrl.split('/').pop() || 'View Attachment'}
+                              </a>
+                            </div>
+                          );
+                        }
+                      })()}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <form style={chatFormStyle} onSubmit={handleSendMessage}>
+                <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#200f33', border: '1px solid rgba(168, 85, 247, 0.2)', borderRadius: '8px', width: '36px', height: '36px', cursor: 'pointer', color: '#9c93a8' }} title="Upload media">
+                  <Paperclip size={16} />
+                  <input type="file" style={{ display: 'none' }} onChange={handleClientUpload} />
+                </label>
+                <input type="text" placeholder="Type your question..." value={chatMessage} onChange={(e) => setChatMessage(e.target.value)} style={chatInputStyle} />
+                <button type="submit" style={chatSendBtnStyle}><Send size={16} /></button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {showWithdrawModal && (
+          <div className="modal-overlay">
+            <div className="modal-content" style={{ maxWidth: '440px', border: '1px solid rgba(217, 175, 86, 0.2)', background: 'linear-gradient(135deg, #18092a 0%, #0d0418 100%)', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)' }}>
+              <div className="modal-header" style={{ padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                <span className="modal-title" style={{ fontSize: '18px', color: '#d9af56' }}>Withdraw Funds</span>
+                <button type="button" className="modal-close" onClick={() => setShowWithdrawModal(false)}><X size={18} /></button>
+              </div>
+              <div className="modal-body" style={{ padding: '20px', gap: '14px' }}>
+                <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '13px', margin: '0 0 4px', textAlign: 'center' }}>Securely withdraw your wallet balance to your bank account.</p>
+
+                {/* Compact Balance Display */}
+                <div style={{
+                  background: 'rgba(217, 175, 86, 0.04)',
+                  border: '1px solid rgba(217, 175, 86, 0.12)',
+                  borderRadius: '8px',
+                  padding: '10px 14px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center'
+                }}>
+                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', fontWeight: '600' }}>Withdrawable Balance</span>
+                  <strong style={{ fontSize: '15px', color: '#d9af56' }}>₹{withdrawableBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                </div>
+
+                <div className="funding-input-group">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'rgba(255,255,255,0.45)', marginBottom: '6px', fontWeight: 'bold' }}>
+                    <span>AMOUNT TO WITHDRAW (INR)</span>
+                    <span>Min. ₹500</span>
+                  </div>
+                  <div className="premium-amount-wrapper">
+                    <span className="premium-input-icon" style={{ fontSize: '16px', fontWeight: 'bold' }}>₹</span>
+                    <input
+                      type="number"
+                      placeholder="0"
+                      value={withdrawAmount}
+                      onChange={(e) => setWithdrawAmount(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="payout-mode-container">
+                  <span className="payout-mode-label">Payout Mode</span>
+                  <div className="payout-mode-options">
+                    {['IMPS', 'RTGS', 'NEFT'].map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        className={`payout-mode-btn ${payoutMode === mode ? 'active' : ''}`}
+                        onClick={() => setPayoutMode(mode)}
+                      >
+                        {mode}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {lockedBankDetails && (
+                    <div style={{ fontSize: '11px', color: 'rgba(217, 175, 86, 0.85)', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '4px', padding: '6px 10px', background: 'rgba(217, 175, 86, 0.05)', borderRadius: '6px', border: '1px solid rgba(217, 175, 86, 0.15)' }}>
+                      <Lock size={12} style={{ color: '#d9af56' }} />
+                      <span>Bank details are locked and cannot be changed.</span>
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', gap: '12px' }}>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ display: 'block', fontSize: '10px', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px', fontWeight: 'bold' }}>Account Holder</label>
+                      <div className={`premium-input-wrapper ${lockedBankDetails ? 'locked' : ''}`}>
+                        <User size={13} className="premium-input-icon" />
+                        <input
+                          type="text"
+                          placeholder="Holder Name"
+                          value={accountHolderName}
+                          onChange={(e) => setAccountHolderName(e.target.value)}
+                          readOnly={!!lockedBankDetails}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ display: 'block', fontSize: '10px', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px', fontWeight: 'bold' }}>Bank Name</label>
+                      <div className={`premium-input-wrapper ${lockedBankDetails ? 'locked' : ''}`}>
+                        <Building size={13} className="premium-input-icon" />
+                        <input
+                          type="text"
+                          placeholder="Bank Name"
+                          value={bankName}
+                          onChange={(e) => setBankName(e.target.value)}
+                          readOnly={!!lockedBankDetails}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '12px' }}>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ display: 'block', fontSize: '10px', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px', fontWeight: 'bold' }}>Account Number</label>
+                      <div className={`premium-input-wrapper ${lockedBankDetails ? 'locked' : ''}`}>
+                        <CreditCard size={13} className="premium-input-icon" />
+                        <input
+                          type="text"
+                          placeholder="Account Number"
+                          value={accountNumber}
+                          onChange={(e) => setAccountNumber(e.target.value)}
+                          readOnly={!!lockedBankDetails}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ display: 'block', fontSize: '10px', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px', fontWeight: 'bold' }}>IFSC Code</label>
+                      <div className={`premium-input-wrapper ${lockedBankDetails ? 'locked' : ''}`}>
+                        <Hash size={13} className="premium-input-icon" />
+                        <input
+                          type="text"
+                          placeholder="IFSC"
+                          value={ifscCode}
+                          onChange={(e) => setIfscCode(e.target.value)}
+                          style={{ textTransform: 'uppercase' }}
+                          readOnly={!!lockedBankDetails}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleWithdrawSubmit}
+                  disabled={withdrawSubmitting}
+                  style={{
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    border: 'none',
+                    padding: '16px',
+                    width: '100%',
+                    borderRadius: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    fontWeight: 'bold',
+                    color: '#fff',
+                    cursor: withdrawSubmitting ? 'not-allowed' : 'pointer',
+                    marginTop: '15px',
+                    boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
+                    transition: 'all 0.3s ease-in-out'
+                  }}
+                >
+                  {withdrawSubmitting ? 'Processing...' : 'Withdraw Funds'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showModal && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <div className="modal-header">
+                <span className="modal-title">{modalType === 'sip' ? 'Systematic Plan Initializer' : 'Secure Order Checkout'}</span>
+                <button type="button" className="modal-close" onClick={() => setShowModal(false)}><X size={20} /></button>
+              </div>
+              <div className="modal-body">
+                {showSuccess ? (
+                  <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                    <CheckCircle2 size={54} color="#10b981" style={{ margin: '0 auto 16px' }} />
+                    <h3 style={{ fontSize: '18px', marginBottom: '8px', color: '#fff' }}>Order Placed Successfully!</h3>
+                    <p style={{ fontSize: '13px', color: '#9c93a8' }}>Your vault transaction has been completed and secured. Your balances and holdings have been updated in real-time.</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="modal-detail-row"><span className="modal-detail-label">Asset type</span><span className="modal-detail-val gold">{getAssetLabel(modalData.asset)}</span></div>
+                    <div className="modal-detail-row"><span className="modal-detail-label">Transaction category</span><span className="modal-detail-val" style={{ textTransform: 'uppercase' }}>{modalType === 'sip' ? 'Daily SIP' : modalData.action}</span></div>
+                    <div className="modal-detail-row"><span className="modal-detail-label">Live rate per gram</span><span className="modal-detail-val">{'\u20b9'}{modalData.rate?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+
+                    {modalData.action === 'sell' ? (
+                      <div style={{ background: 'rgba(255,255,255,0.03)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(217, 175, 86, 0.2)', margin: '10px 0 14px 0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ fontSize: '12px', color: '#9c93a8', fontWeight: 600 }}>Custom Sell Quantity</span>
+                          <span style={{ fontSize: '11px', color: '#d9af56', fontWeight: 600 }}>
+                            Available: {(holdings[modalData.asset] || 0).toFixed(4)} g
+                          </span>
+                        </div>
+
+                        {/* Percentage Shortcuts */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
+                          {[0.25, 0.50, 0.75, 1.0].map((pct) => {
+                            const ownedWeight = holdings[modalData.asset] || parseFloat(modalData.weight) || 0;
+                            const targetWeight = ownedWeight * pct;
+                            const targetRupees = targetWeight * (modalData.rate || 1);
+
+                            return (
+                              <button
+                                key={pct}
+                                type="button"
+                                style={{
+                                  background: 'rgba(217, 175, 86, 0.1)',
+                                  border: '1px solid rgba(217, 175, 86, 0.3)',
+                                  color: '#d9af56',
+                                  padding: '6px 4px',
+                                  borderRadius: '6px',
+                                  fontSize: '11px',
+                                  fontWeight: '700',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.2s'
+                                }}
+                                onClick={() => {
+                                  const wStr = targetWeight.toFixed(4);
+                                  const rStr = targetRupees.toFixed(2);
+                                  setGrams(wStr);
+                                  setRupees(rStr);
+                                  setModalData(prev => ({
+                                    ...prev,
+                                    weight: wStr,
+                                    subtotal: parseFloat(rStr),
+                                    total: parseFloat(rStr)
+                                  }));
+                                }}
+                              >
+                                {pct === 1.0 ? 'MAX (100%)' : `${pct * 100}%`}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Custom Input Fields */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                          <div>
+                            <label style={{ display: 'block', fontSize: '10px', color: '#9c93a8', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
+                              Sell Amount (₹)
+                            </label>
+                            <input
+                              type="number"
+                              placeholder="Rupees"
+                              value={rupees}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setRupees(val);
+                                const rate = modalData.rate || 1;
+                                const parsed = parseFloat(val);
+                                if (!isNaN(parsed) && parsed > 0 && rate > 0) {
+                                  const computedGrams = (parsed / rate).toFixed(4);
+                                  setGrams(computedGrams);
+                                  setModalData(prev => ({
+                                    ...prev,
+                                    weight: computedGrams,
+                                    subtotal: parsed,
+                                    total: parsed
+                                  }));
+                                }
+                              }}
+                              style={{
+                                width: '100%',
+                                background: 'rgba(0,0,0,0.4)',
+                                border: '1px solid rgba(217, 175, 86, 0.3)',
+                                borderRadius: '6px',
+                                padding: '8px 10px',
+                                color: '#ffffff',
+                                fontSize: '13px',
+                                fontWeight: '700',
+                                outline: 'none',
+                                boxSizing: 'border-box'
+                              }}
+                            />
+                          </div>
+                          <div>
+                            <label style={{ display: 'block', fontSize: '10px', color: '#9c93a8', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
+                              Weight (Grams)
+                            </label>
+                            <input
+                              type="number"
+                              placeholder="Grams"
+                              value={grams}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setGrams(val);
+                                const rate = modalData.rate || 1;
+                                const parsed = parseFloat(val);
+                                if (!isNaN(parsed) && parsed > 0 && rate > 0) {
+                                  const computedRupees = (parsed * rate).toFixed(2);
+                                  setRupees(computedRupees);
+                                  setModalData(prev => ({
+                                    ...prev,
+                                    weight: parsed.toFixed(4),
+                                    subtotal: parseFloat(computedRupees),
+                                    total: parseFloat(computedRupees)
+                                  }));
+                                }
+                              }}
+                              style={{
+                                width: '100%',
+                                background: 'rgba(0,0,0,0.4)',
+                                border: '1px solid rgba(217, 175, 86, 0.3)',
+                                borderRadius: '6px',
+                                padding: '8px 10px',
+                                color: '#ffffff',
+                                fontSize: '13px',
+                                fontWeight: '700',
+                                outline: 'none',
+                                boxSizing: 'border-box'
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="modal-detail-row"><span className="modal-detail-label">Weight</span><span className="modal-detail-val">{modalData.weight} Grams</span></div>
+                        <div className="modal-detail-row"><span className="modal-detail-label">Subtotal</span><span className="modal-detail-val">{'\u20b9'}{(parseFloat(modalData.subtotal) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                      </>
+                    )}
+                    {modalData.action === 'buy' ? (
+                      <div className="modal-detail-row"><span className="modal-detail-label">GST tax (18.0%)</span><span className="modal-detail-val">{'\u20b9'}{modalData.gst?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                    ) : (
+                      <div className="modal-detail-row"><span className="modal-detail-label" style={{ color: '#10b981' }}>GST tax (0% - Selling)</span><span className="modal-detail-val" style={{ color: '#10b981' }}>{'\u20b9'}0.00</span></div>
+                    )}
+                    <div className="modal-detail-total">
+                      <span style={{ color: '#fff' }}>{modalData.action === 'buy' ? 'Total payable amount' : 'You receive (No GST)'}</span>
+                      <span style={{ color: '#d9af56' }}>{'\u20b9'}{modalData.total?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>
+                    <button type="button" className="btn-modal-confirm" onClick={confirmTransaction}>{modalType === 'sip' ? 'Confirm & Start SIP' : 'Authorize Order'}</button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* --- Manual Deposit Modal --- */}
+        {renderManualDepositModal()}
+      </div>
+    );
+  }
+
+  // ─── Password Reset via Email Link ───────────────────────────────────────
+  if (resetToken && !resetDone) {
+    return (
+      <div id="root" className="auth-page-view">
+        <header className="header">
+          <div className="container nav-container">
+            <div className="logo-section" style={{ cursor: 'default' }}>
+              <InvesthourLogoText />
+            </div>
+          </div>
+        </header>
+        <div className="auth-container">
+          <div className="auth-card animate-fade-in">
+            <form className="auth-form" onSubmit={handleResetViaToken}>
+              <div className="auth-form-header">
+                <h2>Set New Password</h2>
+                <p>Choose a strong password for your account</p>
+              </div>
+
+              <div className="auth-input-group">
+                <label>New Password</label>
+                <div className="password-input-wrapper">
+                  <input
+                    type={resetShowPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Min 6 characters"
+                    value={resetNewPassword}
+                    onChange={(e) => setResetNewPassword(e.target.value)}
+                  />
+                  <button type="button" className="password-eye-toggle" onClick={() => setResetShowPassword(!resetShowPassword)}>
+                    {resetShowPassword
+                      ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+                      : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                    }
+                  </button>
+                </div>
+              </div>
+
+              <div className="auth-input-group" style={{ marginTop: '14px' }}>
+                <label>Confirm New Password</label>
+                <div className="password-input-wrapper">
+                  <input
+                    type={resetShowPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Re-enter new password"
+                    value={resetConfirmPassword}
+                    onChange={(e) => setResetConfirmPassword(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {resetError && (
+                <p style={{ color: '#ef4444', fontSize: '13px', marginTop: '10px', textAlign: 'center' }}>{resetError}</p>
+              )}
+
+              <button type="submit" className="btn-auth-submit" disabled={resetLoading} style={{ marginTop: '20px' }}>
+                {resetLoading ? 'Updating...' : 'Update Password'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (resetDone) {
+    return (
+      <div id="root" className="auth-page-view">
+        <header className="header">
+          <div className="container nav-container">
+            <div className="logo-section"><InvesthourLogoText /></div>
+          </div>
+        </header>
+        <div className="auth-container">
+          <div className="auth-card animate-fade-in" style={{ textAlign: 'center', padding: '48px 32px' }}>
+            <div style={{
+              width: 72, height: 72, borderRadius: '50%',
+              background: 'linear-gradient(135deg, rgba(34,197,94,0.15), rgba(34,197,94,0.05))',
+              border: '2px solid rgba(34,197,94,0.4)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              margin: '0 auto 20px'
+            }}>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h2 style={{ color: '#22c55e', marginBottom: '8px' }}>Password Updated!</h2>
+            <p style={{ color: '#94a3b8', marginBottom: '28px' }}>Your password has been reset successfully. You can now sign in with your new password.</p>
+            <button
+              type="button"
+              className="btn-auth-submit"
+              onClick={() => { setView('auth'); setAuthRole('client'); setAuthTab('login'); }}
+            >
+              Go to Sign In
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'auth') {
+    return (
+      <div id="root" className="auth-page-view">
+        <header className="header">
+          <div className="container nav-container">
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
+              <InvesthourLogoText />
+            </div>
+            <button type="button" className="btn-signin" onClick={() => setView('about')}>Back to Cereals</button>
+          </div>
+        </header>
+        <div className="auth-container">
+          <div className="auth-card animate-fade-in">
+
+            {authTab !== 'forgot' && (
+              <>
+                <div className="auth-tabs">
+                  <button type="button" className={`auth-tab-btn ${authTab === 'login' ? 'active' : ''}`} onClick={() => { setAuthTab('login'); setShowPassword(false); }}>Sign In</button>
+                  {authRole === 'client' && (
+                    <button type="button" className={`auth-tab-btn ${authTab === 'register' ? 'active' : ''}`} onClick={() => { setAuthTab('register'); setShowPassword(false); }}>Sign Up</button>
+                  )}
+                </div>
+              </>
+            )}
+            {authTab === 'forgot' ? (
+              <form className="auth-form" onSubmit={handleForgotPasswordRequest}>
+                <div className="auth-form-header">
+                  <h2>Reset Password</h2>
+                  <p>
+                    {forgotStep === 'sent'
+                      ? `We've sent a reset link to ${forgotEmail}`
+                      : 'Enter your email and we\'ll send you a password reset link'}
+                  </p>
+                </div>
+
+                {forgotStep === 'sent' ? (
+                  <div style={{ textAlign: 'center', padding: '24px 0' }}>
+                    <div style={{
+                      width: 72, height: 72, borderRadius: '50%',
+                      background: 'linear-gradient(135deg, rgba(240,180,41,0.15), rgba(240,180,41,0.05))',
+                      border: '2px solid rgba(240,180,41,0.4)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      margin: '0 auto 20px'
+                    }}>
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f0b429" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                        <polyline points="22,6 12,13 2,6" />
+                      </svg>
+                    </div>
+                    <p style={{ color: '#94a3b8', fontSize: '14px', lineHeight: 1.6, margin: '0 0 8px' }}>
+                      Check your inbox and click the <strong style={{ color: '#f0b429' }}>Reset My Password</strong> button in the email.
+                    </p>
+                    <p style={{ color: '#64748b', fontSize: '13px' }}>The link expires in 30 minutes. Check spam if you don't see it.</p>
+                    <button
+                      type="button"
+                      className="btn-profile-secondary"
+                      style={{ marginTop: '20px', width: '100%', justifyContent: 'center' }}
+                      onClick={() => { setForgotStep('request'); setForgotEmail(''); }}
+                    >
+                      Resend with a different email
+                    </button>
+                  </div>
+                ) : (
+                  <div className="auth-input-group">
+                    <label>Registered Email Address</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="john@example.com"
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                    />
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '20px' }}>
+                  {forgotStep !== 'sent' && (
+                    <button type="submit" className="btn-auth-submit" disabled={forgotLoading}>
+                      {forgotLoading ? 'Sending...' : 'Send Reset Link'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-profile-secondary"
+                    style={{ width: '100%', justifyContent: 'center' }}
+                    onClick={() => { setAuthTab('login'); setForgotStep('request'); setForgotEmail(''); }}
+                  >
+                    Back to Sign In
+                  </button>
+                </div>
+              </form>
+            ) : authTab === 'login' ? (
+              <form className="auth-form" onSubmit={handleSignInStart}>
+                <div className="auth-form-header">
+                  <h2>{authRole === 'support' ? 'Support Staff Sign In' : 'Welcome Back'}</h2>
+                  <p>{authRole === 'support' ? 'Access the support console securely' : 'Access your precious metal vault securely'}</p>
+                </div>
+                <div className="auth-input-group">
+                  <label>Email or Mobile Number</label>
+                  <input type="text" required placeholder="Enter email or mobile" value={authForm.email || ''} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} />
+                </div>
+                <div className="auth-input-group">
+                  <label>Password</label>
+                  <div className="password-input-wrapper">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      placeholder="••••••••"
+                      value={authForm.password || ''}
+                      onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      className="password-eye-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
+                <div className="auth-actions-row">
+                  <label className="auth-checkbox"><input type="checkbox" /> Keep me signed in</label>
+                  <button
+                    type="button"
+                    className="forgot-password"
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                    onClick={() => { setAuthTab('forgot'); setForgotStep('request'); }}
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+                <button type="submit" className="btn-auth-submit" disabled={otpSending}>{otpSending ? 'Signing In...' : 'Sign In Securely'}</button>
+              </form>
+            ) : signupStep === 'details' ? (
+              <form className="auth-form" onSubmit={handleSignUp}>
+                <div className="auth-form-header"><h2>Create Vault</h2><p>Begin accumulating premium digital meta today</p></div>
+                <div className="auth-input-group">
+                  <label>Full Name</label>
+                  <input type="text" required placeholder="John Doe" value={authForm.name || ''} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} />
+                </div>
+                <div className="auth-input-group">
+                  <label>Email Address</label>
+                  <input type="email" required placeholder="john@example.com" value={authForm.email || ''} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} />
+                </div>
+                <div className="auth-input-group">
+                  <label>Mobile Number</label>
+                  <input type="tel" required placeholder="+91 XXXXX XXXXX" value={authForm.phone || ''} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} />
+                </div>
+                <div className="auth-input-group">
+                  <label>Vault Password</label>
+                  <div className="password-input-wrapper">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      placeholder="Create secure password"
+                      value={authForm.password || ''}
+                      onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      className="password-eye-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
+                <div className="auth-input-group">
+                  <label>Referral Code (Optional)</label>
+                  <input type="text" placeholder="e.g. INVEST-WELCOME" value={authForm.referralCode || ''} onChange={(e) => setAuthForm({ ...authForm, referralCode: e.target.value })} />
+                </div>
+                <label className="auth-checkbox agreement"><input type="checkbox" required /> I agree to the digital meta vaulting terms and conditions</label>
+                <button type="submit" className="btn-auth-submit" disabled={otpSending}>{otpSending ? 'Processing...' : 'Create Vault Account'}</button>
+              </form>
+            ) : (
+              <form className="auth-form" onSubmit={handleVerifySignupOtp}>
+                <div className="auth-form-header">
+                  <h2>Verify Email</h2>
+                  <p>Enter the 6-digit code sent to {authForm.email}</p>
+                </div>
+                <div className="auth-input-group">
+                  <label>Verification Code</label>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    required
+                    placeholder="XXX-XXX"
+                    value={signupOtp}
+                    onChange={(e) => setSignupOtp(e.target.value)}
+                    style={{ textAlign: 'center', letterSpacing: '8px', fontSize: '20px', fontWeight: 'bold' }}
+                  />
+                </div>
+                <button type="submit" className="btn-auth-submit" disabled={otpSending}>
+                  {otpSending ? 'Verifying...' : 'Verify & Register'}
+                </button>
+                <div style={{ textAlign: 'center', marginTop: '16px' }}>
+                  <button type="button" onClick={() => setSignupStep('details')} style={{ background: 'none', border: 'none', color: '#9c93a8', cursor: 'pointer', fontSize: '13px' }}>Back to signup</button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (false && view === 'contest-awards') {
+    return (
+      <div id="root">
+        <header className="header">
+          <div className="container nav-container">
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
+              <InvesthourLogoText />
+            </div>
+
+            <button
+              type="button"
+              className="hamburger-btn"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Menu"
+            >
+              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            {user && (
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Home size={16} /> Home
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('portfolio'); setIsMobileMenuOpen(false); }}
+                >
+                  <Briefcase size={16} /> Portfolio
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('investment'); setIsMobileMenuOpen(false); }}
+                >
+                  <TrendingUp size={16} /> Investment
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('trade'); setIsMobileMenuOpen(false); }}
+                >
+                  <ArrowRightLeft size={16} /> Trade
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
+                >
+                  <Wallet size={16} /> Wallet
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('dashboard'); setDashTab('contest'); setIsMobileMenuOpen(false); }}
+                >
+                  <Star size={16} /> Contest Awards
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('referral'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('profile'); setIsMobileMenuOpen(false); }}
+                >
+                  <User size={16} /> Vault Profile
+                </button>
+                {user && (
+                  <div className="mobile-user-badge">
+                    <div className="user-info-text">
+                      <span className="user-email-text">{user.email}</span>
+                      <span className="kyc-badge">{user.email === 'sandeepkumar.pikili@vrpigroup.co.in' ? 'ADMIN' : 'KYC SECURED'}</span>
+                    </div>
+                    <button type="button" className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                      <LogOut size={16} /> Sign Out
+                    </button>
+                  </div>
+                )}
+              </nav>
+            )}
+
+            {!user && (
+              <nav className={`nav-menu ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <a href="#home" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Home</a>
+                <a href="#contest" className="nav-item active" onClick={(e) => { e.preventDefault(); setView('contest-awards'); setIsMobileMenuOpen(false); }}>Contest Awards</a>
+                <a href="#about" className="nav-item" onClick={(e) => { e.preventDefault(); setView('about'); setIsMobileMenuOpen(false); }}>Explore Cereals</a>
+                <a href="#devices" className="nav-item" onClick={(e) => { e.preventDefault(); setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}>Device Exchange</a>
+                <a href="#referral" className="nav-item" onClick={(e) => { e.preventDefault(); setView('referral-program'); setIsMobileMenuOpen(false); }}>Referral Program</a>
+                <a href="#support-login" className="nav-item" onClick={(e) => { e.preventDefault(); setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}>Support Login</a>
+              </nav>
+            )}
+
+            {user ? (
+              <div className="dash-user-badge">
+                <div className="user-info-text">
+                  <span className="user-email-text">{user?.email || 'vault.holder@example.com'}</span>
+                  <span className="kyc-badge">KYC SECURED</span>
+                </div>
+                <button className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                  <LogOut size={16} />
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn-signin" onClick={() => { setView('auth'); setAuthRole('client'); }}>Sign In / Sign Up</button>
+            )}
+          </div>
+        </header>
+
+        <main className="container" style={{ padding: '40px 20px', maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '30px' }}>
+          <ContestAwards
+            user={user}
+            rates={rates}
+            walletBalance={walletBalance}
+            onTradeRedirect={() => {
+              if (user) {
+                setDashTab('trade');
+                setView('dashboard');
+              } else {
+                setView('auth');
+                setAuthRole('client');
+              }
+            }}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  if (view === 'about') {
+    return (
+      <div id="root">
+        <header className="header">
+          <div className="container nav-container">
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
+              <InvesthourLogoText />
+            </div>
+
+            <button
+              type="button"
+              className="hamburger-btn"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Menu"
+            >
+              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            {user && (
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
+                >
+                  <Wallet size={16} /> Wallet
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('investment'); setIsMobileMenuOpen(false); }}
+                >
+                  <TrendingUp size={16} /> Investment
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('referral'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('profile'); setIsMobileMenuOpen(false); }}
+                >
+                  <User size={16} /> Vault Profile
+                </button>
+                {user && (
+                  <div className="mobile-user-badge">
+                    <div className="user-info-text">
+                      <span className="user-email-text">{user.email}</span>
+                      <span className="kyc-badge">{user.email === 'sandeepkumar.pikili@vrpigroup.co.in' ? 'ADMIN' : 'KYC SECURED'}</span>
+                    </div>
+                    <button type="button" className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                      <LogOut size={16} /> Sign Out
+                    </button>
+                  </div>
+                )}
+              </nav>
+            )}
+
+            {!user && (
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+                >
+                  <Shield size={16} /> Support Login
+                </button>
+              </nav>
+            )}
+
+            {user ? (
+              <div className="dash-user-badge">
+                <div className="user-info-text">
+                  <span className="user-email-text">{user?.email || 'vault.holder@example.com'}</span>
+                  <span className="kyc-badge">KYC SECURED</span>
+                </div>
+                <button className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                  <LogOut size={16} />
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn-signin" onClick={() => { setView('auth'); setAuthRole('client'); }}>Sign In / Sign Up</button>
+            )}
+          </div>
+        </header>
+        <AboutUs
+          rates={rates}
+          holdings={holdings}
+          walletBalance={walletBalance}
+          withdrawableBalance={withdrawableBalance}
+          isLoggedIn={!!user}
+          onRequireAuth={() => { setView('auth'); setAuthRole('client'); }}
+          onWalletSync={(newBal) => {
+            if (typeof newBal === 'number') {
+              setWalletBalance(newBal);
+            }
+          }}
+          onTradeRequest={handleAboutTradeRequest}
+          onExplore={() => { setDashTab('trade'); setView('dashboard'); }}
+          initialSelectedMetalId={aboutInitialMetalId}
+          initialActionType={aboutInitialAction}
+          onClearInitialTrading={() => {
+            setAboutInitialMetalId(null);
+            setAboutInitialAction('buy');
+          }}
+        />
+        {showWithdrawModal && (
+          <div className="modal-overlay">
+            <div className="modal-content" style={{ maxWidth: '440px', border: '1px solid rgba(217, 175, 86, 0.2)', background: 'linear-gradient(135deg, #18092a 0%, #0d0418 100%)', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)' }}>
+              <div className="modal-header" style={{ padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                <span className="modal-title" style={{ fontSize: '18px', color: '#d9af56' }}>Withdraw Funds</span>
+                <button type="button" className="modal-close" onClick={() => setShowWithdrawModal(false)}><X size={18} /></button>
+              </div>
+              <div className="modal-body" style={{ padding: '20px', gap: '14px' }}>
+                <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '13px', margin: '0 0 4px', textAlign: 'center' }}>Securely withdraw your wallet balance to your bank account.</p>
+
+                {/* Compact Balance Display */}
+                <div style={{
+                  background: 'rgba(217, 175, 86, 0.04)',
+                  border: '1px solid rgba(217, 175, 86, 0.12)',
+                  borderRadius: '8px',
+                  padding: '10px 14px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center'
+                }}>
+                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', fontWeight: '600' }}>Withdrawable Balance</span>
+                  <strong style={{ fontSize: '15px', color: '#d9af56' }}>₹{withdrawableBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                </div>
+
+                <div className="funding-input-group">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'rgba(255,255,255,0.45)', marginBottom: '6px', fontWeight: 'bold' }}>
+                    <span>AMOUNT TO WITHDRAW (INR)</span>
+                    <span>Min. ₹500</span>
+                  </div>
+                  <div className="premium-amount-wrapper">
+                    <span className="premium-input-icon" style={{ fontSize: '16px', fontWeight: 'bold' }}>₹</span>
+                    <input
+                      type="number"
+                      placeholder="0"
+                      value={withdrawAmount}
+                      onChange={(e) => setWithdrawAmount(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="payout-mode-container">
+                  <span className="payout-mode-label">Payout Mode</span>
+                  <div className="payout-mode-options">
+                    {['IMPS', 'RTGS', 'NEFT'].map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        className={`payout-mode-btn ${payoutMode === mode ? 'active' : ''}`}
+                        onClick={() => setPayoutMode(mode)}
+                      >
+                        {mode}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {lockedBankDetails && (
+                    <div style={{ fontSize: '11px', color: 'rgba(217, 175, 86, 0.85)', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '4px', padding: '6px 10px', background: 'rgba(217, 175, 86, 0.05)', borderRadius: '6px', border: '1px solid rgba(217, 175, 86, 0.15)' }}>
+                      <Lock size={12} style={{ color: '#d9af56' }} />
+                      <span>Bank details are locked and cannot be changed.</span>
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', gap: '12px' }}>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ display: 'block', fontSize: '10px', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px', fontWeight: 'bold' }}>Account Holder</label>
+                      <div className={`premium-input-wrapper ${lockedBankDetails ? 'locked' : ''}`}>
+                        <User size={13} className="premium-input-icon" />
+                        <input
+                          type="text"
+                          placeholder="Holder Name"
+                          value={accountHolderName}
+                          onChange={(e) => setAccountHolderName(e.target.value)}
+                          readOnly={!!lockedBankDetails}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ display: 'block', fontSize: '10px', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px', fontWeight: 'bold' }}>Bank Name</label>
+                      <div className={`premium-input-wrapper ${lockedBankDetails ? 'locked' : ''}`}>
+                        <Building size={13} className="premium-input-icon" />
+                        <input
+                          type="text"
+                          placeholder="Bank Name"
+                          value={bankName}
+                          onChange={(e) => setBankName(e.target.value)}
+                          readOnly={!!lockedBankDetails}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '12px' }}>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ display: 'block', fontSize: '10px', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px', fontWeight: 'bold' }}>Account Number</label>
+                      <div className={`premium-input-wrapper ${lockedBankDetails ? 'locked' : ''}`}>
+                        <CreditCard size={13} className="premium-input-icon" />
+                        <input
+                          type="text"
+                          placeholder="Account Number"
+                          value={accountNumber}
+                          onChange={(e) => setAccountNumber(e.target.value)}
+                          readOnly={!!lockedBankDetails}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ display: 'block', fontSize: '10px', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px', fontWeight: 'bold' }}>IFSC Code</label>
+                      <div className={`premium-input-wrapper ${lockedBankDetails ? 'locked' : ''}`}>
+                        <Hash size={13} className="premium-input-icon" />
+                        <input
+                          type="text"
+                          placeholder="IFSC"
+                          value={ifscCode}
+                          onChange={(e) => setIfscCode(e.target.value)}
+                          style={{ textTransform: 'uppercase' }}
+                          readOnly={!!lockedBankDetails}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleWithdrawSubmit}
+                  disabled={withdrawSubmitting}
+                  style={{
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    border: 'none',
+                    padding: '16px',
+                    width: '100%',
+                    borderRadius: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    fontWeight: 'bold',
+                    color: '#fff',
+                    cursor: withdrawSubmitting ? 'not-allowed' : 'pointer',
+                    marginTop: '15px',
+                    boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
+                    transition: 'all 0.3s ease-in-out'
+                  }}
+                >
+                  {withdrawSubmitting ? 'Processing...' : 'Withdraw Funds'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showModal && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <div className="modal-header">
+                <span className="modal-title">Secure Order Checkout</span>
+                <button type="button" className="modal-close" onClick={() => setShowModal(false)}><X size={20} /></button>
+              </div>
+              <div className="modal-body">
+                {showSuccess ? (
+                  <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                    <CheckCircle2 size={54} color="#10b981" style={{ margin: '0 auto 16px' }} />
+                    <h3 style={{ fontSize: '18px', marginBottom: '8px', color: '#fff' }}>Order Placed Successfully!</h3>
+                  </div>
+                ) : (
+                  <>
+                    <div className="modal-detail-row"><span className="modal-detail-label">Asset</span><span className="modal-detail-val gold">{getAssetLabel(modalData.asset)}</span></div>
+                    <div className="modal-detail-row"><span className="modal-detail-label">Action</span><span className="modal-detail-val" style={{ textTransform: 'uppercase' }}>{modalData.action}</span></div>
+                    <div className="modal-detail-row"><span className="modal-detail-label">Weight</span><span className="modal-detail-val">{modalData.weight} g</span></div>
+                    <div className="modal-detail-row"><span className="modal-detail-label">Live rate per gram</span><span className="modal-detail-val">{'\u20b9'}{modalData.rate?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                    <div className="modal-detail-row"><span className="modal-detail-label">Subtotal</span><span className="modal-detail-val">{'\u20b9'}{modalData.subtotal?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                    {modalData.action === 'buy' ? (
+                      <div className="modal-detail-row"><span className="modal-detail-label">GST tax (18.0%)</span><span className="modal-detail-val">{'\u20b9'}{modalData.gst?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                    ) : (
+                      <div className="modal-detail-row"><span className="modal-detail-label" style={{ color: '#10b981' }}>GST tax (0% - Selling)</span><span className="modal-detail-val" style={{ color: '#10b981' }}>{'\u20b9'}0.00</span></div>
+                    )}
+                    <div className="modal-detail-total">
+                      <span style={{ color: '#fff' }}>{modalData.action === 'buy' ? 'Total payable amount' : 'You receive (No GST)'}</span>
+                      <span style={{ color: '#d9af56' }}>{'\u20b9'}{modalData.total?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>
+                    <button type="button" className="btn-modal-confirm" onClick={confirmTransaction}>Authorize {modalData.action === 'buy' ? 'Buy' : 'Sell'}</button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* --- Manual Deposit Modal --- */}
+        {renderManualDepositModal()}
+      </div>
+    );
+  }
+
+  if (view === 'groceries') {
+    return (
+      <div id="root">
+        <header className="header">
+          <div className="container nav-container">
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
+              <InvesthourLogoText />
+            </div>
+
+            <button
+              type="button"
+              className="hamburger-btn"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Menu"
+            >
+              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            {user ? (
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
+                >
+                  <Wallet size={16} /> Wallet
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('investment'); setIsMobileMenuOpen(false); }}
+                >
+                  <TrendingUp size={16} /> Investment
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('referral'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('profile'); setIsMobileMenuOpen(false); }}
+                >
+                  <User size={16} /> Vault Profile
+                </button>
+                <div className="mobile-user-badge">
+                  <div className="user-info-text">
+                    <span className="user-email-text">{user.email}</span>
+                    <span className="kyc-badge">{user.email === 'sandeepkumar.pikili@vrpigroup.co.in' ? 'ADMIN' : 'KYC SECURED'}</span>
+                  </div>
+                  <button type="button" className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                    <LogOut size={16} /> Sign Out
+                  </button>
+                </div>
+              </nav>
+            ) : (
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+                >
+                  <Shield size={16} /> Support Login
+                </button>
+              </nav>
+            )}
+
+            {user ? (
+              <div className="dash-user-badge">
+                <div className="user-info-text">
+                  <span className="user-email-text">{user?.email || 'vault.holder@example.com'}</span>
+                  <span className="kyc-badge">KYC SECURED</span>
+                </div>
+                <button className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                  <LogOut size={16} />
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn-signin" onClick={() => { setView('auth'); setAuthRole('client'); }}>Sign In / Sign Up</button>
+            )}
+          </div>
+        </header>
+        <GroceriesPage
+          walletBalance={walletBalance}
+          isLoggedIn={!!user}
+          onRequireAuth={() => { setView('auth'); setAuthRole('client'); }}
+          onWalletSync={(newBal) => {
+            if (typeof newBal === 'number') setWalletBalance(newBal);
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (view === 'referral-program') {
+    return (
+      <div id="root">
+        <header className="header">
+          <div className="container nav-container">
+            <div className="logo-section" onClick={() => setView('about')} style={{ cursor: 'pointer' }}>
+              <InvesthourLogoText />
+            </div>
+
+            <button
+              type="button"
+              className="hamburger-btn"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Menu"
+            >
+              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            {user && (
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
+                >
+                  <Wallet size={16} /> Wallet
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('investment'); setIsMobileMenuOpen(false); }}
+                >
+                  <TrendingUp size={16} /> Investment
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('profile'); setIsMobileMenuOpen(false); }}
+                >
+                  <User size={16} /> Vault Profile
+                </button>
+                {user && (
+                  <div className="mobile-user-badge">
+                    <div className="user-info-text">
+                      <span className="user-email-text">{user.email}</span>
+                      <span className="kyc-badge">{user.email === 'sandeepkumar.pikili@vrpigroup.co.in' ? 'ADMIN' : 'KYC SECURED'}</span>
+                    </div>
+                    <button type="button" className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                      <LogOut size={16} /> Sign Out
+                    </button>
+                  </div>
+                )}
+              </nav>
+            )}
+
+            {!user && (
+              <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+                >
+                  <Smartphone size={16} /> Device Exchange
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gem size={16} /> Explore Cereals
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+                >
+                  <ShoppingBasket size={16} /> Groceries
+                </button>
+                <button
+                  className="dash-nav-item active"
+                  onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
+                >
+                  <Gift size={16} /> Referral Program
+                </button>
+                <button
+                  className="dash-nav-item"
+                  onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+                >
+                  <Shield size={16} /> Support Login
+                </button>
+              </nav>
+            )}
+
+            {user ? (
+              <div className="dash-user-badge">
+                <div className="user-info-text">
+                  <span className="user-email-text">{user?.email || 'vault.holder@example.com'}</span>
+                  <span className="kyc-badge">KYC SECURED</span>
+                </div>
+                <button className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                  <LogOut size={16} />
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="btn-signin" onClick={() => { setView('auth'); setAuthRole('client'); }}>Sign In / Sign Up</button>
+            )}
+          </div>
+        </header>
+        <ReferralProgramPage
+          rates={rates}
+          isLoggedIn={!!user}
+          onRequireAuth={() => { setView('auth'); setAuthRole('client'); }}
+          onGoToDashboard={() => {
+            setDashTab('referral');
+            setView('dashboard');
+          }}
+        />
+      </div>
+    );
+  }
+
+  async function fetchAdminDeposits() {
+    setFetchingAdminDeposits(true);
+    try {
+      const res = await fetch(`${VITE_BACKEND_URL}/api/admin/deposits/forwarded`);
+      const data = await res.json();
+      if (data.success) {
+        setAdminDeposits(data.deposits || []);
+        setAdminDepositHistory(data.history || []);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setFetchingAdminDeposits(false);
+    }
+  };
+
+  async function handleAdminDepositAction(id, action) {
+    if (!window.confirm(`Are you sure you want to ${action} this deposit?`)) return;
+    try {
+      const reason = action === 'reject' ? window.prompt("Reason for rejection:") : '';
+      if (action === 'reject' && !reason) return; // cancelled
+
+      const res = await fetch(`${VITE_BACKEND_URL}/api/admin/deposits/${id}/action`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, reason })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`Deposit ${action}ed successfully`);
+        fetchAdminDeposits();
+      } else {
+        alert(data.error || 'Action failed');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error processing deposit action');
+    }
+  };
+
+  return (
+    <div id="root">
+      <header className="header">
+        <div className="container nav-container">
+          <div className="logo-section">
+            <InvesthourLogoText />
+          </div>
+
+          <button
+            type="button"
+            className="hamburger-btn"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Toggle Menu"
+          >
+            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+
+          {user ? (
+            <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+              <button
+                className="dash-nav-item active"
+                onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+              >
+                <Home size={16} /> Home
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('dashboard'); setDashTab('wallet'); setIsMobileMenuOpen(false); }}
+              >
+                <Wallet size={16} /> Wallet
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('dashboard'); setDashTab('investment'); setIsMobileMenuOpen(false); }}
+              >
+                <TrendingUp size={16} /> Investment
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+              >
+                <Smartphone size={16} /> Device Exchange
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+              >
+                <Gem size={16} /> Explore Cereals
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+              >
+                <ShoppingBasket size={16} /> Groceries
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('dashboard'); setDashTab('referral'); setIsMobileMenuOpen(false); }}
+              >
+                <Gift size={16} /> Referral Program
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('dashboard'); setDashTab('profile'); setIsMobileMenuOpen(false); }}
+              >
+                <User size={16} /> Vault Profile
+              </button>
+              {user && (
+                <div className="mobile-user-badge">
+                  <div className="user-info-text">
+                    <span className="user-email-text">{user.email}</span>
+                    <span className="kyc-badge">{user.email === 'sandeepkumar.pikili@vrpigroup.co.in' ? 'ADMIN' : 'KYC SECURED'}</span>
+                  </div>
+                  <button type="button" className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                    <LogOut size={16} /> Sign Out
+                  </button>
+                </div>
+              )}
+            </nav>
+          ) : (
+            <nav className={`nav-menu dashboard-nav ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('dashboard'); setDashTab('devices'); setIsMobileMenuOpen(false); }}
+              >
+                <Smartphone size={16} /> Device Exchange
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('about'); setIsMobileMenuOpen(false); }}
+              >
+                <Gem size={16} /> Explore Cereals
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('groceries'); setIsMobileMenuOpen(false); }}
+              >
+                <ShoppingBasket size={16} /> Groceries
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('referral-program'); setIsMobileMenuOpen(false); }}
+              >
+                <Gift size={16} /> Referral Program
+              </button>
+              <button
+                className="dash-nav-item"
+                onClick={() => { setView('auth'); setAuthRole('support'); setAuthTab('login'); setIsMobileMenuOpen(false); }}
+              >
+                <Shield size={16} /> Support Login
+              </button>
+            </nav>
+          )}
+          {user ? (
+            <div className="dash-user-badge">
+              <div className="user-info-text">
+                <span className="user-email-text">{user.email}</span>
+                <span className="kyc-badge">{user.email === 'sandeepkumar.pikili@vrpigroup.co.in' ? 'ADMIN' : 'KYC SECURED'}</span>
+              </div>
+              <button className="btn-sec-signout" onClick={handleSignOut} title="Secure Sign Out">
+                <LogOut size={16} />
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="btn-signin" onClick={() => { setView('auth'); setAuthRole('client'); }}>Sign In / Sign Up</button>
+          )}
+        </div>
+      </header>
+
+      {false && (
+        <div className="ticker-bar">
+          <div className="ticker-track">{renderTickerItems('home')}</div>
+        </div>
+      )}
+
+      <main className="hero-layout" style={{ backgroundImage: `url(${heroGoldOre})` }}>
+        <div className="container">
+          <div className="grid-2col">
+            <div className="hero-text-box">
+              <div className="tagline">PREMIUM METAL INVESTMENTS</div>
+              <h1 className="hero-title">Burning a cigarette gives you ash, but investing the cigarette cost will give you the future</h1>
+              <p className="hero-desc">Begin your wealth accumulation journey with 100% physically backed institutional-grade metals.</p>
+              <div className="hero-actions">
+                {!user ? (
+                  <button type="button" className="btn-hero-primary" onClick={() => { setView('auth'); setAuthRole('client'); setAuthTab('register'); }}>Proceed to Sign Up</button>
+                ) : (
+                  <button type="button" className="btn-hero-primary" onClick={() => setView('about')}>Explore Cereals</button>
+                )}
+              </div>
+            </div>
+            <div className="widget-column">
+              <div className="trade-card">
+                <div className="asset-tabs portal-asset-tabs">
+                  {PORTAL_TRADE_ASSETS.map((asset) => (
+                    <button key={asset} type="button" className={`tab-btn ${activeAsset === asset ? 'active' : ''}`} onClick={() => setActiveAsset(asset)}>{getAssetLabel(asset)}</button>
+                  ))}
+                </div>
+                <div className="price-display-box">
+                  <div className={`current-price ${priceFlash ? 'glowing' : ''}`} style={priceFlash ? { color: '#e7c376' } : {}}>
+                    {'\u20b9'}{rates[activeAsset].price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/g
+                  </div>
+                  <div className="live-rates-indicator"><span className="live-dot"></span><span>Live Rates</span></div>
+                  <div className="price-subtext">Additional 18% GST applicable</div>
+                </div>
+                <div className="action-tabs">
+                  <button type="button" className={`action-tab-btn buy ${activeAction === 'buy' ? 'active' : ''}`} onClick={() => setActiveAction('buy')}>Buy</button>
+                  <button type="button" className={`action-tab-btn sell ${activeAction === 'sell' ? 'active' : ''}`} onClick={() => setActiveAction('sell')}>Sell</button>
+                </div>
+                <div className="form-section">
+                  <div className="form-label">Please enter the amount</div>
+                  <div className="input-row">
+                    <div className="input-group">
+                      <label htmlFor="rupees-input">Rupees</label>
+                      <input id="rupees-input" className="input-field" type="number" placeholder="Rupees" value={rupees} onChange={(e) => handleRupeesChange(e.target.value)} />
+                    </div>
+                    <button type="button" className="btn-swap" onClick={handleSwapFields} title="Swap inputs"><ArrowRightLeft size={16} /></button>
+                    <div className="input-group">
+                      <label htmlFor="grams-input">Grams</label>
+                      <input id="grams-input" className="input-field" type="number" placeholder="Grams" value={grams} onChange={(e) => handleGramsChange(e.target.value)} />
+                    </div>
+                  </div>
+                  <div className="quick-pills">
+                    {[100, 500, 1000, 5000].map((amount) => (
+                      <button key={amount} type="button" className="pill-btn" onClick={() => handleQuickPill(amount)}>{'\u20b9'}{amount}</button>
+                    ))}
+                  </div>
+                  <div className="form-actions">
+                    <button type="button" className="btn-submit-buy" onClick={() => { setView('auth'); setAuthRole('client'); }}>{activeAction === 'buy' ? 'Buy' : 'Sell'}</button>
+                    <button type="button" className="btn-submit-sip" onClick={() => { setView('auth'); setAuthRole('client'); }}>Start SIP</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Winners Hall of Fame Section */}
+      <section className="home-winners-section" style={{ padding: '80px 24px', background: '#0a0514', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <div className="container" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '50px' }}>
+            <span style={{ color: '#d9af56', fontSize: '13px', fontWeight: '800', letterSpacing: '2px', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>🏆 Hall of Fame</span>
+            <h2 style={{ fontSize: '32px', fontWeight: '800', color: '#fff', margin: 0, fontFamily: 'var(--font-title)' }}>Tournament Winners Circle</h2>
+            <p style={{ color: '#9c93a8', fontSize: '15px', maxWidth: '600px', margin: '12px auto 0', lineHeight: 1.6 }}>
+              Congratulations to our top-performing traders! These champions demonstrated superior market analysis, disciplined risk management, and exceptional success rates to secure the leaderboard's top positions.
+            </p>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px' }} className="grid-2col-winners">
+
+            {/* Monthly Winners */}
+            <div style={{ background: 'linear-gradient(135deg, rgba(29,13,53,0.3) 0%, rgba(12,6,21,0.5) 100%)', border: '1px solid rgba(217,175,86,0.15)', borderRadius: '16px', padding: '30px' }}>
+              <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#d9af56', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                📅 Monthly Contest Champions
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.04)' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #d9af56, #a67c1e)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: '800', fontSize: '20px' }}>🥇</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: '700', color: '#fff' }}>{realtimeWinners[0]?.name || 'Position Open'}</div>
+                    <div style={{ fontSize: '12px', color: '#9c93a8' }}>
+                      {realtimeWinners[0]
+                        ? `Success Rate: ${realtimeWinners[0].successRate}% (₹1,00,000 Cash Winner)`
+                        : 'Join the contest to claim this rank!'}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.04)' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #c0c0c0, #7a7a7a)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: '800', fontSize: '20px' }}>🥈</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: '700', color: '#fff' }}>{realtimeWinners[1]?.name || 'Position Open'}</div>
+                    <div style={{ fontSize: '12px', color: '#9c93a8' }}>
+                      {realtimeWinners[1]
+                        ? `Success Rate: ${realtimeWinners[1].successRate}% (₹50,000 Cash Winner)`
+                        : 'Join the contest to claim this rank!'}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.04)' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #cd7f32, #8c4c1a)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: '800', fontSize: '20px' }}>🥉</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: '700', color: '#fff' }}>{realtimeWinners[2]?.name || 'Position Open'}</div>
+                    <div style={{ fontSize: '12px', color: '#9c93a8' }}>
+                      {realtimeWinners[2]
+                        ? `Success Rate: ${realtimeWinners[2].successRate}% (₹25,000 Cash Winner)`
+                        : 'Join the contest to claim this rank!'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Weekly Winners */}
+            <div style={{ background: 'linear-gradient(135deg, rgba(29,13,53,0.3) 0%, rgba(12,6,21,0.5) 100%)', border: '1px solid rgba(168,85,247,0.15)', borderRadius: '16px', padding: '30px' }}>
+              <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#a855f7', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                ⚡ Weekly Contest Champions
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.04)' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #a855f7, #6c23b5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: '800', fontSize: '16px' }}>💻</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: '700', color: '#fff' }}>{realtimeWinners[3]?.name || 'Position Open'}</div>
+                    <div style={{ fontSize: '12px', color: '#9c93a8' }}>
+                      {realtimeWinners[3]
+                        ? `Success Rate: ${realtimeWinners[3].successRate}% (Gaming Laptop Winner)`
+                        : 'Join the contest to claim this rank!'}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.04)' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #a855f7, #6c23b5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: '800', fontSize: '16px' }}>📱</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: '700', color: '#fff' }}>{realtimeWinners[4]?.name || 'Position Open'}</div>
+                    <div style={{ fontSize: '12px', color: '#9c93a8' }}>
+                      {realtimeWinners[4]
+                        ? `Success Rate: ${realtimeWinners[4].successRate}% (Smart Mobile Winner)`
+                        : 'Join the contest to claim this rank!'}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.04)' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #a855f7, #6c23b5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: '800', fontSize: '16px' }}>⌚</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: '700', color: '#fff' }}>{realtimeWinners[5]?.name || 'Position Open'}</div>
+                    <div style={{ fontSize: '12px', color: '#9c93a8' }}>
+                      {realtimeWinners[5]
+                        ? `Success Rate: ${realtimeWinners[5].successRate}% (Smart Watch Winner)`
+                        : 'Join the contest to claim this rank!'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section className="home-about-section" style={{ padding: '80px 24px', background: '#060309', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+        <div className="container" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <div className="grid-2col-about" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '50px', alignItems: 'center' }}>
+
+            {/* Left: Beautiful brand presentation */}
+            <div>
+              <span style={{ color: '#d9af56', fontSize: '13px', fontWeight: '800', letterSpacing: '2px', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>🔍 About Investhour</span>
+              <h2 style={{ fontSize: '36px', fontWeight: '800', color: '#fff', margin: '0 0 16px 0', lineHeight: 1.2 }}>Accumulate Wealth, Learn Risk-Free</h2>
+              <p style={{ color: '#9c93a8', fontSize: '15px', lineHeight: 1.7, marginBottom: '20px' }}>
+                Investhour is a state-of-the-art financial simulation and precious metal vaulting portal designed to merge real-time financial literacy with physical asset building.
+              </p>
+              <p style={{ color: '#9c93a8', fontSize: '15px', lineHeight: 1.7, marginBottom: '24px' }}>
+                Our mission is to help individuals transition from risky speculation to structured wealth accumulation. By providing risk-free paper trading environments paired with actual rewards and premium physically-backed metal portfolios, we offer a comprehensive system to secure your financial future.
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }} className="about-grid-metrics">
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                  <div style={{ color: '#d9af56', fontWeight: 'bold', fontSize: '18px' }}>✓</div>
+                  <div>
+                    <h4 style={{ color: '#fff', margin: '0 0 4px 0', fontSize: '14px' }}>100% physically backed</h4>
+                    <p style={{ color: '#9c93a8', margin: 0, fontSize: '12px' }}>Real asset vault custody</p>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                  <div style={{ color: '#d9af56', fontWeight: 'bold', fontSize: '18px' }}>✓</div>
+                  <div>
+                    <h4 style={{ color: '#fff', margin: '0 0 4px 0', fontSize: '14px' }}>No Entry Fees</h4>
+                    <p style={{ color: '#9c93a8', margin: 0, fontSize: '12px' }}>Free weekly/monthly contests</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Security details */}
+            <div style={{ background: 'linear-gradient(145deg, #150a21 0%, #0c0515 100%)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '20px', padding: '40px', boxShadow: 'var(--shadow-purple-glow)' }}>
+              <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#fff', marginBottom: '16px' }}>Secure Trading Infrastructure</h3>
+              <p style={{ color: '#9c93a8', fontSize: '14px', lineHeight: 1.6, marginBottom: '20px' }}>
+                We prioritize user vault security and transparent trade executions. Our backend maintains end-to-end encryption for client wallets, referral ledger updates, and automated contest rankings.
+              </p>
+              <ul style={{ color: '#9c93a8', fontSize: '13.5px', paddingLeft: '20px', lineHeight: 1.8, margin: 0, listStyleType: 'none' }}>
+                <li style={{ marginBottom: '8px' }}>🔒 SSL-encrypted communication channels</li>
+                <li style={{ marginBottom: '8px' }}>🏦 Institutional custodian vault partners</li>
+                <li style={{ marginBottom: '8px' }}>💼 Automated payout mechanisms via RazorpayX</li>
+                <li>📋 Clear, audited transaction ledgers and KYC compliance</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <button type="button" className="help-fab" onClick={() => setIsChatOpen(true)}><HelpCircle size={18} /><span>Help?</span></button>
+
+      {isChatOpen && (
+        <div style={chatOverlayStyle}>
+          <div style={chatPanelStyle}>
+            <div style={chatHeaderStyle}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={chatAvatarStyle}>{assignedAgentName ? assignedAgentName.slice(0, 2).toUpperCase() : 'IH'}</div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '14px' }}>
+                    {assignedAgentName ? `${assignedAgentName} (Advisor)` : 'Investhour Advisor'}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#10b981', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span style={chatOnlineDotStyle}></span>
+                    {assignedAgentName ? 'Assigned to your chat' : 'Online Help Desk'}
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                {user && !user.isExecutive && (
+                  <button
+                    type="button"
+                    onClick={handleRequestCallback}
+                    style={{
+                      background: 'rgba(217, 175, 86, 0.15)',
+                      color: '#d9af56',
+                      border: '1px solid rgba(217, 175, 86, 0.25)',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      padding: '4px 10px',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px'
+                    }}
+                    title="Request a callback"
+                  >
+                    📞 Callback
+                  </button>
+                )}
+                <button type="button" style={chatCloseBtnStyle} onClick={() => setIsChatOpen(false)}><X size={18} /></button>
+              </div>
+            </div>
+            <div style={chatBodyStyle}>
+              {assignedAgentName && (
+                <div style={{
+                  background: 'rgba(168, 85, 247, 0.12)',
+                  border: '1px solid rgba(168, 85, 247, 0.25)',
+                  color: '#d8b4fe',
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  fontSize: '11px',
+                  fontWeight: 'bold',
+                  textAlign: 'center',
+                  marginBottom: '16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px'
+                }}>
+                  <Shield size={12} style={{ color: '#c084fc' }} />
+                  <span>Assigned to Support Executive: <strong>{assignedAgentName}</strong></span>
+                </div>
+              )}
+              {chatHistory.map((msg, idx) => (
+                <div key={idx} style={{ display: 'flex', justifyContent: msg.sender === 'user' ? 'flex-end' : 'flex-start', marginBottom: '12px' }}>
+                  <div style={{ backgroundColor: msg.sender === 'user' ? '#a855f7' : '#270f44', color: '#fff', padding: '10px 14px', borderRadius: msg.sender === 'user' ? '14px 14px 2px 14px' : '14px 14px 14px 2px', maxWidth: '80%', fontSize: '13px', lineHeight: 1.4, boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}>
+                    {msg.text && <div>{msg.text}</div>}
+                    {msg.mediaUrl && (() => {
+                      const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(msg.mediaUrl);
+                      const fullUrl = msg.mediaUrl.startsWith('http') ? msg.mediaUrl : `${VITE_BACKEND_URL}${msg.mediaUrl}`;
+                      if (isImg) {
+                        return (
+                          <div style={{ marginTop: '8px' }}>
+                            <img
+                              src={fullUrl}
+                              alt="Attachment"
+                              style={{ maxWidth: '100%', maxHeight: '180px', borderRadius: '6px', cursor: 'pointer', border: '1px solid rgba(255,255,255,0.1)' }}
+                              onClick={() => setPreviewImageUrl(fullUrl)}
+                              title="Click to zoom image"
+                            />
+                          </div>
+                        );
+                      } else {
+                        return (
+                          <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.1)', padding: '6px 10px', borderRadius: '6px' }}>
+                            <FileText size={14} color="#ffffff" />
+                            <a
+                              href={fullUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ fontSize: '11px', color: '#ffffff', textDecoration: 'underline', fontWeight: 600, wordBreak: 'break-all' }}
+                            >
+                              {msg.mediaUrl.split('/').pop() || 'View Attachment'}
+                            </a>
+                          </div>
+                        );
+                      }
+                    })()}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <form style={chatFormStyle} onSubmit={handleSendMessage}>
+              <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#200f33', border: '1px solid rgba(168, 85, 247, 0.2)', borderRadius: '8px', width: '36px', height: '36px', cursor: 'pointer', color: '#9c93a8' }} title="Upload media">
+                <Paperclip size={16} />
+                <input type="file" style={{ display: 'none' }} onChange={handleClientUpload} />
+              </label>
+              <input type="text" placeholder="Type your question..." value={chatMessage} onChange={(e) => setChatMessage(e.target.value)} style={chatInputStyle} />
+              <button type="submit" style={chatSendBtnStyle}><Send size={16} /></button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* CENTERED PROFESSIONAL PARTNER ADVERTISEMENT MODAL ON WEBSITE OPENING */}
+      {showPartnerAd ? (
+        <div
+          className="partner-center-ad-overlay"
+          role="dialog"
+          aria-label="Partner with InvestHour Ad"
+          onClick={() => setShowPartnerAd(false)}
+        >
+          <div
+            className="partner-center-ad-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Countdown progress bar */}
+            <div className="partner-ad-progress-bar-bg">
+              <div
+                className="partner-ad-progress-bar-fill"
+                style={{ width: `${Math.max(0, ((AD_TOTAL_DURATION_SEC - adSkipCountdown) / AD_TOTAL_DURATION_SEC) * 100)}%` }}
+              />
+            </div>
+
+            {/* Ad Header with Skip Option */}
+            <div className="partner-ad-header">
+              <span className="partner-ad-badge">
+                <Sparkles size={11} /> 5%–10% Guaranteed Profit Sharing
+              </span>
+              <button
+                type="button"
+                className={`partner-ad-skip-btn ${adSkipCountdown === 0 ? 'countdown-done' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowPartnerAd(false);
+                }}
+                title="Skip this ad"
+              >
+                {adSkipCountdown > 0 ? (
+                  <>Skip ({adSkipCountdown}s) <X size={13} /></>
+                ) : (
+                  <>Skip Ad <X size={13} /></>
+                )}
+              </button>
+            </div>
+
+            {/* Cleaned Banner Image (Watermark Removed) */}
+            <div
+              className="partner-ad-img-box"
+              onClick={handlePartnerAdClick}
+              title="Click to become a partner (Redirects to Login if not logged in, or opens Partner Window)"
+            >
+              <img
+                src={becomePartnerBanner}
+                alt="Become an InvestHour Partner - Earn profit sharing on every rupee spent"
+              />
+            </div>
+
+            {/* Ad Footer Action Bar */}
+            <div className="partner-ad-footer-bar" onClick={handlePartnerAdClick}>
+              <div>
+                <div style={{ color: '#ffffff', fontSize: '15px', fontWeight: 800 }}>
+                  Become an InvestHour Partner
+                </div>
+                <div style={{ color: '#d9af56', fontSize: '12px', fontWeight: 600, marginTop: '2px' }}>
+                  Earn 5%–10% on every rupee spent & investment returns • Fee: ₹1,000
+                </div>
+              </div>
+              <button
+                type="button"
+                style={{
+                  background: 'linear-gradient(135deg, #d9af56 0%, #b8860b 100%)',
+                  color: '#060309',
+                  border: 'none',
+                  borderRadius: '26px',
+                  padding: '9px 20px',
+                  fontSize: '13px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  boxShadow: '0 4px 16px rgba(217, 175, 86, 0.45)',
+                  flexShrink: 0
+                }}
+              >
+                Get Started <ChevronRight size={15} />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Minimized Re-open Trigger at bottom-right */
+        <button
+          type="button"
+          className="partner-ad-min-reopen-btn"
+          onClick={() => {
+            setShowPartnerAd(true);
+            setAdSkipCountdown(AD_TOTAL_DURATION_SEC);
+          }}
+          title="Open Partner with InvestHour Offer"
+        >
+          <Briefcase size={14} />
+          <span>Partner Offer (5%–10% Profit)</span>
+        </button>
+      )}
+
+      {/* GLOBAL IMAGE PREVIEW MODAL */}
+      {previewImageUrl && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, zIndex: 9999999,
+            backgroundColor: 'rgba(0, 0, 0, 0.85)', backdropFilter: 'blur(8px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '24px', animation: 'fadeIn 0.2s ease-out'
+          }}
+          onClick={() => setPreviewImageUrl(null)}
+        >
+          <div
+            style={{
+              position: 'relative', maxWidth: '90vw', maxHeight: '90vh',
+              background: '#120524', border: '1px solid rgba(255,255,255,0.15)',
+              borderRadius: '16px', overflow: 'hidden', display: 'flex', flexDirection: 'column',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ padding: '14px 20px', background: '#1a0b36', borderBottom: '1px solid rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                📷 Image Viewer
+              </span>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                <a
+                  href={previewImageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}
+                >
+                  Open Original ↗
+                </a>
+                <button
+                  onClick={() => setPreviewImageUrl(null)}
+                  style={{ background: 'rgba(239, 68, 68, 0.2)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.4)', width: '28px', height: '28px', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <div style={{ padding: '20px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'auto', background: '#0e041b' }}>
+              <img
+                src={previewImageUrl}
+                alt="Enlarged Preview"
+                style={{ maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: '8px' }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const chatOverlayStyle = { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', zIndex: 1000, display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', padding: '24px' };
+const chatPanelStyle = { width: '380px', height: '500px', backgroundColor: '#150a21', border: '1px solid rgba(217, 175, 86, 0.3)', boxShadow: '0 10px 40px rgba(0,0,0,0.5)', borderRadius: '16px', overflow: 'hidden', display: 'flex', flexDirection: 'column' };
+const chatHeaderStyle = { padding: '16px 20px', backgroundColor: '#200f33', borderBottom: '1px solid rgba(168, 85, 247, 0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' };
+const chatAvatarStyle = { width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#d9af56', color: '#060309', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '13px' };
+const chatOnlineDotStyle = { width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block' };
+const chatCloseBtnStyle = { color: '#9c93a8', background: 'none', border: 'none', cursor: 'pointer' };
+const chatBodyStyle = { flexGrow: 1, padding: '20px', overflowY: 'auto', backgroundColor: '#0c0615', display: 'flex', flexDirection: 'column' };
+const chatFormStyle = { padding: '12px 16px', borderTop: '1px solid rgba(168, 85, 247, 0.2)', backgroundColor: '#150a21', display: 'flex', gap: '8px' };
+const chatInputStyle = { flexGrow: 1, backgroundColor: '#200f33', border: '1px solid rgba(168, 85, 247, 0.2)', borderRadius: '8px', padding: '10px 14px', color: '#ffffff', fontSize: '13px' };
+const chatSendBtnStyle = { backgroundColor: '#d9af56', color: '#060309', width: '36px', height: '36px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, border: 'none', cursor: 'pointer' };
+
+export default App;
