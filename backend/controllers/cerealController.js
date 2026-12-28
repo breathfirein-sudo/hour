@@ -156,9 +156,11 @@ exports.buyCereal = async (req, res) => {
       [qtyKg, cerealId]
     );
 
-    // 4. Create active holding lot (sellable anytime; full bonus at tier maturity)
+    // 4. Create active holding lot (sellable anytime; no-lock 'none' orders NEVER auto-sell)
     const purchasedAt = new Date();
-    const settlesAt = new Date(purchasedAt.getTime() + tier.days * 24 * 60 * 60 * 1000);
+    const settlesAt = tier.days > 0
+      ? new Date(purchasedAt.getTime() + tier.days * 24 * 60 * 60 * 1000)
+      : new Date(purchasedAt.getTime() + 100 * 365 * 24 * 60 * 60 * 1000);
     const lotRes = await client.query(
       `INSERT INTO cereal_lots (
          user_id, user_email, cereal_id, cereal_name,

@@ -3,6 +3,9 @@ const router = express.Router();
 const paymentController = require('../controllers/paymentController');
 const { requireAuth } = require('../middleware/authMiddleware');
 
+// Public Razorpay config flag (never exposes secrets)
+router.get('/config', paymentController.getConfig);
+
 // Protect all payment routes with authentication middleware
 router.use(requireAuth);
 

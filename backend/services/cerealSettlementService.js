@@ -10,10 +10,15 @@ async function processDueCerealLots() {
     client = await db.connect();
     await client.query('BEGIN');
 
-    // Lock due SEALED lots (T+1 day reached)
+    // Lock due SEALED lots only when a maturity holding plan was explicitly selected
     const dueRes = await client.query(
       `SELECT * FROM cereal_lots
-       WHERE status = 'SEALED' AND settles_at <= NOW()
+       WHERE status = 'SEALED'
+         AND holding_plan IS NOT NULL
+         AND holding_plan <> 'none'
+         AND COALESCE(holding_days, 0) > 0
+         AND COALESCE(bonus_pct, 0) > 0
+         AND settles_at <= NOW()
        FOR UPDATE SKIP LOCKED`
     );
 

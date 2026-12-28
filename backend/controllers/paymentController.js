@@ -11,6 +11,14 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
+exports.getConfig = (req, res) => {
+  const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+  const configured = Boolean(keyId && keySecret);
+  const mode = keyId.startsWith('rzp_live_') ? 'LIVE' : 'TEST';
+  return res.json({ success: true, configured, mode });
+};
+
 exports.createOrder = async (req, res) => {
   try {
     const { amount, currency = 'INR', type = 'deposit' } = req.body;

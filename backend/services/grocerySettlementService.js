@@ -12,7 +12,12 @@ async function processDueGroceryLots() {
 
     const dueRes = await client.query(
       `SELECT * FROM grocery_lots
-       WHERE status = 'SEALED' AND settles_at <= NOW()
+       WHERE status = 'SEALED'
+         AND holding_plan IS NOT NULL
+         AND holding_plan <> 'none'
+         AND COALESCE(holding_days, 0) > 0
+         AND COALESCE(bonus_pct, 0) > 0
+         AND settles_at <= NOW()
        FOR UPDATE SKIP LOCKED`
     );
 

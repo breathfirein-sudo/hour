@@ -761,57 +761,24 @@ function App() {
   const [hasPendingUnlockDeposit, setHasPendingUnlockDeposit] = useState(false);
   const [hasPendingDeposit, setHasPendingDeposit] = useState(false);
   const [hasPendingWithdrawal, setHasPendingWithdrawal] = useState(false);
-  const [cashfreeConfig, setCashfreeConfig] = useState({ configured: false, environment: 'SANDBOX' });
-  const [cashfreeLoading, setCashfreeLoading] = useState(false);
+  const [razorpayConfig, setRazorpayConfig] = useState({ configured: false, mode: 'LIVE' });
+  const [razorpayLoading, setRazorpayLoading] = useState(false);
 
-  // Check Cashfree gateway config on mount
+  // Check Razorpay gateway config on mount
   useEffect(() => {
-    fetch(`${VITE_BACKEND_URL}/api/cashfree/config`)
+    fetch(`${VITE_BACKEND_URL}/api/payments/config`)
       .then(res => res.json())
       .then(data => {
         if (data.success) {
-          setCashfreeConfig({ configured: Boolean(data.configured), environment: data.environment || 'SANDBOX' });
+          setRazorpayConfig({ configured: Boolean(data.configured), mode: data.mode || 'LIVE' });
         }
       })
       .catch(() => {});
   }, []);
 
-  // Automatically verify Cashfree order on redirect return (?cf_order_id=...)
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const cfOrderId = params.get('cf_order_id');
-    const token = localStorage.getItem('vb_jwt_token') || localStorage.getItem('token');
-    if (!cfOrderId || !token) return;
-
-    fetch(`${VITE_BACKEND_URL}/api/cashfree/verify-order`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({ orderId: cfOrderId })
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          if (typeof data.newBalance === 'number') setWalletBalance(data.newBalance);
-          if (data.isUnlock) setIsUnlocked(true);
-          alert(data.message || 'Cashfree payment verified!');
-        } else {
-          alert(data.message || data.error || 'Cashfree payment is still pending.');
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        params.delete('cf_order_id');
-        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}${window.location.hash}`;
-        window.history.replaceState({}, '', nextUrl);
-      });
-  }, [user]);
-
-  const handleCashfreeDeposit = async () => {
-    const val = parseFloat(depositAmount);
-    if (!val || val < platformSettings.minDepositInr) {
+  const handleRazorpayDeposit = async (overrideAmount, paymentType = 'deposit') => {
+    const val = overrideAmount !== undefined ? Number(overrideAmount) : parseFloat(depositAmount);
+    if (paymentType !== 'unlock' && (!val || val < platformSettings.minDepositInr)) {
       alert(`Minimum deposit amount is ₹${platformSettings.minDepositInr}`);
       return;
     }
@@ -820,68 +787,85 @@ function App() {
       alert('Please sign in first to add funds.');
       return;
     }
-    if (!cashfreeConfig.configured) {
-      alert('Cashfree API keys are not configured yet. Add CASHFREE_APP_ID and CASHFREE_SECRET_KEY in backend/.env.');
+    if (!razorpayConfig.configured) {
+      alert('Razorpay API keys are not configured yet. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in backend/.env.');
       return;
     }
-    setCashfreeLoading(true);
+    setRazorpayLoading(true);
     try {
-      const res = await fetch(`${VITE_BACKEND_URL}/api/cashfree/create-order`, {
+      const res = await fetch(`${VITE_BACKEND_URL}/api/payments/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ amount: val, type: 'deposit' })
+        body: JSON.stringify({ amount: val, currency: 'INR', type: paymentType })
       });
       const data = await res.json();
       if (res.status === 401) {
-        alert(data.error || 'Your login session has expired. Please sign out and sign back in to use Cashfree.');
+        alert(data.error || 'Your login session has expired. Please sign out and sign back in to use Razorpay.');
         return;
       }
-      if (!data.success || !data.paymentSessionId) {
-        alert(data.error || 'Failed to initiate Cashfree payment.');
+      if (!data.success || !data.orderId) {
+        alert(data.error || 'Failed to initiate Razorpay payment.');
         return;
       }
-      if (typeof window.Cashfree !== 'function') {
-        alert('Cashfree checkout SDK is still loading. Please try again in a second.');
-        return;
-      }
-      const cashfree = window.Cashfree({ mode: data.environment === 'production' ? 'production' : 'sandbox' });
-      const isHttps = window.location.protocol === 'https:';
-      const checkoutResult = await cashfree.checkout({
-        paymentSessionId: data.paymentSessionId,
-        redirectTarget: isHttps ? '_self' : '_modal'
-      });
-
-      if (checkoutResult?.error) {
-        alert(checkoutResult.error.message || 'Payment window closed or failed.');
+      if (typeof window.Razorpay !== 'function') {
+        alert('Razorpay checkout SDK is still loading. Please try again in a second.');
         return;
       }
 
-      // For modal checkout on local http:// dev (or when paymentDetails returns immediately), verify order server-side
-      if (!isHttps || checkoutResult?.paymentDetails) {
-        const verifyRes = await fetch(`${VITE_BACKEND_URL}/api/cashfree/verify-order`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({ orderId: data.orderId })
-        });
-        const verifyData = await verifyRes.json();
-        if (verifyData.success) {
-          if (typeof verifyData.newBalance === 'number') setWalletBalance(verifyData.newBalance);
-          if (verifyData.isUnlock) setIsUnlocked(true);
-          alert(verifyData.message || 'Cashfree payment verified!');
-        } else if (verifyData.orderStatus && verifyData.orderStatus !== 'ACTIVE') {
-          alert(verifyData.message || verifyData.error || 'Payment not completed.');
+      const options = {
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency || 'INR',
+        name: "Breath Fire's Investhour",
+        description: `Wallet Deposit of ₹${val}`,
+        order_id: data.orderId,
+        prefill: {
+          name: user?.name || user?.email?.split('@')[0] || '',
+          email: user?.email || '',
+          contact: user?.phone || ''
+        },
+        theme: {
+          color: '#d9af56'
+        },
+        handler: async (response) => {
+          try {
+            const verifyRes = await fetch(`${VITE_BACKEND_URL}/api/payments/verify-payment`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              })
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              if (typeof verifyData.newBalance === 'number') setWalletBalance(verifyData.newBalance);
+              alert(verifyData.message || `₹${val} added to your wallet via Razorpay!`);
+            } else {
+              alert(verifyData.error || 'Payment verification failed.');
+            }
+          } catch {
+            alert('Network error verifying Razorpay payment.');
+          }
         }
-      }
-    } catch (err) {
-      alert('Network error starting Cashfree checkout.');
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', (resp) => {
+        alert(resp?.error?.description || 'Razorpay payment failed.');
+      });
+      rzp.open();
+    } catch {
+      alert('Network error starting Razorpay checkout.');
     } finally {
-      setCashfreeLoading(false);
+      setRazorpayLoading(false);
     }
   };
   const [referralsList, setReferralsList] = useState([]);
@@ -1220,39 +1204,39 @@ function App() {
                     Scan QR code using PhonePe, Paytm, GooglePay or any UPI application.
                   </span>
 
-                  {/* Instant Cashfree Payment Gateway Option (keeps QR manual deposit intact) */}
+                  {/* Instant Razorpay Payment Gateway Option (keeps QR manual deposit intact) */}
                   <div style={{ width: '100%', marginTop: '8px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '10px', color: '#a78bfa', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 700 }}>
                       OR PAY INSTANTLY ONLINE
                     </span>
                     <button
                       type="button"
-                      disabled={cashfreeLoading}
+                      disabled={razorpayLoading}
                       onClick={() => {
                         setShowManualDepositModal(false);
-                        handleCashfreeDeposit();
+                        handleRazorpayDeposit();
                       }}
                       style={{
                         width: '100%',
                         padding: '11px 14px',
-                        background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                        background: 'linear-gradient(135deg, #3395ff 0%, #0d6efd 100%)',
                         color: '#ffffff',
                         border: 'none',
                         borderRadius: '10px',
                         fontSize: '12.5px',
                         fontWeight: 800,
-                        cursor: cashfreeLoading ? 'not-allowed' : 'pointer',
-                        boxShadow: '0 4px 16px rgba(99, 102, 241, 0.35)',
-                        opacity: cashfreeLoading ? 0.7 : 1,
+                        cursor: razorpayLoading ? 'not-allowed' : 'pointer',
+                        boxShadow: '0 4px 16px rgba(51, 149, 255, 0.35)',
+                        opacity: razorpayLoading ? 0.7 : 1,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: '6px'
                       }}
                     >
-                      {cashfreeLoading
-                        ? 'Opening Cashfree...'
-                        : `Pay via Cashfree${cashfreeConfig.environment === 'SANDBOX' ? ' (Test)' : ''}`}
+                      {razorpayLoading
+                        ? 'Opening Razorpay...'
+                        : `Pay via Razorpay${razorpayConfig.mode === 'TEST' ? ' (Test)' : ''}`}
                     </button>
                     <span style={{ fontSize: '10px', color: '#8b8098', textAlign: 'center', lineHeight: 1.3 }}>
                       UPI • Cards • Net Banking (Instant Credit)
@@ -9150,6 +9134,7 @@ function App() {
                                 </div>
                                 <div style={{ height: '6px', background: '#f3f4f6', borderRadius: '4px', overflow: 'hidden' }}>
                                 </div>
+... [truncated for diff preview]
                                 <div style={{ height: '6px', background: '#f3f4f6', borderRadius: '4px', overflow: 'hidden' }}>
                                   <div style={{ width: `${othPct}%`, height: '100%', background: '#ef4444', borderRadius: '4px' }}></div>
                                 </div>
@@ -10355,7 +10340,7 @@ function App() {
                       disabled={hasPendingUnlockDeposit}
                       onClick={() => {
                         setDepositAmount('10');
-                        setShowManualDepositModal(true);
+                        handleRazorpayDeposit(10, 'unlock');
                       }}
                       style={{
                         background: hasPendingUnlockDeposit ? 'linear-gradient(135deg, #4b5563 0%, #374151 100%)' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
@@ -11048,43 +11033,22 @@ function App() {
                         </div>
                         <button
                           type="button"
-                          disabled={hasPendingDeposit}
-                          onClick={() => {
-                            const val = parseFloat(depositAmount);
-                            if (!val || val < platformSettings.minDepositInr) {
-                              alert(`Minimum deposit amount is ₹${platformSettings.minDepositInr}`);
-                              return;
-                            }
-                            setShowManualDepositModal(true);
-                          }}
+                          disabled={razorpayLoading}
+                          onClick={() => handleRazorpayDeposit()}
                           style={{
-                            marginTop: '15px', width: '100%', padding: '16px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', color: '#fff', border: 'none', borderRadius: '12px', cursor: hasPendingDeposit ? 'not-allowed' : 'pointer', fontWeight: 'bold', transition: 'all 0.3s',
+                            marginTop: '15px', width: '100%', padding: '16px',
+                            background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                            color: '#fff', border: 'none', borderRadius: '12px',
+                            cursor: razorpayLoading ? 'not-allowed' : 'pointer',
+                            fontWeight: 'bold', transition: 'all 0.3s',
                             boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
-                            opacity: hasPendingDeposit ? 0.7 : 1
+                            opacity: razorpayLoading ? 0.7 : 1
                           }}
                         >
-                          {hasPendingDeposit ? 'Verifying...' : 'Proceed to Deposit'}
+                          {razorpayLoading
+                            ? 'Opening Razorpay...'
+                            : `Proceed to Deposit${razorpayConfig.mode === 'TEST' ? ' (Test)' : ''}`}
                         </button>
-                        {cashfreeConfig.configured && (
-                          <button
-                            type="button"
-                            disabled={cashfreeLoading}
-                            onClick={handleCashfreeDeposit}
-                            style={{
-                              marginTop: '8px', width: '100%', padding: '13px',
-                              background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
-                              color: '#fff', border: 'none', borderRadius: '12px',
-                              cursor: cashfreeLoading ? 'not-allowed' : 'pointer',
-                              fontWeight: 'bold', fontSize: '13.5px',
-                              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.32)',
-                              opacity: cashfreeLoading ? 0.7 : 1
-                            }}
-                          >
-                            {cashfreeLoading
-                              ? 'Opening Cashfree...'
-                              : `Pay Online (Cashfree${cashfreeConfig.environment === 'SANDBOX' ? ' Test' : ''})`}
-                          </button>
-                        )}
                       </div>
                       <div className="funding-input-group" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                         <button

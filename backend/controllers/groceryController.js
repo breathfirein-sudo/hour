@@ -133,7 +133,10 @@ exports.buyGrocery = async (req, res) => {
     );
 
     const purchasedAt = new Date();
-    const settlesAt = new Date(purchasedAt.getTime() + tier.days * 24 * 60 * 60 * 1000);
+    // No-lock ('none') orders never auto-sell; push settles_at far into the future so only manual Sell Now closes them
+    const settlesAt = tier.days > 0
+      ? new Date(purchasedAt.getTime() + tier.days * 24 * 60 * 60 * 1000)
+      : new Date(purchasedAt.getTime() + 100 * 365 * 24 * 60 * 60 * 1000);
     const lotRes = await client.query(
       `INSERT INTO grocery_lots (
          user_id, user_email, grocery_id, grocery_name,
